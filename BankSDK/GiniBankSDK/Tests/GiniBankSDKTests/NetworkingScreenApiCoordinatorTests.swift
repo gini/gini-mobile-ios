@@ -1082,6 +1082,74 @@ final class NetworkingScreenApiCoordinatorTests: XCTestCase {
                      "Gate-off path must not park a pre-routing presentation")
     }
 
+    @MainActor
+    func testPresentFraudWarningBeforeFeatureFlowDropsReentryWhenDeliveryParked() throws {
+        let (coordinator, _) = try makeCoordinatorAndService(fromViewController: true)
+        let originalFlag = coordinator.giniBankConfiguration.fraudWarningEnabled
+        coordinator.giniBankConfiguration.fraudWarningEnabled = true
+        GiniBankUserDefaultsStorage.clientConfiguration = ClientConfiguration(fraudSignalsEnabled: true)
+        defer {
+            coordinator.giniBankConfiguration.fraudWarningEnabled = originalFlag
+            GiniBankUserDefaultsStorage.clientConfiguration = nil
+        }
+        /// Pre-park a delivery-time presentation so the re-entry guard fires without needing a real sheet on screen.
+        let sheet = FraudWarningCoordinator(content: .qrPrinted(qrIBAN: "PL12 1000 0111 0100 1000",
+                                                                  printedIBAN: "DE89 3704 0044 0532 0130 00"),
+                                             delegate: nil)
+        coordinator.fraudWarningPresentation = (coordinator: sheet,
+                                                 result: AnalysisResult(extractions: [:], images: [], candidates: [:]),
+                                                 completion: { _ in })
+        var proceeded = false
+
+        coordinator.presentFraudWarningBeforeFeatureFlow(extractionResult: Self.fraudSignalExtractionResult()) {
+            proceeded = true
+        }
+
+        XCTAssertFalse(proceeded,
+                       "Re-entry guard must drop the request silently — proceed must not fire while another sheet is parked")
+        XCTAssertNil(coordinator.fraudWarningPreRoutingPresentation,
+                     "No new pre-routing presentation must be parked when the delivery slot is already in use")
+    }
+
+    @MainActor
+    func testPresentFraudWarningIfEnabledDropsReentryWhenPreRoutingParked() throws {
+        let (coordinator, _) = try makeCoordinatorAndService(fromViewController: true)
+        let originalFlag = coordinator.giniBankConfiguration.fraudWarningEnabled
+        coordinator.giniBankConfiguration.fraudWarningEnabled = true
+        GiniBankUserDefaultsStorage.clientConfiguration = ClientConfiguration(fraudSignalsEnabled: true)
+        defer {
+            coordinator.giniBankConfiguration.fraudWarningEnabled = originalFlag
+            GiniBankUserDefaultsStorage.clientConfiguration = nil
+        }
+        let sheet = FraudWarningCoordinator(content: .qrPrinted(qrIBAN: "PL12 1000 0111 0100 1000",
+                                                                  printedIBAN: "DE89 3704 0044 0532 0130 00"),
+                                             delegate: nil)
+        coordinator.fraudWarningPreRoutingPresentation = (coordinator: sheet, proceed: {
+            XCTFail("Pre-routing proceed must not run from a re-entry test")
+        })
+        let backendIBAN = "PL12 1000 0111 0100 1000"
+        let ibanExtraction = Extraction(box: nil, candidates: "ibans",
+                                         entity: "iban", value: backendIBAN, name: "iban")
+        let analysisResult = AnalysisResult(extractions: ["iban": ibanExtraction],
+                                             images: [],
+                                             candidates: ["ibans": [
+                                                Extraction.Candidate(box: nil, entity: "iban", value: backendIBAN),
+                                                Extraction.Candidate(box: nil, entity: "iban",
+                                                                     value: "DE89 3704 0044 0532 0130 00")
+                                             ]])
+        var delivered = false
+
+        coordinator.presentFraudWarningIfEnabled(result: analysisResult,
+                                                 extractionResult: Self.fraudSignalExtractionResult()) { _ in
+            delivered = true
+        }
+
+        XCTAssertFalse(delivered,
+                       "Re-entry guard in delivery-time wrapper must drop the request silently when a pre-routing sheet is already parked")
+        XCTAssertNil(coordinator.fraudWarningPresentation,
+                     "No new delivery presentation must be parked when the pre-routing slot is already in use")
+    }
+
     // MARK: - Pre-routing fraud warning fixture
 
     private static func fraudSignalExtractionResult() -> ExtractionResult {
