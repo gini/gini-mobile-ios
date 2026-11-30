@@ -873,6 +873,198 @@ final class NetworkingScreenApiCoordinatorTests: XCTestCase {
         XCTAssertEqual(deliveredResult?.extractions["iban"]?.value, backendIBAN,
                        "Country-only Proceed must forward the backend's extracted IBAN unchanged")
     }
+
+    // MARK: - PP-4118: pre-routing fraud warning before Return Assistant / Skonto
+
+    func testPresentFraudWarningBeforeFeatureFlowShortCircuitsWhenFraudWarningFlagOff() throws {
+        let (coordinator, _) = try makeCoordinatorAndService(fromViewController: false)
+        let originalFlag = coordinator.giniBankConfiguration.fraudWarningEnabled
+        coordinator.giniBankConfiguration.fraudWarningEnabled = false
+        GiniBankUserDefaultsStorage.clientConfiguration = ClientConfiguration(fraudSignalsEnabled: true)
+        defer {
+            coordinator.giniBankConfiguration.fraudWarningEnabled = originalFlag
+            GiniBankUserDefaultsStorage.clientConfiguration = nil
+        }
+        var proceeded = false
+
+        coordinator.presentFraudWarningBeforeFeatureFlow(extractionResult: Self.fraudSignalExtractionResult()) {
+            proceeded = true
+        }
+
+        XCTAssertTrue(proceeded,
+                      "proceed must fire synchronously when the integrator gate is off, so the feature screen is not blocked")
+        XCTAssertNil(coordinator.fraudWarningPreRoutingPresentation,
+                     "No sheet must be parked when the gate short-circuits")
+    }
+
+    func testPresentFraudWarningBeforeFeatureFlowShortCircuitsWhenNoFraudSignals() throws {
+        let (coordinator, _) = try makeCoordinatorAndService(fromViewController: false)
+        let originalFlag = coordinator.giniBankConfiguration.fraudWarningEnabled
+        coordinator.giniBankConfiguration.fraudWarningEnabled = true
+        GiniBankUserDefaultsStorage.clientConfiguration = ClientConfiguration(fraudSignalsEnabled: true)
+        defer {
+            coordinator.giniBankConfiguration.fraudWarningEnabled = originalFlag
+            GiniBankUserDefaultsStorage.clientConfiguration = nil
+        }
+        var proceeded = false
+
+        /// Neither signal present → resolver returns nil → proceed fires immediately.
+        coordinator.presentFraudWarningBeforeFeatureFlow(extractionResult: ExtractionResult(extractions: [], candidates: [:])) {
+            proceeded = true
+        }
+
+        XCTAssertTrue(proceeded,
+                      "proceed must fire synchronously when no fraud signal is present")
+        XCTAssertNil(coordinator.fraudWarningPreRoutingPresentation)
+    }
+
+    @MainActor
+    func testPresentFraudWarningBeforeFeatureFlowParksProceedAndWithholdsScreen() throws {
+        let (coordinator, _) = try makeCoordinatorAndService(fromViewController: true)
+        let originalFlag = coordinator.giniBankConfiguration.fraudWarningEnabled
+        coordinator.giniBankConfiguration.fraudWarningEnabled = true
+        GiniBankUserDefaultsStorage.clientConfiguration = ClientConfiguration(fraudSignalsEnabled: true)
+        defer {
+            coordinator.giniBankConfiguration.fraudWarningEnabled = originalFlag
+            GiniBankUserDefaultsStorage.clientConfiguration = nil
+        }
+        var proceeded = false
+
+        coordinator.presentFraudWarningBeforeFeatureFlow(extractionResult: Self.fraudSignalExtractionResult()) {
+            proceeded = true
+        }
+
+        XCTAssertFalse(proceeded,
+                       "proceed must NOT fire while the fraud warning is still on screen — this is the Skonto/Return Assistant pre-routing gate")
+        XCTAssertNotNil(coordinator.fraudWarningPreRoutingPresentation,
+                        "pre-routing presentation tuple must be parked so Proceed can run the closure after dismiss")
+        XCTAssertFalse(coordinator.fraudWarningConsumedForCurrentFlow,
+                       "flag must stay false until Proceed is tapped")
+    }
+
+    @MainActor
+    func testPreRoutingFraudWarningProceedRunsClosureAndParksIBANChoice() throws {
+        let (coordinator, _) = try makeCoordinatorAndService(fromViewController: true)
+        let pickedIBAN = "DE89 3704 0044 0532 0130 00"
+        let sheetCoordinator = FraudWarningCoordinator(content: .qrPrinted(qrIBAN: "PL12 1000 0111 0100 1000",
+                                                                            printedIBAN: pickedIBAN),
+                                                       delegate: nil)
+        sheetCoordinator.viewModel.selectedIBAN = .printed(iban: pickedIBAN)
+        let proceedExpectation = expectation(description: "proceed closure fires after dismiss")
+        coordinator.fraudWarningPreRoutingPresentation = (
+            coordinator: sheetCoordinator,
+            proceed: { proceedExpectation.fulfill() }
+        )
+
+        coordinator.fraudWarningCoordinatorDidProceed(sheetCoordinator)
+
+        wait(for: [proceedExpectation], timeout: 1.0)
+        XCTAssertTrue(coordinator.fraudWarningConsumedForCurrentFlow,
+                      "Proceed on the pre-routing warning must set the consumed flag so a later deliver-time wrap does not re-prompt")
+        XCTAssertEqual(coordinator.pendingFraudIBANChoice, pickedIBAN,
+                       "Chosen IBAN must be parked so the terminal delivery can apply it via ChosenIBANExtractions")
+        XCTAssertNil(coordinator.fraudWarningPreRoutingPresentation,
+                     "Parked tuple must be cleared atomically on Proceed")
+    }
+
+    @MainActor
+    func testPreRoutingFraudWarningCancelFiresCaptureCancelAndClearsFlags() throws {
+        let (coordinator, _) = try makeCoordinatorAndService(fromViewController: true)
+        let sheetCoordinator = FraudWarningCoordinator(content: .qrPrinted(qrIBAN: "PL12 1000 0111 0100 1000",
+                                                                            printedIBAN: "DE89 3704 0044 0532 0130 00"),
+                                                       delegate: nil)
+        coordinator.fraudWarningPreRoutingPresentation = (
+            coordinator: sheetCoordinator,
+            proceed: { XCTFail("proceed must not fire on Cancel") }
+        )
+        coordinator.pendingFraudIBANChoice = "stale"
+        coordinator.fraudWarningConsumedForCurrentFlow = true
+
+        coordinator.fraudWarningCoordinatorDidCancel(sheetCoordinator)
+
+        /// Give the dismiss completion a run-loop tick.
+        let tick = expectation(description: "dismiss completion runs")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { tick.fulfill() }
+        wait(for: [tick], timeout: 1.0)
+        XCTAssertTrue(resultsDelegate.closeCalled,
+                      "Pre-routing Cancel must forward through giniCaptureDidCancelAnalysis")
+        XCTAssertFalse(coordinator.fraudWarningConsumedForCurrentFlow,
+                       "Cancel must drop the consumed flag so a retry re-arms the gate")
+        XCTAssertNil(coordinator.pendingFraudIBANChoice,
+                     "Cancel must drop any parked IBAN choice")
+        XCTAssertNil(coordinator.fraudWarningPreRoutingPresentation)
+    }
+
+    func testPresentFraudWarningIfEnabledShortCircuitsWhenPreRoutingAlreadyConsumed() throws {
+        let (coordinator, _) = try makeCoordinatorAndService(fromViewController: false)
+        let originalFlag = coordinator.giniBankConfiguration.fraudWarningEnabled
+        coordinator.giniBankConfiguration.fraudWarningEnabled = true
+        GiniBankUserDefaultsStorage.clientConfiguration = ClientConfiguration(fraudSignalsEnabled: true)
+        defer {
+            coordinator.giniBankConfiguration.fraudWarningEnabled = originalFlag
+            GiniBankUserDefaultsStorage.clientConfiguration = nil
+            coordinator.fraudWarningConsumedForCurrentFlow = false
+            coordinator.pendingFraudIBANChoice = nil
+        }
+        coordinator.fraudWarningConsumedForCurrentFlow = true
+        let pickedIBAN = "DE89 3704 0044 0532 0130 00"
+        coordinator.pendingFraudIBANChoice = pickedIBAN
+
+        let backendIBAN = "PL12 1000 0111 0100 1000"
+        let ibanExtraction = Extraction(box: nil, candidates: nil,
+                                         entity: "iban", value: backendIBAN, name: "iban")
+        let bicExtraction = Extraction(box: nil, candidates: nil,
+                                        entity: "bic", value: "STALEBIC", name: "bic")
+        let analysisResult = AnalysisResult(extractions: ["iban": ibanExtraction,
+                                                          "bic": bicExtraction],
+                                             images: [],
+                                             candidates: [:])
+        let extractionResult = Self.fraudSignalExtractionResult()
+        var delivered: AnalysisResult?
+
+        coordinator.presentFraudWarningIfEnabled(result: analysisResult,
+                                                 extractionResult: extractionResult) { result in
+            delivered = result
+        }
+
+        XCTAssertTrue(delivered === analysisResult,
+                      "Completion must fire synchronously when the pre-routing gate already ran")
+        XCTAssertEqual(delivered?.extractions["iban"]?.value, pickedIBAN,
+                       "Pre-routing's parked IBAN choice must still rewrite the terminal delivery's iban")
+        XCTAssertNil(delivered?.extractions["bic"],
+                     "bic must be dropped when the IBAN was rewritten — same contract as the delivery-time Proceed path")
+        XCTAssertNil(coordinator.fraudWarningPresentation,
+                     "No delivery-time sheet must be parked when the pre-routing gate already ran")
+    }
+
+    // MARK: - PP-4118 fixture
+
+    private static func fraudSignalExtractionResult() -> ExtractionResult {
+        let qrPrintedIbanMismatchGroup: [Extraction] = [
+            Extraction(box: nil, candidates: nil, entity: "text",
+                       value: "QR_PRINTED_IBAN_MISMATCH", name: "signalCode"),
+            Extraction(box: nil, candidates: nil, entity: "text",
+                       value: "CHECK", name: "severity"),
+            Extraction(box: nil, candidates: nil, entity: "iban",
+                       value: "PL12 1000 0111 0100 1000", name: "iban")
+        ]
+        let ibanExtraction = Extraction(box: nil, candidates: "ibans",
+                                         entity: "iban",
+                                         value: "PL12 1000 0111 0100 1000",
+                                         name: "iban")
+        let candidates: [String: [Extraction.Candidate]] = [
+            "ibans": [
+                Extraction.Candidate(box: nil, entity: "iban",
+                                     value: "PL12 1000 0111 0100 1000"),
+                Extraction.Candidate(box: nil, entity: "iban",
+                                     value: "DE89 3704 0044 0532 0130 00")
+            ]
+        ]
+        let result = ExtractionResult(extractions: [ibanExtraction],
+                                       candidates: candidates)
+        result.fraudSignals = [qrPrintedIbanMismatchGroup]
+        return result
+    }
 }
 
 // MARK: - ClientConfiguration Extension
