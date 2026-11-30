@@ -28,6 +28,7 @@ struct FraudWarningView: View {
     @ObservedObject var viewModel: FraudWarningViewModel
 
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     var onCancel: () -> Void
     var onProceed: () -> Void
@@ -281,19 +282,32 @@ struct FraudWarningView: View {
     }
 
     /**
-     Cancel + Proceed stacked vertically in portrait, side-by-side in
-     landscape. Mirrors the UIKit `ButtonsView` axis flip and Android's
-     `GiniActionFooter` orientation split so fraud warning matches every
-     other secondary-button pair in the SDK.
+     Cancel + Proceed share a row whenever the environment reports enough
+     horizontal room — iPhone landscape (compact vertical) and iPad in any
+     orientation (regular horizontal). In narrow trait collections — iPhone
+     portrait and iPad Split View / Slide Over — the pair stacks vertically
+     so each CTA keeps a tappable width.
      */
     private var buttonStack: some View {
-        let layout: AnyLayout = verticalSizeClass == .compact
+        let useHorizontal = Self.buttonsUseHorizontalAxis(horizontal: horizontalSizeClass,
+                                                          vertical: verticalSizeClass)
+        let layout: AnyLayout = useHorizontal
             ? AnyLayout(HStackLayout(spacing: Constants.buttonSpacing))
             : AnyLayout(VStackLayout(spacing: Constants.buttonSpacing))
         return layout {
             cancelButton
             proceedButton
         }
+    }
+
+    /**
+     Picks the Cancel/Proceed axis from the view's size-class environment.
+     Pure so `FraudWarningViewRenderingTests` can pin every trait-collection
+     permutation without hosting the view.
+     */
+    static func buttonsUseHorizontalAxis(horizontal: UserInterfaceSizeClass?,
+                                         vertical: UserInterfaceSizeClass?) -> Bool {
+        vertical == .compact || horizontal == .regular
     }
 
     /**
