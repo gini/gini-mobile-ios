@@ -742,21 +742,6 @@ private extension GiniBankNetworkingScreenApiCoordinator {
         coordinator.start()
     }
 
-    private func handleReturnAssistantScreenDisplay(_ extractionResult: ExtractionResult,
-                                                    _ networkDelegate: GiniCaptureNetworkDelegate) {
-        presentFraudWarningBeforeFeatureFlow(extractionResult: extractionResult) { [weak self] in
-            guard let self = self else { return }
-            do {
-                let digitalInvoice = try DigitalInvoice(extractionResult: extractionResult)
-                self.showDigitalInvoiceScreen(digitalInvoice: digitalInvoice,
-                                              analysisDelegate: networkDelegate)
-            } catch {
-                self.deliverWithReturnAssistant(result: extractionResult,
-                                                analysisDelegate: networkDelegate)
-            }
-        }
-    }
-
     private func uploadWithReturnAssistant(document: GiniCaptureDocument,
                                            didComplete: @escaping (GiniCaptureDocument) -> Void,
                                            didFail: @escaping (GiniCaptureDocument, GiniError) -> Void) {
@@ -1190,21 +1175,6 @@ extension GiniBankNetworkingScreenApiCoordinator {
         coordinator.start()
     }
 
-    private func handleSkontoScreenDisplay(_ extractionResult: ExtractionResult,
-                                           _ networkDelegate: GiniCaptureNetworkDelegate) {
-        presentFraudWarningBeforeFeatureFlow(extractionResult: extractionResult) { [weak self] in
-            guard let self = self else { return }
-            do {
-                guard let documentId = self.documentService.document?.id else { return }
-                let skontoDiscounts = try SkontoDiscounts(extractions: extractionResult)
-                self.showSkontoScreen(skontoDiscounts: skontoDiscounts, documentId: documentId)
-            } catch {
-                self.deliverWithSkonto(result: extractionResult,
-                                       analysisDelegate: networkDelegate)
-            }
-        }
-    }
-
     private func getDocumentLayout(completion: @escaping (Result<Document.Layout, GiniError>) -> Void) {
         documentService.layout(completion: completion)
     }
@@ -1458,5 +1428,38 @@ extension GiniBankNetworkingScreenApiCoordinator {
         }
         documentMetadata.addGiniBankSDKVersion(GiniBankSDKVersion)
         return documentMetadata
+    }
+}
+
+extension GiniBankNetworkingScreenApiCoordinator {
+
+    func handleReturnAssistantScreenDisplay(_ extractionResult: ExtractionResult,
+                                            _ networkDelegate: GiniCaptureNetworkDelegate) {
+        presentFraudWarningBeforeFeatureFlow(extractionResult: extractionResult) { [weak self] in
+            guard let self = self else { return }
+            do {
+                let digitalInvoice = try DigitalInvoice(extractionResult: extractionResult)
+                self.showDigitalInvoiceScreen(digitalInvoice: digitalInvoice,
+                                              analysisDelegate: networkDelegate)
+            } catch {
+                self.deliverWithReturnAssistant(result: extractionResult,
+                                                analysisDelegate: networkDelegate)
+            }
+        }
+    }
+
+    func handleSkontoScreenDisplay(_ extractionResult: ExtractionResult,
+                                   _ networkDelegate: GiniCaptureNetworkDelegate) {
+        presentFraudWarningBeforeFeatureFlow(extractionResult: extractionResult) { [weak self] in
+            guard let self = self else { return }
+            do {
+                guard let documentId = self.documentService.document?.id else { return }
+                let skontoDiscounts = try SkontoDiscounts(extractions: extractionResult)
+                self.showSkontoScreen(skontoDiscounts: skontoDiscounts, documentId: documentId)
+            } catch {
+                self.deliverWithSkonto(result: extractionResult,
+                                       analysisDelegate: networkDelegate)
+            }
+        }
     }
 }
