@@ -74,13 +74,15 @@ BUILD_RESPONSE=$(bs_curl -u "$BS_USER:$BS_KEY" \
     $LANGUAGE_FIELD
     \"resignApp\": \"true\"
   }")
-echo "Build response: $BUILD_RESPONSE"
 
+## Log only the build id, or the API's short error message — never the raw response body.
 BUILD_ID=$(echo "$BUILD_RESPONSE" | python3 -c "import sys,json; print(json.load(sys.stdin).get('build_id',''))" 2>/dev/null || true)
 if [ -z "$BUILD_ID" ]; then
-    echo "ERROR: build trigger failed — see response above"
+    BUILD_ERROR=$(echo "$BUILD_RESPONSE" | python3 -c "import sys,json; print(json.load(sys.stdin).get('message','unknown error'))" 2>/dev/null || echo "response is not JSON")
+    echo "ERROR: build trigger failed: $BUILD_ERROR"
     exit 1
 fi
+echo "Build id: $BUILD_ID"
 echo "  https://app-automate.browserstack.com/dashboard/v2/builds/$BUILD_ID"
 
 # ── Cleanup ────────────────────────────────────────────────────────────────────

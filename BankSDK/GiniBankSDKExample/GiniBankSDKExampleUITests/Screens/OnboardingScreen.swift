@@ -19,7 +19,14 @@ struct OnboardingPageTitle {
     let text: String
     let element: XCUIElement
 
-    init(app: XCUIApplication, text: String) {
+    /**
+     Creates the title of one onboarding page.
+     - Parameters:
+       - app: The app under test.
+       - text: The visible page title.
+     */
+    init(app: XCUIApplication,
+         text: String) {
         self.text = text
         self.element = app.staticTexts.matching(NSPredicate(format: "label == %@", text)).firstMatch
     }
@@ -77,6 +84,11 @@ class OnboardingScreen {
      A page change is an animated collection-view scroll. The neighbour pages can exist in the
      accessibility tree while they are off screen, but an off-screen element is never hittable,
      so the wait needs both `exists` and `isHittable`.
+     - Parameters:
+       - title: The title of the page to wait for.
+       - timeout: The maximum wait in seconds. Defaults to `Constants.pageTimeout`.
+       - file: The file reported on failure. Defaults to the caller's file.
+       - line: The line reported on failure. Defaults to the caller's line.
      */
     func waitForPage(_ title: OnboardingPageTitle,
                      timeout: TimeInterval = Constants.pageTimeout,
@@ -98,6 +110,10 @@ class OnboardingScreen {
      The SDK reads the current page only when the scroll animation ends, so a second Next tap
      during the animation would move to the same page again. Waiting for the next page first
      keeps every tap.
+     - Parameters:
+       - title: The title of the page that the Next tap opens.
+       - file: The file reported on failure. Defaults to the caller's file.
+       - line: The line reported on failure. Defaults to the caller's line.
      */
     func tapNextAndWaitFor(_ title: OnboardingPageTitle,
                            file: StaticString = #filePath,
@@ -127,9 +143,22 @@ class OnboardingScreen {
         app.collectionViews.firstMatch.swipeRight()
     }
 
+    /**
+     Timeouts for the onboarding waits.
+     */
     enum Constants {
+        /**
+         The maximum wait, in seconds, for a page after a swipe or a Next tap.
+         */
         static let pageTimeout: TimeInterval = 5
-        /// The first page also waits for the modal presentation after the permission alert.
+        /**
+         The maximum wait, in seconds, for the first page. It also covers the modal presentation
+         after the permission alert.
+         */
         static let firstPageTimeout: TimeInterval = 10
+        /**
+         The maximum wait, in seconds, for the camera screen after the onboarding closes.
+         */
+        static let cameraTimeout: TimeInterval = 10
     }
 }

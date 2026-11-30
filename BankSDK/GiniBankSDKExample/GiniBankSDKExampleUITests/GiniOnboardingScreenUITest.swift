@@ -150,23 +150,25 @@ class GiniOnboardingScreenUITest: GiniBankSDKExampleUITests {
         XCTAssertTrue(captureScreen.captureButton.isHittable)
     }
 
-    // PP-3411: Slide through the 4 onboarding screens back and forth
+    /**
+     Swipes forward through the four onboarding pages and back to the first page.
+     */
     func testOnboardingSwipeForwardAndBackThroughAllPages() throws {
         openOnboarding()
-        //Swipe forward to the last page
+        /// Swipe forward to the last page
         onboadingScreen.swipeToNextPage()
         onboadingScreen.waitForPage(onboadingScreen.goodLightingTitle)
         onboadingScreen.swipeToNextPage()
         onboadingScreen.waitForPage(onboadingScreen.multiPagesTitle)
         onboadingScreen.swipeToNextPage()
         onboadingScreen.waitForPage(onboadingScreen.qrCodeTitle)
-        //Assert the last page shows Get Started and no Skip button
+        /// Assert the last page shows Get Started and no Skip button
         XCTAssertTrue(onboadingScreen.getStartedButton.exists)
         XCTAssertFalse(onboadingScreen.skipButton.exists)
-        //Swipe back to the first page
+        /// Swipe back to the first page
         onboadingScreen.swipeToPreviousPage()
         onboadingScreen.waitForPage(onboadingScreen.multiPagesTitle)
-        //Assert Skip is back and Get Started is gone
+        /// Assert Skip is back and Get Started is gone
         XCTAssertTrue(onboadingScreen.skipButton.exists)
         XCTAssertFalse(onboadingScreen.getStartedButton.exists)
         onboadingScreen.swipeToPreviousPage()
@@ -175,26 +177,30 @@ class GiniOnboardingScreenUITest: GiniBankSDKExampleUITests {
         onboadingScreen.waitForPage(onboadingScreen.flatPaperTitle)
     }
 
-    // PP-3412: Skip after the first screen ("Flat paper within the frame")
+    /**
+     Taps Skip on the first page ("Flat paper within the frame") and checks that the camera opens.
+     */
     func testOnboardingSkipOnFirstPageOpensCamera() throws {
         openOnboarding()
-        //Tap Skip button
+        /// Tap Skip button
         onboadingScreen.tapSkip()
-        //Assert Take picture button is displayed
-        XCTAssertTrue(captureScreen.captureButton.waitForExistence(timeout: 10))
+        /// Assert Take picture button is displayed
+        XCTAssertTrue(captureScreen.captureButton.waitForExistence(timeout: OnboardingScreen.Constants.cameraTimeout))
         XCTAssertTrue(captureScreen.captureButton.isHittable)
     }
 
-    // PP-3414: Skip after the third screen ("Add multiple pages")
+    /**
+     Taps Skip on the third page ("Add multiple pages") and checks that the camera opens.
+     */
     func testOnboardingSkipOnThirdPageOpensCamera() throws {
         openOnboarding()
-        //Go to the third page
+        /// Go to the third page
         onboadingScreen.tapNextAndWaitFor(onboadingScreen.goodLightingTitle)
         onboadingScreen.tapNextAndWaitFor(onboadingScreen.multiPagesTitle)
-        //Tap Skip button
+        /// Tap Skip button
         onboadingScreen.tapSkip()
-        //Assert Take picture button is displayed
-        XCTAssertTrue(captureScreen.captureButton.waitForExistence(timeout: 10))
+        /// Assert Take picture button is displayed
+        XCTAssertTrue(captureScreen.captureButton.waitForExistence(timeout: OnboardingScreen.Constants.cameraTimeout))
         XCTAssertTrue(captureScreen.captureButton.isHittable)
     }
 
@@ -203,18 +209,18 @@ class GiniOnboardingScreenUITest: GiniBankSDKExampleUITests {
      onboarding at every launch on, at first launch off, camera access allowed.
      */
     private func openOnboarding() {
-        //Open settings screen
+        /// Open settings screen
         mainScreen.configurationButton.tap()
-        //Enable Onboarding at every launch switch
+        /// Enable Onboarding at every launch switch
         mainScreen.tapSwitchNextToTextElement(text: settingScreen.onboardingEveryLaunchSwitch, enabled: true)
-        //Disable Onboarding at first launch switch
+        /// Disable Onboarding at first launch switch
         mainScreen.tapSwitchNextToTextElement(text: settingScreen.onboardingAtFirstLaunchSwitch, enabled: false)
         settingScreen.closeButton.tap()
-        //Tap Photopaymen button
+        /// Tap Photo payment button
         mainScreen.photoPaymentButton.tap()
-        //Handle Camera access pop up
+        /// Handle Camera access pop up
         mainScreen.handleCameraPermission(answer: true)
-        //Assert the first page is shown
+        /// Assert the first page is shown
         onboadingScreen.waitForPage(onboadingScreen.flatPaperTitle,
                                     timeout: OnboardingScreen.Constants.firstPageTimeout)
     }
