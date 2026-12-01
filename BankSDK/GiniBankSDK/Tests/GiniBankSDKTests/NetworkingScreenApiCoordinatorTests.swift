@@ -1083,6 +1083,42 @@ final class NetworkingScreenApiCoordinatorTests: XCTestCase {
     }
 
     @MainActor
+    func testHandleReturnAssistantScreenDisplayWithValidLineItemsPushesDigitalInvoice() throws {
+        let (coordinator, _) = try makeCoordinatorAndService(fromViewController: true)
+        let originalFlag = coordinator.giniBankConfiguration.fraudWarningEnabled
+        coordinator.giniBankConfiguration.fraudWarningEnabled = false
+        defer { coordinator.giniBankConfiguration.fraudWarningEnabled = originalFlag }
+        let extractionResult = try ExtractionResultFixture.load(named: "extractionsContainerInvoiceLineItems")
+        let networkDelegate = MockCaptureNetworkDelegate()
+        let childCountBefore = coordinator.childCoordinators.count
+
+        coordinator.handleReturnAssistantScreenDisplay(extractionResult, networkDelegate)
+
+        XCTAssertGreaterThan(coordinator.childCoordinators.count, childCountBefore,
+                             "Valid lineItems → DigitalInvoice succeeds → showDigitalInvoiceScreen must append a DigitalInvoiceCoordinator")
+    }
+
+    @MainActor
+    func testHandleSkontoScreenDisplayWithValidSkontoDiscountsPushesSkontoScreen() throws {
+        let (coordinator, _) = try makeCoordinatorAndService(fromViewController: true)
+        let originalFlag = coordinator.giniBankConfiguration.fraudWarningEnabled
+        coordinator.giniBankConfiguration.fraudWarningEnabled = false
+        defer { coordinator.giniBankConfiguration.fraudWarningEnabled = originalFlag }
+        /// Skonto handler guards on `documentService.document?.id`; stub one so the success branch runs.
+        if let documentService = coordinator.documentService as? GiniCaptureSDK.DocumentService {
+            documentService.document = StubAnalysisCaptureNetworkService.makeStubDocument()
+        }
+        let extractionResult = try ExtractionResultFixture.load(named: "skontoDiscounts")
+        let networkDelegate = MockCaptureNetworkDelegate()
+        let childCountBefore = coordinator.childCoordinators.count
+
+        coordinator.handleSkontoScreenDisplay(extractionResult, networkDelegate)
+
+        XCTAssertGreaterThan(coordinator.childCoordinators.count, childCountBefore,
+                             "Valid skontoDiscounts + documentId → SkontoDiscounts succeeds → showSkontoScreen must append a SkontoCoordinator")
+    }
+
+    @MainActor
     func testPresentFraudWarningBeforeFeatureFlowDropsReentryWhenDeliveryParked() throws {
         let (coordinator, _) = try makeCoordinatorAndService(fromViewController: true)
         let originalFlag = coordinator.giniBankConfiguration.fraudWarningEnabled
