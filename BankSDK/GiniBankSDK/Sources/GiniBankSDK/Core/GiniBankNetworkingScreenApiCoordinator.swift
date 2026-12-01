@@ -647,8 +647,13 @@ private extension GiniBankNetworkingScreenApiCoordinator {
 
         case .toBePaid:
             handleSavingPhotos(for: extractionResult)
-            // Show payment due date hint if available
-            handleToBePaidCase(extractionResult, continueWithFeatureFlow)
+            /// Gate the schedule-payment / due-date hint (and the downstream
+            /// feature flow) behind the fraud warning so the user acknowledges
+            /// the IBAN mismatch before any payment-timing hint appears.
+            presentFraudWarningBeforeFeatureFlow(extractionResult: extractionResult) { [weak self] in
+                guard let self else { return }
+                self.handleToBePaidCase(extractionResult, continueWithFeatureFlow)
+            }
 
         case .none:
             handleSavingPhotos(for: extractionResult)

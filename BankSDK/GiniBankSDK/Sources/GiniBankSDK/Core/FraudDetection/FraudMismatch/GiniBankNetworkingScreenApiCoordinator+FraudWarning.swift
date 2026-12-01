@@ -83,6 +83,13 @@ extension GiniBankNetworkingScreenApiCoordinator: FraudWarningCoordinatorDelegat
      */
     func presentFraudWarningBeforeFeatureFlow(extractionResult: ExtractionResult,
                                               proceed: @escaping () -> Void) {
+        /// A prior gate on this routing attempt already surfaced the warning and
+        /// parked the user's IBAN pick on `pendingFraudIBANChoice`. Skip a
+        /// second prompt and run the downstream flow directly.
+        if fraudWarningConsumedForCurrentFlow {
+            proceed()
+            return
+        }
         guard giniBankConfiguration.fraudWarningEnabled else {
             proceed()
             return
