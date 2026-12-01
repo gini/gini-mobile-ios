@@ -117,17 +117,19 @@ struct IBANSelectionSheet: View {
             GiniOptionRow(title: viewModel.qrRowTitle,
                           content: viewModel.qrIBAN,
                           spellsOutContent: true,
+                          footer: viewModel.qrIBANFooter,
                           variant: variant(for: .qr(iban: viewModel.qrIBAN)),
                           giniColorScheme: viewModel.giniColorScheme,
                           fonts: viewModel.rowFonts,
                           accessibilityValueWhenError: viewModel.validationErrorMessage,
                           onTap: { select(.qr(iban: viewModel.qrIBAN)) })
 
-            ForEach(Array(viewModel.printedIBANs.enumerated()), id: \.offset) { _, printedIBAN in
+            ForEach(Array(viewModel.printedIBANs.enumerated()), id: \.offset) { index, printedIBAN in
                 Divider()
                 GiniOptionRow(title: viewModel.printedRowTitle,
                               content: printedIBAN,
                               spellsOutContent: true,
+                              footer: viewModel.printedIBANFooter(at: index),
                               variant: variant(for: .printed(iban: printedIBAN)),
                               giniColorScheme: viewModel.giniColorScheme,
                               fonts: viewModel.rowFonts,
