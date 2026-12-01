@@ -254,7 +254,6 @@ struct FraudWarningContainerPickerTests {
 
     @Test("combined variant populates qr + printed footers from the sender country")
     func combinedVariantPopulatesFooters() {
-        guard #available(iOS 16.0, *) else { return }
         let content = FraudWarningContent.combined(senderName: "Elektro Brandt GmbH",
                                                    senderCountry: "DE",
                                                    qrIBAN: Self.qrIBANPoland,
@@ -270,7 +269,6 @@ struct FraudWarningContainerPickerTests {
 
     @Test("combined variant with matching printed IBAN country returns no footer for that row")
     func combinedVariantWithMatchingPrintedIBANHasNoFooter() {
-        guard #available(iOS 16.0, *) else { return }
         let content = FraudWarningContent.combined(senderName: "Elektro Brandt GmbH",
                                                    senderCountry: "DE",
                                                    qrIBAN: Self.qrIBANPoland,
@@ -285,7 +283,6 @@ struct FraudWarningContainerPickerTests {
 
     @Test("qrPrinted variant exposes no footers — no sender country to compare against")
     func qrPrintedVariantHasNoFooters() {
-        guard #available(iOS 16.0, *) else { return }
         let content = FraudWarningContent.qrPrinted(qrIBAN: Self.qrIBANPoland,
                                                     printedIBAN: Self.printedIBANCzechia)
 
@@ -298,7 +295,6 @@ struct FraudWarningContainerPickerTests {
 
     @Test("country variant returns nil — no picker is shown for a single-IBAN fraud warning")
     func countryVariantReturnsNil() {
-        guard #available(iOS 16.0, *) else { return }
         let content = FraudWarningContent.country(senderName: "Elektro Brandt GmbH",
                                                   senderCountry: "DE",
                                                   iban: Self.printedIBANCzechia)
