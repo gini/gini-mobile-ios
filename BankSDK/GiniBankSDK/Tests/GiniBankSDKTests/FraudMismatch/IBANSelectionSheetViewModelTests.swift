@@ -244,7 +244,8 @@ struct FraudWarningContainerPickerTests {
     private static let printedIBANGermany = "DE89 3704 0044 0532 0130 00"
 
     /** Stable, non-localized hint so tests don't depend on bundle lookups. */
-    private static func stubHint(iban: String, senderCountry: String) -> String? {
+    private static func stubHint(iban: String,
+                                 senderCountry: String) -> String? {
         guard let code = FraudWarningContent.hintCountryCode(for: iban,
                                                              senderCountry: senderCountry) else {
             return nil
@@ -289,6 +290,7 @@ struct FraudWarningContainerPickerTests {
         let pickerVM = FraudWarningContainer.makePickerViewModel(for: content,
                                                                   hintResolver: Self.stubHint(iban:senderCountry:))
 
+        #expect(pickerVM != nil)
         #expect(pickerVM?.qrIBANFooter == nil)
         #expect(pickerVM?.printedIBANFooter(at: 0) == nil)
     }

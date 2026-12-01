@@ -102,7 +102,8 @@ struct FraudWarningContainer: View {
      so `makePickerViewModel` can resolve per-IBAN hint strings without
      holding a `FraudWarningViewModel` instance.
      */
-    static func countryHint(for iban: String, senderCountry: String) -> String? {
+    static func countryHint(for iban: String,
+                            senderCountry: String) -> String? {
         guard let code = FraudWarningContent.hintCountryCode(for: iban,
                                                              senderCountry: senderCountry) else {
             return nil
