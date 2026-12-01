@@ -49,4 +49,40 @@ struct FraudWarningViewRenderingTests {
         hosting.view.setNeedsLayout()
         hosting.view.layoutIfNeeded()
     }
+
+    @Test("iPad full-window (regular, regular) lays Cancel/Proceed horizontally")
+    func iPadFullWindowIsHorizontal() {
+        #expect(FraudWarningView.buttonsUseHorizontalAxis(horizontal: .regular,
+                                                          vertical: .regular))
+    }
+
+    @Test("iPad Split View / Slide Over (compact, regular) stacks vertically")
+    func iPadSplitViewIsVertical() {
+        #expect(!FraudWarningView.buttonsUseHorizontalAxis(horizontal: .compact,
+                                                           vertical: .regular))
+    }
+
+    @Test("iPhone portrait (compact, regular) stacks vertically")
+    func iPhonePortraitIsVertical() {
+        #expect(!FraudWarningView.buttonsUseHorizontalAxis(horizontal: .compact,
+                                                           vertical: .regular))
+    }
+
+    @Test("iPhone landscape (compact, compact) lays out horizontally")
+    func iPhoneLandscapeIsHorizontal() {
+        #expect(FraudWarningView.buttonsUseHorizontalAxis(horizontal: .compact,
+                                                          vertical: .compact))
+    }
+
+    @Test("iPhone Max landscape (regular, compact) lays out horizontally")
+    func iPhoneMaxLandscapeIsHorizontal() {
+        #expect(FraudWarningView.buttonsUseHorizontalAxis(horizontal: .regular,
+                                                          vertical: .compact))
+    }
+
+    @Test("Unknown size classes default to vertical, matching iPhone portrait")
+    func unknownSizeClassesAreVertical() {
+        #expect(!FraudWarningView.buttonsUseHorizontalAxis(horizontal: nil,
+                                                           vertical: nil))
+    }
 }
