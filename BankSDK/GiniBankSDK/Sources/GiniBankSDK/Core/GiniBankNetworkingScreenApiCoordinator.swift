@@ -1435,8 +1435,10 @@ extension GiniBankNetworkingScreenApiCoordinator {
 
     func handleReturnAssistantScreenDisplay(_ extractionResult: ExtractionResult,
                                             _ networkDelegate: GiniCaptureNetworkDelegate) {
-        presentFraudWarningBeforeFeatureFlow(extractionResult: extractionResult) { [weak self] in
-            guard let self = self else { return }
+        /// `networkDelegate` is this coordinator in Screen API use — keep both captures weak so the
+        /// parked closure does not retain the SDK UI stack across the fraud-warning sheet.
+        presentFraudWarningBeforeFeatureFlow(extractionResult: extractionResult) { [weak self, weak networkDelegate] in
+            guard let self, let networkDelegate else { return }
             do {
                 let digitalInvoice = try DigitalInvoice(extractionResult: extractionResult)
                 self.showDigitalInvoiceScreen(digitalInvoice: digitalInvoice,
@@ -1450,8 +1452,10 @@ extension GiniBankNetworkingScreenApiCoordinator {
 
     func handleSkontoScreenDisplay(_ extractionResult: ExtractionResult,
                                    _ networkDelegate: GiniCaptureNetworkDelegate) {
-        presentFraudWarningBeforeFeatureFlow(extractionResult: extractionResult) { [weak self] in
-            guard let self = self else { return }
+        /// `networkDelegate` is this coordinator in Screen API use — keep both captures weak so the
+        /// parked closure does not retain the SDK UI stack across the fraud-warning sheet.
+        presentFraudWarningBeforeFeatureFlow(extractionResult: extractionResult) { [weak self, weak networkDelegate] in
+            guard let self, let networkDelegate else { return }
             do {
                 guard let documentId = self.documentService.document?.id else { return }
                 let skontoDiscounts = try SkontoDiscounts(extractions: extractionResult)
