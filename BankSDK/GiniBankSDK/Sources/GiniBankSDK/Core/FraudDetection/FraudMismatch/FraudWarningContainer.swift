@@ -95,30 +95,11 @@ struct FraudWarningContainer: View {
                                            giniColorScheme: UIColor.giniBankColorScheme(),
                                            qrIBANFooter: qrFooter,
                                            printedIBANFooters: [printedFooter],
-                                           rowFonts: rowFonts,
-                                           sheetFonts: sheetFonts)
+                                           rowFonts: FraudWarningFonts.rowConfiguration,
+                                           sheetFonts: FraudWarningFonts.sheetConfiguration)
     }
 
-    /** Looks up a localized string in the Bank SDK bundle with host-app override support. */
     private static func localized(_ key: String) -> String {
         NSLocalizedStringPreferredGiniBankFormat(key, comment: "")
-    }
-
-    private static var rowFonts: GiniOptionRow.FontConfiguration {
-        GiniOptionRow.FontConfiguration(title: font(.caption1),
-                                        content: font(.body),
-                                        footer: font(.caption2))
-    }
-
-    private static var sheetFonts: IBANSelectionSheetViewModel.FontConfig {
-        IBANSelectionSheetViewModel.FontConfig(title: font(.title3),
-                                               validationError: font(.footnote),
-                                               footerHint: font(.footnote),
-                                               continueCTA: font(.body))
-    }
-
-    /** Resolves a Bank configuration font with a system fallback for the given text style. */
-    private static func font(_ style: UIFont.TextStyle) -> UIFont {
-        GiniBankConfiguration.shared.textStyleFonts[style] ?? UIFont.preferredFont(forTextStyle: style)
     }
 }
