@@ -32,8 +32,7 @@ struct FraudWarningContainer: View {
 
     @ViewBuilder
     private var pickerSheet: some View {
-        if let pickerViewModel = Self.makePickerViewModel(for: viewModel.content,
-                                                          hintResolver: Self.countryHint(for:senderCountry:)) {
+        if let pickerViewModel = Self.makePickerViewModel(for: viewModel.content) {
             IBANSelectionSheet(viewModel: pickerViewModel,
                                selection: $pickerSelection,
                                onContinue: handleContinue)
@@ -67,20 +66,23 @@ struct FraudWarningContainer: View {
     /**
      Builds the `IBANSelectionSheetViewModel` for the given fraud content
      variant. Returns `nil` for `.country`, which has a single IBAN and no
-     picker. The `hintResolver` closure carries the per-IBAN country-mismatch
-     string ("From Czechia, not the sender's country") into the sheet so
-     the composition root stays in charge of localization, matching the
-     "sheet performs no localization" doc on `IBANSelectionSheetViewModel`.
+     picker. Per-IBAN country-mismatch footers are resolved via
+     `FraudWarningContent.countryHint(for:senderCountry:)` — the same
+     helper the fraud warning screen uses — so both surfaces render the
+     identical hint.
 
      `internal static` so `FraudWarningContainerPickerTests` can assert the
      resolved VM per content variant without hosting the view.
      */
-    static func makePickerViewModel(for content: FraudWarningContent,
-                                    hintResolver: (_ iban: String, _ senderCountry: String) -> String?) -> IBANSelectionSheetViewModel? {
+    static func makePickerViewModel(for content: FraudWarningContent) -> IBANSelectionSheetViewModel? {
         guard let ibans = content.pickerIBANs else { return nil }
         let senderCountry = content.pickerSenderCountry
-        let qrFooter = senderCountry.flatMap { hintResolver(ibans.qrIBAN, $0) }
-        let printedFooter = senderCountry.flatMap { hintResolver(ibans.printedIBAN, $0) }
+        let qrFooter = senderCountry.flatMap {
+            FraudWarningContent.countryHint(for: ibans.qrIBAN, senderCountry: $0)
+        }
+        let printedFooter = senderCountry.flatMap {
+            FraudWarningContent.countryHint(for: ibans.printedIBAN, senderCountry: $0)
+        }
         return IBANSelectionSheetViewModel(title: localized("ginibank.fraud.iban.selection.title"),
                                            qrRowTitle: localized("ginibank.fraud.iban.selection.row.qr.label"),
                                            printedRowTitle: localized("ginibank.fraud.iban.selection.row.printed.label"),
@@ -95,21 +97,6 @@ struct FraudWarningContainer: View {
                                            printedIBANFooters: [printedFooter],
                                            rowFonts: rowFonts,
                                            sheetFonts: sheetFonts)
-    }
-
-    /**
-     Static mirror of `FraudWarningViewModel.countryHint(for:senderCountry:)`
-     so `makePickerViewModel` can resolve per-IBAN hint strings without
-     holding a `FraudWarningViewModel` instance.
-     */
-    static func countryHint(for iban: String,
-                            senderCountry: String) -> String? {
-        guard let code = FraudWarningContent.hintCountryCode(for: iban,
-                                                             senderCountry: senderCountry) else {
-            return nil
-        }
-        let name = FraudCountryName.displayCountry(code: code, in: .current)
-        return String(format: localized("ginibank.fraud.warning.row.country.hint"), name)
     }
 
     /** Looks up a localized string in the Bank SDK bundle with host-app override support. */

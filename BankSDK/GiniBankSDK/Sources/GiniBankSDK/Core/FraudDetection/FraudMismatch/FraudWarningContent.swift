@@ -99,6 +99,23 @@ enum FraudWarningContent: Equatable {
         guard prefix != senderCountry.uppercased() else { return nil }
         return prefix
     }
+
+    /**
+     Localized country-mismatch hint for `iban`, or `nil` when its country
+     matches `senderCountry`.
+     */
+    static func countryHint(for iban: String,
+                            senderCountry: String,
+                            locale: Locale = .current) -> String? {
+        guard let code = hintCountryCode(for: iban,
+                                         senderCountry: senderCountry) else {
+            return nil
+        }
+        let name = FraudCountryName.displayCountry(code: code, in: locale)
+        let format = NSLocalizedStringPreferredGiniBankFormat("ginibank.fraud.warning.row.country.hint",
+                                                              comment: "")
+        return String(format: format, name)
+    }
 }
 
 /**

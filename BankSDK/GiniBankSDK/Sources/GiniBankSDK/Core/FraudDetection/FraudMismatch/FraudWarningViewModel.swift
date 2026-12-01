@@ -138,12 +138,9 @@ final class FraudWarningViewModel: ObservableObject {
      country"). Returns `nil` when the IBAN's country matches the sender's.
      */
     func countryHint(for iban: String, senderCountry: String) -> String? {
-        guard let code = FraudWarningContent.hintCountryCode(for: iban,
-                                                             senderCountry: senderCountry) else {
-            return nil
-        }
-        let name = FraudCountryName.displayCountry(code: code, in: Self.countryNameLocale)
-        return String(format: Self.localized("ginibank.fraud.warning.row.country.hint"), name)
+        FraudWarningContent.countryHint(for: iban,
+                                        senderCountry: senderCountry,
+                                        locale: Self.countryNameLocale)
     }
 
     // MARK: - Localization helpers

@@ -230,11 +230,11 @@ struct IBANSelectionSheetStateTests {
 }
 
 /**
- Unit coverage for `FraudWarningContainer.makePickerViewModel(for:hintResolver:)`
- — the seam that resolves an `IBANSelectionSheetViewModel` per fraud
- content variant. Asserts that per-row country-mismatch footers reach the
- sheet view model on `.combined` and stay `nil` on variants that have no
- sender country to compare against.
+ Unit coverage for `FraudWarningContainer.makePickerViewModel(for:)` — the
+ seam that resolves an `IBANSelectionSheetViewModel` per fraud content
+ variant. Asserts the per-row footer plumbing: footers are present on
+ rows whose IBAN country differs from the sender's, and absent otherwise.
+ Exact hint text is covered by `FraudWarningViewModel` tests.
  */
 @Suite("FraudWarningContainer picker")
 struct FraudWarningContainerPickerTests {
@@ -243,16 +243,6 @@ struct FraudWarningContainerPickerTests {
     private static let printedIBANCzechia = "CZ65 0800 0000 1920 0014 5399"
     private static let printedIBANGermany = "DE89 3704 0044 0532 0130 00"
 
-    /** Stable, non-localized hint so tests don't depend on bundle lookups. */
-    private static func stubHint(iban: String,
-                                 senderCountry: String) -> String? {
-        guard let code = FraudWarningContent.hintCountryCode(for: iban,
-                                                             senderCountry: senderCountry) else {
-            return nil
-        }
-        return "HINT:\(code)"
-    }
-
     @Test("combined variant populates qr + printed footers from the sender country")
     func combinedVariantPopulatesFooters() {
         let content = FraudWarningContent.combined(senderName: "Elektro Brandt GmbH",
@@ -260,12 +250,11 @@ struct FraudWarningContainerPickerTests {
                                                    qrIBAN: Self.qrIBANPoland,
                                                    printedIBAN: Self.printedIBANCzechia)
 
-        let pickerVM = FraudWarningContainer.makePickerViewModel(for: content,
-                                                                  hintResolver: Self.stubHint(iban:senderCountry:))
+        let pickerVM = FraudWarningContainer.makePickerViewModel(for: content)
 
         #expect(pickerVM != nil)
-        #expect(pickerVM?.qrIBANFooter == "HINT:PL")
-        #expect(pickerVM?.printedIBANFooter(at: 0) == "HINT:CZ")
+        #expect(pickerVM?.qrIBANFooter != nil)
+        #expect(pickerVM?.printedIBANFooter(at: 0) != nil)
     }
 
     @Test("combined variant with matching printed IBAN country returns no footer for that row")
@@ -275,10 +264,9 @@ struct FraudWarningContainerPickerTests {
                                                    qrIBAN: Self.qrIBANPoland,
                                                    printedIBAN: Self.printedIBANGermany)
 
-        let pickerVM = FraudWarningContainer.makePickerViewModel(for: content,
-                                                                  hintResolver: Self.stubHint(iban:senderCountry:))
+        let pickerVM = FraudWarningContainer.makePickerViewModel(for: content)
 
-        #expect(pickerVM?.qrIBANFooter == "HINT:PL")
+        #expect(pickerVM?.qrIBANFooter != nil)
         #expect(pickerVM?.printedIBANFooter(at: 0) == nil)
     }
 
@@ -287,8 +275,7 @@ struct FraudWarningContainerPickerTests {
         let content = FraudWarningContent.qrPrinted(qrIBAN: Self.qrIBANPoland,
                                                     printedIBAN: Self.printedIBANCzechia)
 
-        let pickerVM = FraudWarningContainer.makePickerViewModel(for: content,
-                                                                  hintResolver: Self.stubHint(iban:senderCountry:))
+        let pickerVM = FraudWarningContainer.makePickerViewModel(for: content)
 
         #expect(pickerVM != nil)
         #expect(pickerVM?.qrIBANFooter == nil)
@@ -301,8 +288,7 @@ struct FraudWarningContainerPickerTests {
                                                   senderCountry: "DE",
                                                   iban: Self.printedIBANCzechia)
 
-        let pickerVM = FraudWarningContainer.makePickerViewModel(for: content,
-                                                                  hintResolver: Self.stubHint(iban:senderCountry:))
+        let pickerVM = FraudWarningContainer.makePickerViewModel(for: content)
 
         #expect(pickerVM == nil)
     }
