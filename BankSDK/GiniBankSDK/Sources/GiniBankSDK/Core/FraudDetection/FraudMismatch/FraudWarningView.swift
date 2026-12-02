@@ -97,11 +97,13 @@ struct FraudWarningView: View {
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.primary)
                 .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier(FraudWarningAccessibilityIdentifier.title.rawValue)
 
             Text(viewModel.body)
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
+                .accessibilityIdentifier(FraudWarningAccessibilityIdentifier.body.rawValue)
         }
     }
 
@@ -323,6 +325,7 @@ struct FraudWarningView: View {
                 .frame(maxWidth: .infinity, minHeight: Constants.buttonMinHeight)
         }
         .buttonStyle(GiniButtonStyle(GiniBankConfiguration.shared.primaryButtonConfiguration))
+        .accessibilityIdentifier(FraudWarningAccessibilityIdentifier.cancelButton.rawValue)
     }
 
     private var proceedButton: some View {
@@ -332,6 +335,7 @@ struct FraudWarningView: View {
                 .frame(maxWidth: .infinity, minHeight: Constants.buttonMinHeight)
         }
         .buttonStyle(GiniButtonStyle(GiniBankConfiguration.shared.secondaryButtonConfiguration))
+        .accessibilityIdentifier(FraudWarningAccessibilityIdentifier.proceedButton.rawValue)
     }
 
     private enum Constants {
