@@ -675,6 +675,7 @@ private extension GiniBankNetworkingScreenApiCoordinator {
      flow) behind the fraud warning so the user acknowledges the IBAN
      mismatch before any payment-timing hint appears.
      */
+    @MainActor
     private func handleToBePaidCaseWithFraudWarning(_ extractionResult: ExtractionResult,
                                                     _ continueWithFeatureFlow: @escaping () -> Void) {
         handleSavingPhotos(for: extractionResult)
