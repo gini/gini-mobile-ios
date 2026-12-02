@@ -50,6 +50,7 @@ case "$SCRIPT_NAME" in
     bs_run_credit_note)  BUILD_LABEL="CreditNote" ;;
     bs_run_payment_hint) BUILD_LABEL="PaymentHint" ;;
     bs_run_ingredient_brand) BUILD_LABEL="IngredientBrand" ;;
+    bs_run_fraud)        BUILD_LABEL="Fraud" ;;
     *)                   BUILD_LABEL="$SCRIPT_NAME" ;;
 esac
 IPA_OUTPUT="$SCRIPT_DIR/${BUILD_LABEL}.ipa"
