@@ -66,6 +66,29 @@ enum UITestMockScenario: String {
     case analysisError
 
     /**
+     Invoice with line items (Return Assistant) and a bank-transfer Skonto that
+     expires today — the "pay today" edge case.
+     */
+    case skontoReturnAssistantExpiresToday
+
+    /**
+     Invoice with line items and a Skonto whose deadline was yesterday — the
+     "expired" edge case. The real API drops such a Skonto, so only the mock can serve it.
+     */
+    case skontoReturnAssistantExpired
+
+    /**
+     Invoice with line items and a cash-only Skonto that is still valid for
+     `UITestMockSkontoData.cashOnlyRemainingDays` days.
+     */
+    case skontoReturnAssistantCashOnly
+
+    /**
+     Invoice with line items and a cash-only Skonto that expires today.
+     */
+    case skontoReturnAssistantCashToday
+
+    /**
      The canned outcome delivered by `analyse`.
      */
     var analysisOutcome: Result<ExtractionResult, GiniError> {
@@ -76,8 +99,63 @@ enum UITestMockScenario: String {
             return .success(UITestMockBackend.extractionResult(withBusinessDocType: nil))
         case .analysisError:
             return .failure(.noResponse)
+        case .skontoReturnAssistantExpiresToday:
+            return .success(UITestMockBackend.skontoReturnAssistantResult(remainingDays: 0,
+                                                                          paymentMethod: "Unspecified"))
+        case .skontoReturnAssistantExpired:
+            return .success(UITestMockBackend.skontoReturnAssistantResult(remainingDays: -1,
+                                                                          paymentMethod: "Unspecified"))
+        case .skontoReturnAssistantCashOnly:
+            let days = UITestMockSkontoData.cashOnlyRemainingDays
+            return .success(UITestMockBackend.skontoReturnAssistantResult(remainingDays: days,
+                                                                          paymentMethod: "Cash"))
+        case .skontoReturnAssistantCashToday:
+            return .success(UITestMockBackend.skontoReturnAssistantResult(remainingDays: 0,
+                                                                          paymentMethod: "Cash"))
         }
     }
+}
+
+/**
+ Amounts served by the `skontoReturnAssistant*` mock scenarios. The UI tests assert
+ against the same numbers (`UITestMockSkontoData` is mirrored in the UI test target).
+ */
+enum UITestMockSkontoData {
+
+    /**
+     Gross price of the first line item, `"30.00:EUR"`.
+     */
+    static let lineItem1Price = "30.00:EUR"
+
+    /**
+     Gross price of the second line item, `"12.00:EUR"`.
+     */
+    static let lineItem2Price = "12.00:EUR"
+
+    /**
+     Invoice total (`amountToPay`), the sum of both line items.
+     */
+    static let amountToPay = "42.00:EUR"
+
+    /**
+     Skonto percentage.
+     */
+    static let percentage = "3"
+
+    /**
+     Amount to pay with Skonto: 42.00 − 3 %.
+     */
+    static let skontoAmountToPay = "40.74:EUR"
+
+    /**
+     Amount saved with Skonto.
+     */
+    static let skontoAmountDiscounted = "1.26:EUR"
+
+    /**
+     Remaining days of the cash-only (not today) scenario.
+     */
+    static let cashOnlyRemainingDays = 14
 }
 
 /**
@@ -282,6 +360,75 @@ final class UITestMockBackend {
         return ExtractionResult(extractions: extractions,
                                 lineItems: [],
                                 candidates: [:])
+    }
+
+    /**
+     Builds an invoice payload with two line items (Return Assistant) and one Skonto
+     discount. The Skonto due date is computed from today (Berlin time, as the SDK
+     does), so the edge cases hold on every run — no committed document can do that.
+     - Parameters:
+       - remainingDays: Days from today to the Skonto due date; 0 = today, negative = expired.
+       - paymentMethod: The `skontoPaymentMethod` value, e.g. `"Cash"` or `"Unspecified"`.
+     - Returns: The canned extraction result.
+     */
+    static func skontoReturnAssistantResult(remainingDays: Int,
+                                            paymentMethod: String) -> ExtractionResult {
+        var extractions = extractionResult(withBusinessDocType: nil).extractions
+        extractions.append(Extraction(box: nil,
+                                      candidates: nil,
+                                      entity: "text",
+                                      value: "true",
+                                      name: "amountsAreConsistent"))
+        let lineItems = [
+            lineItem(description: "UI Test Item A", price: UITestMockSkontoData.lineItem1Price),
+            lineItem(description: "UI Test Item B", price: UITestMockSkontoData.lineItem2Price)
+        ]
+        let skontoDiscount = [
+            Extraction(box: nil, candidates: nil, entity: "percentage",
+                       value: UITestMockSkontoData.percentage, name: "skontoPercentageDiscounted"),
+            Extraction(box: nil, candidates: nil, entity: "amount",
+                       value: UITestMockSkontoData.skontoAmountToPay, name: "skontoAmountToPay"),
+            Extraction(box: nil, candidates: nil, entity: "amount",
+                       value: UITestMockSkontoData.skontoAmountDiscounted, name: "skontoAmountDiscounted"),
+            Extraction(box: nil, candidates: nil, entity: "date",
+                       value: skontoDueDate(daysFromToday: remainingDays), name: "skontoDueDate"),
+            Extraction(box: nil, candidates: nil, entity: "numeric",
+                       value: "\(remainingDays)", name: "skontoRemainingDays"),
+            Extraction(box: nil, candidates: nil, entity: "text",
+                       value: paymentMethod, name: "skontoPaymentMethod")
+        ]
+        return ExtractionResult(extractions: extractions,
+                                lineItems: lineItems,
+                                skontoDiscounts: [skontoDiscount],
+                                candidates: [:])
+    }
+
+    /**
+     One line item with quantity 1, in the shape `DigitalInvoice.LineItem` parses.
+     */
+    private static func lineItem(description: String, price: String) -> [Extraction] {
+        [
+            Extraction(box: nil, candidates: nil, entity: "text", value: description, name: "description"),
+            Extraction(box: nil, candidates: nil, entity: "numeric", value: "1", name: "quantity"),
+            Extraction(box: nil, candidates: nil, entity: "amount", value: price, name: "baseGross")
+        ]
+    }
+
+    /**
+     Formats today + `daysFromToday` as `yyyy-MM-dd` in the Europe/Berlin time zone.
+     */
+    private static func skontoDueDate(daysFromToday: Int) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        let berlin = TimeZone(identifier: "Europe/Berlin") ?? .current
+        calendar.timeZone = berlin
+        let today = calendar.startOfDay(for: Date())
+        let dueDate = calendar.date(byAdding: .day, value: daysFromToday, to: today) ?? today
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.timeZone = berlin
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.string(from: dueDate)
     }
 }
 
