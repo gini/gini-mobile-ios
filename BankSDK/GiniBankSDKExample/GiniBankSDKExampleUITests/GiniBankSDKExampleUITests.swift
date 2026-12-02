@@ -30,6 +30,8 @@ class GiniBankSDKExampleUITests: XCTestCase {
     var creditNoteWarningScreen: CreditNoteWarningScreen!
     var paymentHintScreen: PaymentHintScreen!
     var ingredientBrandScreen: IngredientBrandScreen!
+    var fraudWarningScreen: FraudWarningScreen!
+    var ibanSelectionScreen: IBANSelectionScreen!
 
 
     /**
@@ -90,6 +92,8 @@ class GiniBankSDKExampleUITests: XCTestCase {
         creditNoteWarningScreen = CreditNoteWarningScreen(app: app, locale: currentLocale)
         paymentHintScreen = PaymentHintScreen(app: app)
         ingredientBrandScreen = IngredientBrandScreen(app: app)
+        fraudWarningScreen = FraudWarningScreen(app: app)
+        ibanSelectionScreen = IBANSelectionScreen(app: app)
     }
     
     override func tearDownWithError() throws  {
