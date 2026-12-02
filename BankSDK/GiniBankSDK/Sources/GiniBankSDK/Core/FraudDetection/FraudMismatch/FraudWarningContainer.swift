@@ -32,9 +32,7 @@ struct FraudWarningContainer: View {
 
     @ViewBuilder
     private var pickerSheet: some View {
-        if let ibans = viewModel.content.pickerIBANs {
-            let pickerViewModel = Self.makePickerViewModel(qrIBAN: ibans.qrIBAN,
-                                                           printedIBAN: ibans.printedIBAN)
+        if let pickerViewModel = Self.makePickerViewModel(for: viewModel.content) {
             IBANSelectionSheet(viewModel: pickerViewModel,
                                selection: $pickerSelection,
                                onContinue: handleContinue)
@@ -66,47 +64,42 @@ struct FraudWarningContainer: View {
     }
 
     /**
-     Builds the `IBANSelectionSheetViewModel` from Bank SDK design-system
-     tokens and the `ginibank.fraud.iban.selection.*` localized strings.
-     `static` so the view does not need a stored property — the config is
-     a value type and cheap to recompute on each body evaluation.
+     Builds the `IBANSelectionSheetViewModel` for the given fraud content
+     variant. Returns `nil` for `.country`, which has a single IBAN and no
+     picker. Per-IBAN country-mismatch footers are resolved via
+     `FraudWarningContent.countryHint(for:senderCountry:)` — the same
+     helper the fraud warning screen uses — so both surfaces render the
+     identical hint.
+
+     `internal static` so `FraudWarningContainerPickerTests` can assert the
+     resolved VM per content variant without hosting the view.
      */
-    private static func makePickerViewModel(qrIBAN: String,
-                                            printedIBAN: String) -> IBANSelectionSheetViewModel {
-        IBANSelectionSheetViewModel(title: localized("ginibank.fraud.iban.selection.title"),
-                                    qrRowTitle: localized("ginibank.fraud.iban.selection.row.qr.label"),
-                                    printedRowTitle: localized("ginibank.fraud.iban.selection.row.printed.label"),
-                                    footerHint: localized("ginibank.fraud.iban.selection.footer.hint"),
-                                    continueCTA: localized("ginibank.fraud.iban.selection.cta.continue"),
-                                    validationErrorMessage: localized("ginibank.fraud.iban.selection.validation.select.iban"),
-                                    continueHintWhenNoSelection: localized("ginibank.fraud.iban.selection.validation.select.iban"),
-                                    qrIBAN: qrIBAN,
-                                    printedIBANs: [printedIBAN],
-                                    giniColorScheme: UIColor.giniBankColorScheme(),
-                                    rowFonts: rowFonts,
-                                    sheetFonts: sheetFonts)
+    static func makePickerViewModel(for content: FraudWarningContent) -> IBANSelectionSheetViewModel? {
+        guard let ibans = content.pickerIBANs else { return nil }
+        let senderCountry = content.pickerSenderCountry
+        let qrFooter = senderCountry.flatMap {
+            FraudWarningContent.countryHint(for: ibans.qrIBAN, senderCountry: $0)
+        }
+        let printedFooter = senderCountry.flatMap {
+            FraudWarningContent.countryHint(for: ibans.printedIBAN, senderCountry: $0)
+        }
+        return IBANSelectionSheetViewModel(title: localized("ginibank.fraud.iban.selection.title"),
+                                           qrRowTitle: localized("ginibank.fraud.iban.selection.row.qr.label"),
+                                           printedRowTitle: localized("ginibank.fraud.iban.selection.row.printed.label"),
+                                           footerHint: localized("ginibank.fraud.iban.selection.footer.hint"),
+                                           continueCTA: localized("ginibank.fraud.iban.selection.cta.continue"),
+                                           validationErrorMessage: localized("ginibank.fraud.iban.selection.validation.select.iban"),
+                                           continueHintWhenNoSelection: localized("ginibank.fraud.iban.selection.validation.select.iban"),
+                                           qrIBAN: ibans.qrIBAN,
+                                           printedIBANs: [ibans.printedIBAN],
+                                           giniColorScheme: UIColor.giniBankColorScheme(),
+                                           qrIBANFooter: qrFooter,
+                                           printedIBANFooters: [printedFooter],
+                                           rowFonts: FraudWarningFonts.rowConfiguration,
+                                           sheetFonts: FraudWarningFonts.sheetConfiguration)
     }
 
-    /** Looks up a localized string in the Bank SDK bundle with host-app override support. */
     private static func localized(_ key: String) -> String {
         NSLocalizedStringPreferredGiniBankFormat(key, comment: "")
-    }
-
-    private static var rowFonts: GiniOptionRow.FontConfiguration {
-        GiniOptionRow.FontConfiguration(title: font(.caption1),
-                                        content: font(.body),
-                                        footer: font(.caption2))
-    }
-
-    private static var sheetFonts: IBANSelectionSheetViewModel.FontConfig {
-        IBANSelectionSheetViewModel.FontConfig(title: font(.title3),
-                                               validationError: font(.footnote),
-                                               footerHint: font(.footnote),
-                                               continueCTA: font(.body))
-    }
-
-    /** Resolves a Bank configuration font with a system fallback for the given text style. */
-    private static func font(_ style: UIFont.TextStyle) -> UIFont {
-        GiniBankConfiguration.shared.textStyleFonts[style] ?? UIFont.preferredFont(forTextStyle: style)
     }
 }

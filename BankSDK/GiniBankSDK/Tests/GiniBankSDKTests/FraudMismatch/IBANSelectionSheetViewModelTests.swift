@@ -229,3 +229,68 @@ struct IBANSelectionSheetStateTests {
     }
 }
 
+/**
+ Unit coverage for `FraudWarningContainer.makePickerViewModel(for:)` — the
+ seam that resolves an `IBANSelectionSheetViewModel` per fraud content
+ variant. Asserts the per-row footer plumbing: footers are present on
+ rows whose IBAN country differs from the sender's, and absent otherwise.
+ Exact hint text is covered by `FraudWarningViewModel` tests.
+ */
+@Suite("FraudWarningContainer picker")
+struct FraudWarningContainerPickerTests {
+
+    private static let qrIBANPoland = "PL12 1000 0111 0100 1000"
+    private static let printedIBANCzechia = "CZ65 0800 0000 1920 0014 5399"
+    private static let printedIBANGermany = "DE89 3704 0044 0532 0130 00"
+
+    @Test("combined variant populates qr + printed footers from the sender country")
+    func combinedVariantPopulatesFooters() {
+        let content = FraudWarningContent.combined(senderName: "Elektro Brandt GmbH",
+                                                   senderCountry: "DE",
+                                                   qrIBAN: Self.qrIBANPoland,
+                                                   printedIBAN: Self.printedIBANCzechia)
+
+        let pickerVM = FraudWarningContainer.makePickerViewModel(for: content)
+
+        #expect(pickerVM != nil)
+        #expect(pickerVM?.qrIBANFooter != nil)
+        #expect(pickerVM?.printedIBANFooter(at: 0) != nil)
+    }
+
+    @Test("combined variant with matching printed IBAN country returns no footer for that row")
+    func combinedVariantWithMatchingPrintedIBANHasNoFooter() {
+        let content = FraudWarningContent.combined(senderName: "Elektro Brandt GmbH",
+                                                   senderCountry: "DE",
+                                                   qrIBAN: Self.qrIBANPoland,
+                                                   printedIBAN: Self.printedIBANGermany)
+
+        let pickerVM = FraudWarningContainer.makePickerViewModel(for: content)
+
+        #expect(pickerVM?.qrIBANFooter != nil)
+        #expect(pickerVM?.printedIBANFooter(at: 0) == nil)
+    }
+
+    @Test("qrPrinted variant exposes no footers — no sender country to compare against")
+    func qrPrintedVariantHasNoFooters() {
+        let content = FraudWarningContent.qrPrinted(qrIBAN: Self.qrIBANPoland,
+                                                    printedIBAN: Self.printedIBANCzechia)
+
+        let pickerVM = FraudWarningContainer.makePickerViewModel(for: content)
+
+        #expect(pickerVM != nil)
+        #expect(pickerVM?.qrIBANFooter == nil)
+        #expect(pickerVM?.printedIBANFooter(at: 0) == nil)
+    }
+
+    @Test("country variant returns nil — no picker is shown for a single-IBAN fraud warning")
+    func countryVariantReturnsNil() {
+        let content = FraudWarningContent.country(senderName: "Elektro Brandt GmbH",
+                                                  senderCountry: "DE",
+                                                  iban: Self.printedIBANCzechia)
+
+        let pickerVM = FraudWarningContainer.makePickerViewModel(for: content)
+
+        #expect(pickerVM == nil)
+    }
+}
+

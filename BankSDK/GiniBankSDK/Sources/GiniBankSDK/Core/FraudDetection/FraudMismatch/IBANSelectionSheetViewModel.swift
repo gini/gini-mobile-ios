@@ -61,6 +61,22 @@ struct IBANSelectionSheetViewModel {
      */
     let printedIBANs: [String]
 
+    /**
+     Red warning line shown under the QR-IBAN row (e.g. "From Czechia, not
+     the sender's country"). `nil` when no warning applies — e.g. the
+     `.qrPrinted` fraud variant has no sender country to compare against.
+     */
+    let qrIBANFooter: String?
+
+    /**
+     Red warning lines shown under each printed IBAN row, parallel to
+     `printedIBANs`. `nil` entries render the row with no footer. The array
+     is zero-padded by the sheet when shorter than `printedIBANs`, so
+     callers only need to supply entries for rows that actually warrant a
+     warning.
+     */
+    let printedIBANFooters: [String?]
+
     let giniColorScheme: GiniColorScheme
     let rowFonts: GiniOptionRow.FontConfiguration
     let sheetFonts: FontConfig
@@ -75,6 +91,8 @@ struct IBANSelectionSheetViewModel {
          qrIBAN: String,
          printedIBANs: [String],
          giniColorScheme: GiniColorScheme,
+         qrIBANFooter: String? = nil,
+         printedIBANFooters: [String?] = [],
          rowFonts: GiniOptionRow.FontConfiguration = .init(),
          sheetFonts: FontConfig = .init()) {
         self.title = title
@@ -86,8 +104,16 @@ struct IBANSelectionSheetViewModel {
         self.continueHintWhenNoSelection = continueHintWhenNoSelection
         self.qrIBAN = qrIBAN
         self.printedIBANs = printedIBANs
+        self.qrIBANFooter = qrIBANFooter
+        self.printedIBANFooters = printedIBANFooters
         self.giniColorScheme = giniColorScheme
         self.rowFonts = rowFonts
         self.sheetFonts = sheetFonts
+    }
+
+    /** Footer for the printed IBAN at `index`, or `nil` when `printedIBANFooters` has no entry at that index. */
+    func printedIBANFooter(at index: Int) -> String? {
+        guard printedIBANFooters.indices.contains(index) else { return nil }
+        return printedIBANFooters[index]
     }
 }

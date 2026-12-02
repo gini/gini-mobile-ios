@@ -110,7 +110,7 @@ struct FraudWarningView: View {
         GiniExpandableInfoView(viewModel: expandableVM,
                                isExpanded: $viewModel.isExpandedProtectMyself) {
             Text(viewModel.protectBody)
-                .font(Font(giniFont: Self.font(.footnote)))
+                .font(Font(giniFont: FraudWarningFonts.font(.footnote)))
                 .foregroundStyle(scheme.text.secondary.swiftUIColor())
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -129,7 +129,7 @@ struct FraudWarningView: View {
                                     title: viewModel.protectTitle,
                                     backgroundColor: Self.expandableBackground(from: scheme),
                                     colorScheme: scheme,
-                                    titleFont: Self.font(.subheadline),
+                                    titleFont: FraudWarningFonts.font(.subheadline),
                                     expandedAccessibilityValue: viewModel.protectExpandedA11yValue,
                                     collapsedAccessibilityValue: viewModel.protectCollapsedA11yValue)
     }
@@ -146,10 +146,6 @@ struct FraudWarningView: View {
             base.resolvedColor(with: trait).withAlphaComponent(Constants.expandableCardTintAlpha)
         }
         return GiniColor(lightModeColor: tinted, darkModeColor: tinted)
-    }
-
-    private static func font(_ style: UIFont.TextStyle) -> UIFont {
-        GiniBankConfiguration.shared.textStyleFonts[style] ?? UIFont.preferredFont(forTextStyle: style)
     }
 
     @ViewBuilder

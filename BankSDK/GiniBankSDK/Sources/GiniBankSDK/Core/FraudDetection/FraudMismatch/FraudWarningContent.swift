@@ -73,6 +73,19 @@ enum FraudWarningContent: Equatable {
     }
 
     /**
+     Sender country propagated into the IBAN selection sheet so the sheet
+     can render the same per-row red country-mismatch hint that the
+     preceding fraud warning screen shows. `nil` for `.qrPrinted` (no
+     sender signal) and `.country` (no picker is presented).
+     */
+    var pickerSenderCountry: String? {
+        switch self {
+        case let .combined(_, senderCountry, _, _): return senderCountry
+        case .qrPrinted, .country: return nil
+        }
+    }
+
+    /**
      ISO 3166-1 alpha-2 country prefix of `iban` when it differs from
      `senderCountry`, otherwise `nil`. Returns `nil` for IBANs whose first
      two characters are not two letters (defensive — malformed input).
@@ -85,6 +98,23 @@ enum FraudWarningContent: Equatable {
         guard prefix.allSatisfy({ $0.isLetter }) else { return nil }
         guard prefix != senderCountry.uppercased() else { return nil }
         return prefix
+    }
+
+    /**
+     Localized country-mismatch hint for `iban`, or `nil` when its country
+     matches `senderCountry`.
+     */
+    static func countryHint(for iban: String,
+                            senderCountry: String,
+                            locale: Locale = .current) -> String? {
+        guard let code = hintCountryCode(for: iban,
+                                         senderCountry: senderCountry) else {
+            return nil
+        }
+        let name = FraudCountryName.displayCountry(code: code, in: locale)
+        let format = NSLocalizedStringPreferredGiniBankFormat("ginibank.fraud.warning.row.country.hint",
+                                                              comment: "")
+        return String(format: format, name)
     }
 }
 
