@@ -646,14 +646,7 @@ private extension GiniBankNetworkingScreenApiCoordinator {
             handlePaidCase(extractionResult, continueWithFeatureFlow)
 
         case .toBePaid:
-            handleSavingPhotos(for: extractionResult)
-            /// Gate the schedule-payment / due-date hint (and the downstream
-            /// feature flow) behind the fraud warning so the user acknowledges
-            /// the IBAN mismatch before any payment-timing hint appears.
-            presentFraudWarningBeforeFeatureFlow(extractionResult: extractionResult) { [weak self] in
-                guard let self else { return }
-                self.handleToBePaidCase(extractionResult, continueWithFeatureFlow)
-            }
+            handleToBePaidCaseWithFraudWarning(extractionResult, continueWithFeatureFlow)
 
         case .none:
             handleSavingPhotos(for: extractionResult)
@@ -674,6 +667,21 @@ private extension GiniBankNetworkingScreenApiCoordinator {
 
         presentDocumentMarkedAsPaidBottomSheet(extractionResult) {
             continueWithFeatureFlow()
+        }
+    }
+
+    /**
+     Gate the schedule-payment / due-date hint (and the downstream feature
+     flow) behind the fraud warning so the user acknowledges the IBAN
+     mismatch before any payment-timing hint appears.
+     */
+    @MainActor
+    private func handleToBePaidCaseWithFraudWarning(_ extractionResult: ExtractionResult,
+                                                    _ continueWithFeatureFlow: @escaping () -> Void) {
+        handleSavingPhotos(for: extractionResult)
+        presentFraudWarningBeforeFeatureFlow(extractionResult: extractionResult) { [weak self] in
+            guard let self else { return }
+            self.handleToBePaidCase(extractionResult, continueWithFeatureFlow)
         }
     }
 
