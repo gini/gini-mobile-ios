@@ -2,7 +2,7 @@
 set -e
 
 # ── Usage ─────────────────────────────────────────────────────────────────────
-# ./bs_run_fraud_mock.sh
+# ./bs_run_fraud_prevention.sh
 #
 # Runs the mock-backend fraud prevention test classes on BrowserStack (PP-3969).
 # These tests activate `UITestMockBackend` via launch arguments, so the Gini
@@ -22,10 +22,10 @@ set -e
 #   export BS_KEY="your_access_key"
 #
 # Optional:
-#   BS_LANGUAGE="de" ./bs_run_fraud_mock.sh   — run in German
-#   BS_DEVICE="iPhone 16-18" ./bs_run_fraud_mock.sh
+#   BS_LANGUAGE="de" ./bs_run_fraud_prevention.sh   — run in German
+#   BS_DEVICE="iPhone 16-18" ./bs_run_fraud_prevention.sh
 #   BS_TEST="GiniBankSDKExampleUITests/GiniFraudSignalsFlagMockBackendUITests/testNoWarningWhenFraudSignalsFlagOff" \
-#     ./bs_run_fraud_mock.sh
+#     ./bs_run_fraud_prevention.sh
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=bs_shared.sh
@@ -84,7 +84,7 @@ BUILD_RESPONSE=$(bs_curl -u "$BS_USER:$BS_KEY" \
     \"testSuite\": \"$TEST_URL\",
     \"only-testing\": $ONLY_TESTING,
     \"project\": \"$BS_PROJECT\",
-    \"buildName\": \"bs_run_fraud_mock\",
+    \"buildName\": \"bs_run_fraud_prevention\",
     \"timeout\": 7200,
     \"singleRunnerInvocation\": \"true\",
     $LANGUAGE_FIELD
