@@ -101,7 +101,6 @@ struct IBANSelectionSheetViewModelTests {
         let sheetTitleFont = Self.sentinelFont(size: 42)
         let sheetValidationFont = Self.sentinelFont(size: 43)
         let sheetFooterFont = Self.sentinelFont(size: 44)
-        let sheetContinueFont = Self.sentinelFont(size: 45)
         let rowTitleFont = Self.sentinelFont(size: 11)
         let rowContentFont = Self.sentinelFont(size: 12)
         let rowFooterFont = Self.sentinelFont(size: 13)
@@ -121,13 +120,11 @@ struct IBANSelectionSheetViewModelTests {
                                                                                               footer: rowFooterFont),
                                                     sheetFonts: IBANSelectionSheetViewModel.FontConfig(title: sheetTitleFont,
                                                                                                       validationError: sheetValidationFont,
-                                                                                                      footerHint: sheetFooterFont,
-                                                                                                      continueCTA: sheetContinueFont))
+                                                                                                      footerHint: sheetFooterFont))
 
         #expect(viewModel.sheetFonts.title === sheetTitleFont)
         #expect(viewModel.sheetFonts.validationError === sheetValidationFont)
         #expect(viewModel.sheetFonts.footerHint === sheetFooterFont)
-        #expect(viewModel.sheetFonts.continueCTA === sheetContinueFont)
         #expect(viewModel.rowFonts.title === rowTitleFont)
         #expect(viewModel.rowFonts.content === rowContentFont)
         #expect(viewModel.rowFonts.footer === rowFooterFont)
