@@ -623,7 +623,29 @@ extension UITestMockBackend: GiniCaptureNetworkService {
                       updatedExtractions: [Extraction],
                       updatedCompoundExtractions: [String: [[Extraction]]]?,
                       completion: @escaping (Result<Void, GiniError>) -> Void) {
-        print("🧪 UI test mock backend - send feedback")
+        print("🧪 UI test mock backend - send feedback (document)")
+        /// Persist the captured feedback via a 1×1 marker UIView per extraction
+        /// so XCUITest can query it without reflection — the accessibilityIdentifier
+        /// carries the name=value pair that the SDK sent back for IBAN/BIC
+        /// retention assertions in FraudFeedbackTests.
+        UITestFeedbackCapture.record(extractions: updatedExtractions,
+                                     compound: updatedCompoundExtractions)
+        completion(.success(()))
+    }
+
+    /**
+     The SDK's modern feedback call path uses `sendFeedback(documentId:...)` —
+     the protocol's default implementation for that overload is empty, so the
+     mock must override it or every feedback payload is silently dropped
+     before `UITestFeedbackCapture` ever sees it.
+     */
+    func sendFeedback(documentId: String,
+                      updatedExtractions: [Extraction],
+                      updatedCompoundExtractions: [String: [[Extraction]]]?,
+                      completion: @escaping (Result<Void, GiniError>) -> Void) {
+        print("🧪 UI test mock backend - send feedback (documentId)")
+        UITestFeedbackCapture.record(extractions: updatedExtractions,
+                                     compound: updatedCompoundExtractions)
         completion(.success(()))
     }
 
@@ -747,6 +769,59 @@ extension UITestMockBackend: ClientConfigurationServiceProtocol {
                                                 weroQRCodeScanningEnabled: flag("weroQRCodeScanningEnabled"),
                                                 fraudSignalsEnabled: flag("fraudSignalsEnabled"))
         completion(.success(configuration))
+    }
+}
+
+/**
+ UI-test bridge for the extractions the SDK sends via `sendFeedback(...)`.
+ `record(...)` attaches a 1×1 marker view per named extraction;
+ its `accessibilityIdentifier` is `"uitest.feedback.<name>=<value>"` — tests query by prefix.
+ */
+enum UITestFeedbackCapture {
+
+    /** Common prefix for every feedback marker identifier. */
+    static let identifierPrefix = "uitest.feedback."
+
+    /**
+     Records one marker per extraction in `updatedExtractions`. Compound
+     extraction groups (line items, Skonto, fraudSignals) are flattened to
+     `<groupKey>.<name>=<value>` so BIC-retention assertions can match
+     `iban=…` / `bic=…` without caring whether they were top-level or
+     grouped.
+     */
+    static func record(extractions: [Extraction],
+                       compound: [String: [[Extraction]]]?) {
+        DispatchQueue.main.async {
+            for extraction in extractions {
+                attach(extraction: extraction, prefix: "")
+            }
+            guard let compound else { return }
+            for (groupKey, groups) in compound {
+                for group in groups {
+                    for extraction in group {
+                        attach(extraction: extraction, prefix: "\(groupKey).")
+                    }
+                }
+            }
+        }
+    }
+
+    private static func attach(extraction: Extraction, prefix: String) {
+        guard let window = keyWindow(),
+              let name = extraction.name else { return }
+        let id = "\(identifierPrefix)\(prefix)\(name)=\(extraction.value)"
+        let marker = UIView(frame: CGRect(x: 0, y: 0, width: 1, height: 1))
+        marker.backgroundColor = .clear
+        marker.accessibilityIdentifier = id
+        marker.isAccessibilityElement = true
+        window.addSubview(marker)
+    }
+
+    private static func keyWindow() -> UIWindow? {
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap { $0.windows }
+            .first { $0.isKeyWindow }
     }
 }
 
