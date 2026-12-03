@@ -159,19 +159,52 @@ public struct GiniColorScheme {
         public var contentWarning: GiniColor
         public var backgroundError: GiniColor
         public var contentError: GiniColor
-        
+        /**
+         Semantic tokens for informational message surfaces — tinted accent
+         background paired with a primary-text foreground. Used for callouts
+         like the fraud warning's "How do I protect myself?" expandable card.
+         */
+        public var backgroundInfo: GiniColor
+        public var contentInfo: GiniColor
+
         public init(backgroundSuccess: GiniColor,
                     contentSuccess: GiniColor,
                     backgroundWarning: GiniColor,
                     contentWarning: GiniColor,
                     backgroundError: GiniColor,
-                    contentError: GiniColor) {
+                    contentError: GiniColor,
+                    backgroundInfo: GiniColor,
+                    contentInfo: GiniColor) {
             self.backgroundSuccess = backgroundSuccess
             self.contentSuccess = contentSuccess
             self.backgroundWarning = backgroundWarning
             self.contentWarning = contentWarning
             self.backgroundError = backgroundError
             self.contentError = contentError
+            self.backgroundInfo = backgroundInfo
+            self.contentInfo = contentInfo
+        }
+
+        /**
+         Source-compatibility init for callers that pre-date the `info`
+         semantic pair. Forwards `backgroundInfo`/`contentInfo` to the
+         warning tokens so existing schemes keep compiling unchanged;
+         migrate to the full init to supply a dedicated info palette.
+         */
+        public init(backgroundSuccess: GiniColor,
+                    contentSuccess: GiniColor,
+                    backgroundWarning: GiniColor,
+                    contentWarning: GiniColor,
+                    backgroundError: GiniColor,
+                    contentError: GiniColor) {
+            self.init(backgroundSuccess: backgroundSuccess,
+                      contentSuccess: contentSuccess,
+                      backgroundWarning: backgroundWarning,
+                      contentWarning: contentWarning,
+                      backgroundError: backgroundError,
+                      contentError: contentError,
+                      backgroundInfo: backgroundWarning,
+                      contentInfo: contentWarning)
         }
     }
 
