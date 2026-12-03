@@ -73,7 +73,7 @@ struct FraudWarningView: View {
         VStack(spacing: Constants.majorSectionSpacing) {
             VStack(spacing: Constants.topBlockSpacing) {
                 warningIcon
-                titleAndSubtitle
+                titleAndSubtitle(scheme: scheme)
                 protectMyselfExpandable(scheme: scheme, expandableVM: expandableVM)
             }
             middleSection(scheme: scheme)
@@ -90,17 +90,17 @@ struct FraudWarningView: View {
                    height: Constants.iconBackgroundSize)
     }
 
-    private var titleAndSubtitle: some View {
+    private func titleAndSubtitle(scheme: GiniColorScheme) -> some View {
         VStack(spacing: Constants.titleToSubtitleSpacing) {
             Text(viewModel.title)
                 .font(.title2.weight(.bold))
                 .multilineTextAlignment(.center)
-                .foregroundStyle(.primary)
+                .foregroundStyle(scheme.text.primary.swiftUIColor())
                 .accessibilityAddTraits(.isHeader)
 
             Text(viewModel.body)
                 .font(.callout)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(scheme.text.secondary.swiftUIColor())
                 .multilineTextAlignment(.center)
         }
     }
@@ -170,7 +170,7 @@ struct FraudWarningView: View {
                                   printedIBAN: String,
                                   scheme: GiniColorScheme) -> some View {
         VStack(alignment: .leading, spacing: Constants.headerToRowsCardSpacing) {
-            detectedIBANsHeader
+            detectedIBANsHeader(scheme: scheme)
 
             VStack(alignment: .leading, spacing: 0) {
                 GiniOptionRow(title: viewModel.qrRowLabel,
@@ -223,7 +223,7 @@ struct FraudWarningView: View {
                        scheme: scheme)
 
             VStack(alignment: .leading, spacing: Constants.sectionHeaderToRowsSpacing) {
-                detectedIBANsHeader
+                detectedIBANsHeader(scheme: scheme)
 
                 VStack(alignment: .leading, spacing: 0) {
                     GiniOptionRow(title: viewModel.qrRowLabel,
@@ -247,10 +247,10 @@ struct FraudWarningView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var detectedIBANsHeader: some View {
+    private func detectedIBANsHeader(scheme: GiniColorScheme) -> some View {
         Text(viewModel.ibansHeader)
             .font(.body.weight(.bold))
-            .foregroundStyle(.primary)
+            .foregroundStyle(scheme.text.primary.swiftUIColor())
             .accessibilityAddTraits(.isHeader)
     }
 
