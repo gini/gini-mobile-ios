@@ -20,7 +20,7 @@ enum FraudWarningFonts {
     }
 
     static var sheetConfiguration: IBANSelectionSheetViewModel.FontConfig {
-        IBANSelectionSheetViewModel.FontConfig(title: font(.title3),
+        IBANSelectionSheetViewModel.FontConfig(title: font(.title2),
                                                validationError: font(.footnote),
                                                footerHint: font(.footnote))
     }
