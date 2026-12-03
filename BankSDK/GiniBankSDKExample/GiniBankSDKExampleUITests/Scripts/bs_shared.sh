@@ -51,6 +51,7 @@ case "$SCRIPT_NAME" in
     bs_run_payment_hint) BUILD_LABEL="PaymentHint" ;;
     bs_run_ingredient_brand) BUILD_LABEL="IngredientBrand" ;;
     bs_run_fraud)        BUILD_LABEL="Fraud" ;;
+    bs_run_fraud_mock)   BUILD_LABEL="FraudMock" ;;
     *)                   BUILD_LABEL="$SCRIPT_NAME" ;;
 esac
 IPA_OUTPUT="$SCRIPT_DIR/${BUILD_LABEL}.ipa"
