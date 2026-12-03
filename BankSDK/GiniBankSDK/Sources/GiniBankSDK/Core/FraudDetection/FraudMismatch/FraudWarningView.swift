@@ -93,13 +93,13 @@ struct FraudWarningView: View {
     private func titleAndSubtitle(scheme: GiniColorScheme) -> some View {
         VStack(spacing: Constants.titleToSubtitleSpacing) {
             Text(viewModel.title)
-                .font(.title2.weight(.bold))
+                .font(Font(giniFont: FraudWarningFonts.font(.title2)).weight(.bold))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(scheme.text.primary.swiftUIColor())
                 .accessibilityAddTraits(.isHeader)
 
             Text(viewModel.body)
-                .font(.callout)
+                .font(Font(giniFont: FraudWarningFonts.font(.callout)))
                 .foregroundStyle(scheme.text.secondary.swiftUIColor())
                 .multilineTextAlignment(.center)
         }
@@ -249,7 +249,7 @@ struct FraudWarningView: View {
 
     private func detectedIBANsHeader(scheme: GiniColorScheme) -> some View {
         Text(viewModel.ibansHeader)
-            .font(.body.weight(.bold))
+            .font(Font(giniFont: FraudWarningFonts.font(.body)).weight(.bold))
             .foregroundStyle(scheme.text.primary.swiftUIColor())
             .accessibilityAddTraits(.isHeader)
     }
