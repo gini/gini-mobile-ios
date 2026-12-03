@@ -67,6 +67,49 @@ struct FraudWarningIBANResolverTests {
         #expect(resolved == nil)
     }
 
+    @Test("returns nil for the QR fixture where the only printed candidate equals the QR IBAN")
+    func returnsNilForQRFixtureWithoutDifferentPrintedIBAN() throws {
+        /// Wire-shape twin of `returnsNilWhenPrintedCandidateFilterEmpty`:
+        /// drives the resolver with the raw backend JSON instead of a hand-built
+        /// `ExtractionResult`, so the Charles-based manual case lands as an
+        /// automated regression. The fixture carries one printed IBAN candidate
+        /// equal to the QR IBAN plus three empty strings — the filter drops
+        /// every entry and the resolver must suppress the warning.
+        let extractionResult = try ExtractionResultFixture.load(named: "extractionsContainerQRMismatchSameIBAN")
+        let extractionsByName: [String: Extraction] = Dictionary(uniqueKeysWithValues: extractionResult.extractions.compactMap {
+            guard let name = $0.name else { return nil }
+            return (name, $0)
+        })
+
+        /// Shape guards: if the fixture ever regresses (smart quotes, missing
+        /// key, wrong encoding) we want the failure to name the broken field
+        /// rather than surfacing as a nil resolver output.
+        let qrIban = "DE90500105176876895443"
+        #expect(extractionsByName["iban"]?.value == qrIban,
+                "fixture should expose the QR IBAN as the primary iban extraction")
+        #expect(extractionsByName["paymentState"]?.value == "ToBePaid",
+                "fixture should decode paymentState so routing reaches the fraud resolver")
+        #expect(extractionsByName["docType"]?.value == "PaymentQRCode",
+                "fixture should decode as a QR-code document")
+        #expect(extractionResult.candidates["ibans"]?.count == 4,
+                "fixture should carry all four printed-IBAN candidates")
+        #expect(extractionResult.fraudSignals?.count == 1,
+                "fixture should decode exactly one fraudSignals group")
+        let signalCode = extractionResult.fraudSignals?.first?.first { $0.name == "signalCode" }?.value
+        #expect(signalCode == "QR_PRINTED_IBAN_MISMATCH",
+                "fixture's fraud signal should be QR_PRINTED_IBAN_MISMATCH")
+
+        let analysisResult = AnalysisResult(extractions: extractionsByName,
+                                            images: [],
+                                            candidates: extractionResult.candidates)
+
+        let resolved = FraudWarningIBANResolver.resolve(result: analysisResult,
+                                                         extractionResult: extractionResult,
+                                                         fraudSignalsEnabled: true)
+
+        #expect(resolved == nil)
+    }
+
     // MARK: - QR vs Printed happy path
 
     @Test("returns .qrPrinted when only the QR signal fires and a printed IBAN survives")
