@@ -93,7 +93,7 @@ struct FraudWarningView: View {
     private func titleAndSubtitle(scheme: GiniColorScheme) -> some View {
         VStack(spacing: Constants.titleToSubtitleSpacing) {
             Text(viewModel.title)
-                .font(Font(giniFont: FraudWarningFonts.font(.title2)).weight(.bold))
+                .font(Font(giniFont: FraudWarningFonts.font(.title2Bold)))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(scheme.text.primary.swiftUIColor())
                 .accessibilityAddTraits(.isHeader)
@@ -127,7 +127,7 @@ struct FraudWarningView: View {
                                                  ?? UIImage(systemName: "chevron.down")
                                                  ?? UIImage(),
                                     title: viewModel.protectTitle,
-                                    backgroundColor: Self.expandableBackground(from: scheme),
+                                    backgroundColor: Self.expandableBackground(),
                                     colorScheme: scheme,
                                     titleFont: FraudWarningFonts.font(.subheadline),
                                     expandedAccessibilityValue: viewModel.protectExpandedA11yValue,
@@ -135,13 +135,14 @@ struct FraudWarningView: View {
     }
 
     /**
-     Derives the expandable card surface from `scheme.text.accent`, applying the
-     tint alpha through a dynamic provider so iOS resolves the base color per
-     trait collection before compositing — dark mode gets a translucent accent
-     over the dark background instead of inheriting a baked light-mode tint.
+     Expandable "How do I protect myself" card surface: `UIColor.GiniBank.accent5`
+     at 20% alpha in both light and dark modes. Pinned to `accent5` (not derived
+     from `scheme.text.accent`) because the Figma spec specifies this exact tint
+     and is not bound to a `GiniColorScheme` token. The dynamic trait provider
+     keeps `accent5`'s per-mode resolution intact before alpha compositing.
      */
-    private static func expandableBackground(from scheme: GiniColorScheme) -> GiniColor {
-        let base = scheme.text.accent.uiColor()
+    private static func expandableBackground() -> GiniColor {
+        let base = UIColor.GiniBank.accent5
         let tinted = UIColor { trait in
             base.resolvedColor(with: trait).withAlphaComponent(Constants.expandableCardTintAlpha)
         }
@@ -249,7 +250,7 @@ struct FraudWarningView: View {
 
     private func detectedIBANsHeader(scheme: GiniColorScheme) -> some View {
         Text(viewModel.ibansHeader)
-            .font(Font(giniFont: FraudWarningFonts.font(.body)).weight(.bold))
+            .font(Font(giniFont: FraudWarningFonts.font(.headline)))
             .foregroundStyle(scheme.text.primary.swiftUIColor())
             .accessibilityAddTraits(.isHeader)
     }
@@ -319,7 +320,7 @@ struct FraudWarningView: View {
     private var cancelButton: some View {
         Button(action: onCancel) {
             Text(viewModel.cancelCTA)
-                .font(.body.weight(.semibold))
+                .font(Font(giniFont: FraudWarningFonts.font(.bodyBold)))
                 .frame(maxWidth: .infinity, minHeight: Constants.buttonMinHeight)
         }
         .buttonStyle(GiniButtonStyle(GiniBankConfiguration.shared.primaryButtonConfiguration))
@@ -328,7 +329,7 @@ struct FraudWarningView: View {
     private var proceedButton: some View {
         Button(action: onProceed) {
             Text(viewModel.proceedCTA)
-                .font(.body.weight(.semibold))
+                .font(Font(giniFont: FraudWarningFonts.font(.bodyBold)))
                 .frame(maxWidth: .infinity, minHeight: Constants.buttonMinHeight)
         }
         .buttonStyle(GiniButtonStyle(GiniBankConfiguration.shared.secondaryButtonConfiguration))
@@ -364,7 +365,7 @@ struct FraudWarningView: View {
 
         static let expandableCornerRadius: CGFloat = 12
 
-        static let expandableCardTintAlpha: CGFloat = 0.1
+        static let expandableCardTintAlpha: CGFloat = 0.2
     }
 }
 
