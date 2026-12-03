@@ -9,38 +9,16 @@ import UIKit
 import GiniBankAPILibrary
 import GiniCaptureSDK
 
-// Test scaffolding must never ship in the production binary; UI test runs
-// (locally and on BrowserStack) always build the Debug configuration.
+/// UI-test scaffolding — never compiled into Release builds.
 #if DEBUG
 
 /**
- UI-test-only mock backend replacing the Gini API for deterministic UI tests.
-
- Manual test cases that rewrite backend responses with Charles cannot run on
- BrowserStack (no proxy on real devices). This class replaces the network layer
- through the SDK's public custom-networking entry point instead: it serves a canned
- analysis outcome selected by scenario name, and a `ClientConfiguration` assembled
- from generic flag overrides — any backend flag combination without new code.
-
- Activation — pass launch arguments from a UI test:
+ Mock backend for deterministic UI tests. Activates via launch arguments:
 
      app.launchArguments += ["-UITestMockScenario", "creditNote",
-                             "-UITestMockClientConfig", "creditNoteHintEnabled=true"]
+                             "-UITestMockClientConfig", "flagA=true,flagB=false"]
 
- `ScreenAPICoordinator` picks it up via `fromLaunchArguments()`. Never active in
- normal app runs. Unknown scenario names or flag keys fail loudly with
- `preconditionFailure` — a typo must fail loudly in every build configuration
- and never silently test the wrong behaviour.
-
- Extending: add a case to `UITestMockScenario` with its payload (or error).
- The client configuration needs no extension — every flag is overridable via
- `-UITestMockClientConfig "flagA=true,flagB=false"`; unlisted flags default to false.
-
- Limits: `layout`/`pages`/`documentPage` keep the protocol's no-op defaults, so
- flows that await a document preview (TransactionDocs preview) are not supported —
- keep `transactionDocsEnabled` overridden to false or extend those methods first.
- The real pipeline (auth, upload mechanics) is bypassed; keep real-backend smoke
- tests alongside mock-based ones.
+ Unknown scenario names or flag keys trap via `preconditionFailure`.
  */
 
 /**
@@ -66,6 +44,61 @@ enum UITestMockScenario: String {
     case analysisError
 
     /**
+     Fraud: QR-code IBAN differs from the printed IBAN (no sender country).
+     Backed by a canned `QR_PRINTED_IBAN_MISMATCH` fraud signal.
+     */
+    case fraudQRPrintedIBANMismatch
+
+    /**
+     Fraud: IBAN country differs from the payment recipient's country.
+     Backed by a canned `IBAN_COUNTRY_MISMATCH` fraud signal.
+     */
+    case fraudCountryMismatch
+
+    /**
+     Fraud: both `QR_PRINTED_IBAN_MISMATCH` and `IBAN_COUNTRY_MISMATCH` signals
+     present — drives the combined warning variant.
+     */
+    case fraudCombinedMismatch
+
+    /**
+     Fraud edge: QR signal present but there is no second printed IBAN to
+     contrast against. `FraudWarningIBANResolver` must suppress the warning.
+     */
+    case fraudQRWithoutPrinted
+
+    /**
+     Fraud edge: `fraudSignals` contains a signal with an unknown `signalCode`.
+     `FraudSignalMapper` must drop it and the warning must stay suppressed.
+     */
+    case fraudUnknownSignalCode
+
+    /**
+     Fraud edge: the backend delivers a plain invoice with no `fraudSignals`
+     field at all. No warning must appear.
+     */
+    case fraudMissingSignals
+
+    /**
+     Fraud + Skonto: QR IBAN mismatch together with Skonto terms. Exercises
+     the pre-routing fraud warning gate before the Skonto screen.
+     */
+    case fraudQRPrintedWithSkonto
+
+    /**
+     Fraud + Return Assistant: QR IBAN mismatch with line items. Exercises
+     the pre-routing fraud warning gate before the Return Assistant screen.
+     */
+    case fraudQRPrintedWithReturnAssistant
+
+    /**
+     Fraud: QR-vs-printed with multiple printed IBAN candidates in the
+     extractions. Drives the "several printed IBANs" IBAN selection sheet
+     variant.
+     */
+    case fraudSeveralPrintedIBANs
+
+    /**
      The canned outcome delivered by `analyse`.
      */
     var analysisOutcome: Result<ExtractionResult, GiniError> {
@@ -76,8 +109,52 @@ enum UITestMockScenario: String {
             return .success(UITestMockBackend.extractionResult(withBusinessDocType: nil))
         case .analysisError:
             return .failure(.noResponse)
+        case .fraudQRPrintedIBANMismatch:
+            return .success(UITestMockBackend.fraudExtractionResult(scenario: .qrPrinted))
+        case .fraudCountryMismatch:
+            return .success(UITestMockBackend.fraudExtractionResult(scenario: .countryOnly))
+        case .fraudCombinedMismatch:
+            return .success(UITestMockBackend.fraudExtractionResult(scenario: .combined))
+        case .fraudQRWithoutPrinted:
+            return .success(UITestMockBackend.fraudExtractionResult(scenario: .qrWithoutPrinted))
+        case .fraudUnknownSignalCode:
+            return .success(UITestMockBackend.fraudExtractionResult(scenario: .unknownSignalCode))
+        case .fraudMissingSignals:
+            return .success(UITestMockBackend.fraudExtractionResult(scenario: .missingSignals))
+        case .fraudQRPrintedWithSkonto:
+            return .success(UITestMockBackend.fraudExtractionResult(scenario: .qrPrintedWithSkonto))
+        case .fraudQRPrintedWithReturnAssistant:
+            return .success(UITestMockBackend.fraudExtractionResult(scenario: .qrPrintedWithReturnAssistant))
+        case .fraudSeveralPrintedIBANs:
+            return .success(UITestMockBackend.fraudExtractionResult(scenario: .severalPrinted))
         }
     }
+}
+
+/**
+ Canonical fraud fixtures used by `UITestMockScenario`. Centralised so content
+ assertions in the fraud tests reference stable values (IBANs, sender, country),
+ rather than hard-coding them in each test.
+ */
+enum UITestFraudFixture {
+    static let paymentRecipient = "Fraud Mock Sender GmbH"
+    static let paymentPurpose = "Fraud UI test invoice"
+    static let amount = "42.00:EUR"
+
+    /** QR-code IBAN used across fraud scenarios. */
+    static let qrIBAN = "PL12 1000 0111 0100 1000"
+    /** Primary printed IBAN (country-matched with the sender). */
+    static let printedIBAN = "DE89 3704 0044 0532 0130 00"
+    /** Additional printed IBANs for the "several printed IBANs" scenario. */
+    static let additionalPrintedIBANs = [
+        "DE02 1203 0000 0000 2020 51",
+        "GB29 NWBK 6016 1331 9268 19"
+    ]
+    /**
+     ISO country code for the payment recipient. `DE` matches `printedIBAN`
+     and differs from `qrIBAN` (PL) so country-only scenarios light up.
+     */
+    static let senderCountry = "DE"
 }
 
 /**
@@ -202,7 +279,8 @@ final class UITestMockBackend {
         "creditNoteHintEnabled",
         "paymentScheduleHintEnabled",
         "unsupportedQRCodeWarningEnabled",
-        "weroQRCodeScanningEnabled"
+        "weroQRCodeScanningEnabled",
+        "fraudSignalsEnabled"
     ]
 
     /**
@@ -282,6 +360,221 @@ final class UITestMockBackend {
         return ExtractionResult(extractions: extractions,
                                 lineItems: [],
                                 candidates: [:])
+    }
+
+    // MARK: - Fraud scenario fixtures
+
+    /**
+     Shapes of fraud fixtures the mock can serve. Each shape selects a specific
+     combination of `fraudSignals`, candidate IBANs, and compound extractions
+     (line items, Skonto). Centralised so the `UITestMockScenario` cases stay
+     declarative and the content assertions in the fraud tests reference the
+     canonical values in `UITestFraudFixture`.
+     */
+    enum FraudScenarioShape {
+        case qrPrinted
+        case countryOnly
+        case combined
+        case qrWithoutPrinted
+        case unknownSignalCode
+        case missingSignals
+        case qrPrintedWithSkonto
+        case qrPrintedWithReturnAssistant
+        case severalPrinted
+    }
+
+    /**
+     Builds a fraud `ExtractionResult` for the given shape. The values come from
+     `UITestFraudFixture`, so test assertions and fixtures stay in sync.
+     Uses the `#if DEBUG` convenience init on `ExtractionResult` to attach
+     `fraudSignals` from the example app.
+     - Parameters:
+       - scenario: The fraud fixture shape to build.
+     - Returns: The canned extraction result ready for the SDK's fraud pipeline.
+     */
+    static func fraudExtractionResult(scenario: FraudScenarioShape) -> ExtractionResult {
+        let qr = UITestFraudFixture.qrIBAN
+        let printed = UITestFraudFixture.printedIBAN
+        let sender = UITestFraudFixture.paymentRecipient
+        let country = UITestFraudFixture.senderCountry
+
+        let printedIBANs: [String]
+        switch scenario {
+        case .severalPrinted:
+            printedIBANs = [printed] + UITestFraudFixture.additionalPrintedIBANs
+        default:
+            printedIBANs = [printed]
+        }
+
+        var extractions = fraudBaseExtractions(primaryIBAN: printed,
+                                               paymentRecipient: sender)
+        var candidates: [String: [Extraction.Candidate]] = [
+            "ibans": printedIBANs.map { Extraction.Candidate(box: nil, entity: "iban", value: $0) }
+        ]
+
+        let fraudSignals: [[Extraction]]?
+        var lineItems: [[Extraction]]?
+        var skontoDiscounts: [[Extraction]]?
+
+        switch scenario {
+        case .qrPrinted:
+            fraudSignals = [qrPrintedSignal(qrIBAN: qr)]
+        case .countryOnly:
+            /// Country-only variant has a single IBAN on the document — the
+            /// flagged IBAN and the primary extraction `iban` must match, so
+            /// feedback carries the same IBAN the warning displayed.
+            extractions = fraudBaseExtractions(primaryIBAN: qr,
+                                               paymentRecipient: sender)
+            fraudSignals = [countrySignal(iban: qr, creditorCountry: country)]
+        case .combined:
+            fraudSignals = [qrPrintedSignal(qrIBAN: qr),
+                            countrySignal(iban: qr, creditorCountry: country)]
+        case .qrWithoutPrinted:
+            /// QR signal present but no second printed candidate — resolver
+            /// suppresses. Candidates must contain only the QR IBAN so
+            /// `firstPrintedIBAN(excluding: qr)` returns nil; otherwise the
+            /// default `[printed]` candidate list would still produce a warning.
+            extractions = fraudBaseExtractions(primaryIBAN: qr,
+                                               paymentRecipient: sender)
+            candidates = [
+                "ibans": [Extraction.Candidate(box: nil, entity: "iban", value: qr)]
+            ]
+            fraudSignals = [qrPrintedSignal(qrIBAN: qr)]
+        case .unknownSignalCode:
+            fraudSignals = [unknownSignal(iban: qr)]
+        case .missingSignals:
+            fraudSignals = nil
+        case .qrPrintedWithSkonto:
+            fraudSignals = [qrPrintedSignal(qrIBAN: qr)]
+            skontoDiscounts = [skontoDiscountGroup()]
+        case .qrPrintedWithReturnAssistant:
+            fraudSignals = [qrPrintedSignal(qrIBAN: qr)]
+            lineItems = [returnAssistantLineItem()]
+        case .severalPrinted:
+            fraudSignals = [qrPrintedSignal(qrIBAN: qr)]
+        }
+
+        return ExtractionResult(extractions: extractions,
+                                lineItems: lineItems,
+                                skontoDiscounts: skontoDiscounts,
+                                crossBorderPayment: nil,
+                                candidates: candidates,
+                                fraudSignals: fraudSignals)
+    }
+
+    /**
+     Baseline extractions used across every fraud scenario.
+
+     Includes `paymentState = "tobepaid"` because the SDK's routing in
+     `presentNextScreen(...)` only runs the fraud warning gate when
+     `documentPaymentStatus == .toBePaid`. Without this marker the
+     `.none` branch skips the gate and routes directly to the feature flow
+     or transaction docs, so no fraud warning would appear.
+     */
+    private static func fraudBaseExtractions(primaryIBAN: String,
+                                             paymentRecipient: String) -> [Extraction] {
+        [
+            Extraction(box: nil,
+                       candidates: "ibans",
+                       entity: "iban",
+                       value: primaryIBAN,
+                       name: "iban"),
+            Extraction(box: nil,
+                       candidates: nil,
+                       entity: "text",
+                       value: paymentRecipient,
+                       name: "paymentRecipient"),
+            Extraction(box: nil,
+                       candidates: nil,
+                       entity: "text",
+                       value: UITestFraudFixture.paymentPurpose,
+                       name: "paymentPurpose"),
+            Extraction(box: nil,
+                       candidates: "amounts",
+                       entity: "amount",
+                       value: UITestFraudFixture.amount,
+                       name: "amountToPay"),
+            Extraction(box: nil,
+                       candidates: nil,
+                       entity: "text",
+                       value: "tobepaid",
+                       name: "paymentState")
+        ]
+    }
+
+    /** Builds a `QR_PRINTED_IBAN_MISMATCH` fraud signal group. */
+    private static func qrPrintedSignal(qrIBAN: String) -> [Extraction] {
+        [
+            Extraction(box: nil, candidates: nil, entity: "text",
+                       value: "QR_PRINTED_IBAN_MISMATCH", name: "signalCode"),
+            Extraction(box: nil, candidates: nil, entity: "text",
+                       value: "CHECK", name: "severity"),
+            Extraction(box: nil, candidates: nil, entity: "iban",
+                       value: qrIBAN, name: "iban")
+        ]
+    }
+
+    /** Builds an `IBAN_COUNTRY_MISMATCH` fraud signal group. */
+    private static func countrySignal(iban: String,
+                                      creditorCountry: String) -> [Extraction] {
+        [
+            Extraction(box: nil, candidates: nil, entity: "text",
+                       value: "IBAN_COUNTRY_MISMATCH", name: "signalCode"),
+            Extraction(box: nil, candidates: nil, entity: "text",
+                       value: "CHECK", name: "severity"),
+            Extraction(box: nil, candidates: nil, entity: "iban",
+                       value: iban, name: "iban"),
+            Extraction(box: nil, candidates: nil, entity: "text",
+                       value: creditorCountry, name: "creditorCountry")
+        ]
+    }
+
+    /**
+     Builds a fraud signal group with an unknown `signalCode` string — the
+     mapper must drop it, so the fraud warning stays suppressed.
+     */
+    private static func unknownSignal(iban: String) -> [Extraction] {
+        [
+            Extraction(box: nil, candidates: nil, entity: "text",
+                       value: "FUTURE_UNKNOWN_SIGNAL", name: "signalCode"),
+            Extraction(box: nil, candidates: nil, entity: "text",
+                       value: "CHECK", name: "severity"),
+            Extraction(box: nil, candidates: nil, entity: "iban",
+                       value: iban, name: "iban")
+        ]
+    }
+
+    /**
+     Minimal Skonto discount group — all six fields `SkontoDiscountDetails.init`
+     requires. Missing one makes the SDK silently skip the Skonto screen.
+     */
+    private static func skontoDiscountGroup() -> [Extraction] {
+        [
+            Extraction(box: nil, candidates: nil, entity: "text",
+                       value: "cash", name: "skontoPaymentMethod"),
+            Extraction(box: nil, candidates: nil, entity: "amount",
+                       value: UITestFraudFixture.amount, name: "skontoAmountToPayCalculated"),
+            Extraction(box: nil, candidates: nil, entity: "amount",
+                       value: "1.26:EUR", name: "skontoAmountDiscountedCalculated"),
+            Extraction(box: nil, candidates: nil, entity: "date",
+                       value: "2099-12-31", name: "skontoDueDateCalculated"),
+            Extraction(box: nil, candidates: nil, entity: "percentage",
+                       value: "3.00", name: "skontoPercentageDiscountedCalculated"),
+            Extraction(box: nil, candidates: nil, entity: "number",
+                       value: "30", name: "skontoRemainingDays")
+        ]
+    }
+
+    /** Minimal Return Assistant line item so the RA screen renders. */
+    private static func returnAssistantLineItem() -> [Extraction] {
+        [
+            Extraction(box: nil, candidates: nil, entity: "text",
+                       value: "Fraud mock line item", name: "description"),
+            Extraction(box: nil, candidates: nil, entity: "amount",
+                       value: UITestFraudFixture.amount, name: "baseGross"),
+            Extraction(box: nil, candidates: nil, entity: "number",
+                       value: "1", name: "quantity")
+        ]
     }
 }
 
