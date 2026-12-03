@@ -127,26 +127,11 @@ struct FraudWarningView: View {
                                                  ?? UIImage(systemName: "chevron.down")
                                                  ?? UIImage(),
                                     title: viewModel.protectTitle,
-                                    backgroundColor: Self.expandableBackground(),
+                                    backgroundColor: scheme.message.backgroundInfo,
                                     colorScheme: scheme,
                                     titleFont: FraudWarningFonts.font(.subheadline),
                                     expandedAccessibilityValue: viewModel.protectExpandedA11yValue,
                                     collapsedAccessibilityValue: viewModel.protectCollapsedA11yValue)
-    }
-
-    /**
-     Expandable "How do I protect myself" card surface: `UIColor.GiniBank.accent5`
-     at 20% alpha in both light and dark modes. Pinned to `accent5` (not derived
-     from `scheme.text.accent`) because the Figma spec specifies this exact tint
-     and is not bound to a `GiniColorScheme` token. The dynamic trait provider
-     keeps `accent5`'s per-mode resolution intact before alpha compositing.
-     */
-    private static func expandableBackground() -> GiniColor {
-        let base = UIColor.GiniBank.accent5
-        let tinted = UIColor { trait in
-            base.resolvedColor(with: trait).withAlphaComponent(Constants.expandableCardTintAlpha)
-        }
-        return GiniColor(lightModeColor: tinted, darkModeColor: tinted)
     }
 
     @ViewBuilder
@@ -364,8 +349,6 @@ struct FraudWarningView: View {
         static let iconBackgroundSize: CGFloat = 50
 
         static let expandableCornerRadius: CGFloat = 12
-
-        static let expandableCardTintAlpha: CGFloat = 0.2
     }
 }
 
