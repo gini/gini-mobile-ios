@@ -314,7 +314,9 @@ private struct Bitmap: CustomStringConvertible {
         return span
     }
 
-    func allPixels(in columns: Range<Int>, rows: ClosedRange<Int>, match color: Harness.RGB) -> Bool {
+    func allPixels(in columns: Range<Int>,
+                   rows: ClosedRange<Int>,
+                   match color: Harness.RGB) -> Bool {
         rows.allSatisfy { y in columns.allSatisfy { x in matches(x: x, y: y, color) } }
     }
 }
