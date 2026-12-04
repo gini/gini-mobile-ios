@@ -74,20 +74,26 @@ private struct GiniBottomSheetModifier<SheetContent: View>: ViewModifier {
 }
 
 /**
- Detent sets used by `giniBottomSheet`. Each set pairs the real detent with
- a `CustomPresentationDetent` that resolves to the identical height, for the
- same reason `UISheetPresentationController.setSingleDetent(_:)` exists: a
+ Provides the detent sets installed by `giniBottomSheet`.
+ Each set pairs the real detent with a `CustomPresentationDetent` that resolves to the identical
+ height, for the same reason `UISheetPresentationController.setSingleDetent(_:)` exists: a
  single-detent sheet traps when VoiceOver collapses it.
  */
 enum GiniBottomSheetDetents {
 
-    /** Fraction of the available height used by the non-accessibility sheet. */
+    /**
+     Fraction of the available height used by the sheet at non-accessibility Dynamic Type sizes.
+     */
     static let halfFraction: CGFloat = 0.5
 
     /**
-     Real detent plus its collapse guard. `.fraction(halfFraction)` stands in
-     for `.medium` because SwiftUI exposes no way to resolve `.medium`'s
-     height, and the guard must match the real detent exactly.
+     Returns the real detent paired with its collapse guard.
+     `.fraction(halfFraction)` stands in for `.medium` because SwiftUI exposes no way to resolve
+     `.medium`'s height, and the guard must match the real detent exactly.
+     - Parameters:
+       - isAccessibilitySize: Indicates whether the current `dynamicTypeSize` is an accessibility size.
+     - Returns: `[LargeCollapseGuardDetent, .large]` for accessibility sizes, otherwise
+       `[HalfCollapseGuardDetent, .fraction(halfFraction)]`.
      */
     static func detents(isAccessibilitySize: Bool) -> Set<PresentationDetent> {
         isAccessibilitySize
@@ -95,15 +101,31 @@ enum GiniBottomSheetDetents {
             : [.custom(HalfCollapseGuardDetent.self), .fraction(halfFraction)]
     }
 
-    /** Mirrors `.large`. */
+    /**
+     Collapse guard that resolves to the same height as `.large`.
+     */
     struct LargeCollapseGuardDetent: CustomPresentationDetent {
+        /**
+         Returns the height of the `.large` detent.
+         - Parameters:
+           - context: The resolution context supplied by SwiftUI.
+         - Returns: `context.maxDetentValue`.
+         */
         static func height(in context: Context) -> CGFloat? {
             context.maxDetentValue
         }
     }
 
-    /** Mirrors `.fraction(halfFraction)`. */
+    /**
+     Collapse guard that resolves to the same height as `.fraction(halfFraction)`.
+     */
     struct HalfCollapseGuardDetent: CustomPresentationDetent {
+        /**
+         Returns the height of the `.fraction(halfFraction)` detent.
+         - Parameters:
+           - context: The resolution context supplied by SwiftUI.
+         - Returns: `context.maxDetentValue` multiplied by `halfFraction`.
+         */
         static func height(in context: Context) -> CGFloat? {
             context.maxDetentValue * halfFraction
         }
