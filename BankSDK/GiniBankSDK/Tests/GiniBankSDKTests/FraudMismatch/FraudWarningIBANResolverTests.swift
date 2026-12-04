@@ -202,6 +202,35 @@ struct FraudWarningIBANResolverTests {
                                      iban: qrIban))
     }
 
+    @Test("resolves QR-printed IBAN via the \"ibans\" fallback key when the \"iban\" extraction is entirely absent")
+    func fallsBackToIbansKeyWhenIBANExtractionIsAbsent() {
+        /// Exercises the short-circuit at the root of
+        /// `result.extractions["iban"]?.candidates ?? "ibans"` in
+        /// `printedIBANs(from:excluding:)`: when there is no `"iban"`
+        /// extraction at all, the optional chain returns nil at its root
+        /// and the fallback key `"ibans"` locates the candidate bucket.
+        /// The sibling `fallsBackToIbansKeyWhenExtractionLacksCandidatesPointer`
+        /// covers the mid-chain branch (extraction present, `candidates`
+        /// field nil); this test covers the root-nil branch.
+        let qrIban = "PL12 1000 0111 0100 1000"
+        let printedIban = "DE89 3704 0044 0532 0130 00"
+        let extractionResult = Self.extractionResult(withFraudSignals: [
+            Self.signalGroup(code: "QR_PRINTED_IBAN_MISMATCH", iban: qrIban)
+        ])
+        let candidateObjects = [Extraction.Candidate(box: nil,
+                                                     entity: "iban",
+                                                     value: printedIban)]
+        let result = AnalysisResult(extractions: [:],
+                                     images: [],
+                                     candidates: ["ibans": candidateObjects])
+
+        let resolved = FraudWarningIBANResolver.resolve(result: result,
+                                                         extractionResult: extractionResult,
+                                                         fraudSignalsEnabled: true)
+
+        #expect(resolved == .qrPrinted(qrIBAN: qrIban, printedIBANs: [printedIban]))
+    }
+
     @Test("returns nil when QR signal fires against an empty candidates dict (no \"ibans\" bucket)")
     func returnsNilWhenCandidatesDictMissingIBANsBucket() {
         /// Exercises `result.candidates[key] ?? []` in `printedIBANs(from:excluding:)`:
@@ -499,6 +528,54 @@ struct FraudWarningIBANResolverTests {
         #expect(content.pickerIBANs?.printedIBANs.count == 3)
         #expect(content.pickerIBANs?.printedIBANs.first == "DE89 3704 0044 0532 0130 00")
         #expect(content.pickerIBANs?.printedIBANs.last == "GB29 NWBK 6016 1331 9268 19")
+    }
+
+    @Test("qrPrinted and combined values with the same payload never compare equal (Equatable cross-case path)")
+    func qrPrintedNotEqualToCombinedWithSamePayload() {
+        /// Exercises `FraudWarningContent`'s synthesized `==` on cross-case
+        /// comparisons: every `#expect(resolved == .qrPrinted(...))` elsewhere
+        /// only hits same-case paths, leaving the case-discriminator branch
+        /// of the generated Equatable implementation untested.
+        let qrIBAN = "PL12 1000 0111 0100 1000"
+        let printedIBAN = "DE89 3704 0044 0532 0130 00"
+        let qrPrinted = FraudWarningContent.qrPrinted(qrIBAN: qrIBAN,
+                                                      printedIBANs: [printedIBAN])
+        let combined = FraudWarningContent.combined(senderName: nil,
+                                                    senderCountry: "DE",
+                                                    qrIBAN: qrIBAN,
+                                                    printedIBANs: [printedIBAN])
+
+        #expect(qrPrinted != combined)
+        #expect(combined != qrPrinted)
+    }
+
+    @Test("qrPrinted and country values never compare equal")
+    func qrPrintedNotEqualToCountry() {
+        /// Second cross-case comparison for the synthesized `==` — pairs the
+        /// multi-printed-IBAN variant against the single-IBAN country variant.
+        let qrPrinted = FraudWarningContent.qrPrinted(qrIBAN: "PL12",
+                                                      printedIBANs: ["DE89"])
+        let country = FraudWarningContent.country(senderName: nil,
+                                                  senderCountry: "DE",
+                                                  iban: "PL12")
+
+        #expect(qrPrinted != country)
+    }
+
+    @Test("combined and country values never compare equal")
+    func combinedNotEqualToCountry() {
+        /// Third cross-case comparison for the synthesized `==` — closes the
+        /// combinatorial gap `.combined` → `.country` so every pair of cases
+        /// has at least one explicit inequality hit.
+        let combined = FraudWarningContent.combined(senderName: "Elektro Brandt GmbH",
+                                                    senderCountry: "DE",
+                                                    qrIBAN: "PL12",
+                                                    printedIBANs: ["DE89"])
+        let country = FraudWarningContent.country(senderName: "Elektro Brandt GmbH",
+                                                  senderCountry: "DE",
+                                                  iban: "PL12")
+
+        #expect(combined != country)
     }
 
     @Test("pickerIBANs preserves the full printed-IBAN list from a .combined value")
