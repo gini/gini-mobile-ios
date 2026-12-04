@@ -24,9 +24,9 @@ import GiniCaptureSDK
  - `fraudSignalsEnabled == false` — backend has the feature off for this client.
  - `FraudSignalMapper.map(...)` returns neither `.qrPrintedIbanMismatch` nor
    `.ibanCountryMismatch` — nothing to warn about.
- - A `.qrPrintedIbanMismatch` signal with no printed-IBAN candidate to
-   contrast against is dropped; a lone country signal is still enough to
-   render the country-only variant.
+ - A `.qrPrintedIbanMismatch` signal with no printed-IBAN candidates left
+   after dedupe and QR-IBAN exclusion is dropped; a lone country signal is
+   still enough to render the country-only variant.
  */
 enum FraudWarningIBANResolver {
 
@@ -56,19 +56,20 @@ enum FraudWarningIBANResolver {
         let senderCountry = countrySignal?.creditorCountry?.uppercased()
         let senderName = Self.paymentRecipient(from: result)
 
-        /// QR signal only produces a renderable row when there is a second
-        /// printed IBAN to contrast against.
-        let printedIBAN = qrSignal.flatMap { Self.firstPrintedIBAN(from: result,
-                                                                   excluding: $0.iban) }
+        /// QR signal only produces renderable rows when at least one printed
+        /// IBAN survives the filter. Preserves document order across survivors.
+        let printedIBANs = qrSignal.map { Self.printedIBANs(from: result,
+                                                            excluding: $0.iban) } ?? []
+        let hasPrintedSurvivor = !printedIBANs.isEmpty
 
-        switch (qrSignal?.iban, printedIBAN, countrySignal?.iban, senderCountry) {
-        case let (qrIBAN?, printedIBAN?, _, senderCountry?):
+        switch (qrSignal?.iban, hasPrintedSurvivor, countrySignal?.iban, senderCountry) {
+        case let (qrIBAN?, true, _, senderCountry?):
             return .combined(senderName: senderName,
                              senderCountry: senderCountry,
                              qrIBAN: qrIBAN,
-                             printedIBAN: printedIBAN)
-        case let (qrIBAN?, printedIBAN?, _, _):
-            return .qrPrinted(qrIBAN: qrIBAN, printedIBAN: printedIBAN)
+                             printedIBANs: printedIBANs)
+        case let (qrIBAN?, true, _, _):
+            return .qrPrinted(qrIBAN: qrIBAN, printedIBANs: printedIBANs)
         case let (_, _, countryIBAN?, senderCountry?):
             return .country(senderName: senderName,
                             senderCountry: senderCountry,
@@ -86,24 +87,25 @@ enum FraudWarningIBANResolver {
 
     /**
      Walks the IBAN candidate list, trims empties, dedupes by normalized form,
-     and excludes the QR IBAN after normalization. Returns the first survivor,
-     or `nil` if none.
+     and excludes the QR IBAN after normalization. Returns every survivor in
+     document order, empty when none.
      */
-    private static func firstPrintedIBAN(from result: AnalysisResult,
-                                         excluding qrIBAN: String) -> String? {
+    private static func printedIBANs(from result: AnalysisResult,
+                                     excluding qrIBAN: String) -> [String] {
         let key = result.extractions["iban"]?.candidates ?? "ibans"
         let raw = result.candidates[key] ?? []
         let qrKey = Self.normalize(qrIBAN)
         var seen = Set<String>()
+        var survivors: [String] = []
         for candidate in raw {
             let trimmed = candidate.value.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else { continue }
             let normalized = Self.normalize(trimmed)
             guard normalized != qrKey else { continue }
             guard seen.insert(normalized).inserted else { continue }
-            return trimmed
+            survivors.append(trimmed)
         }
-        return nil
+        return survivors
     }
 
     /**
