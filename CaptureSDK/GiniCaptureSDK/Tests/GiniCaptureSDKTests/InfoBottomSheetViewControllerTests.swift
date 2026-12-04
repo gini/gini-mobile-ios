@@ -7,6 +7,7 @@
 
 import Testing
 import UIKit
+import GiniUtilites
 @testable import GiniCaptureSDK
 
 // MARK: - Mock
@@ -42,6 +43,16 @@ struct InfoBottomSheetViewControllerTests {
                                       onSecondary: @escaping () -> Void = {}) -> InfoBottomSheetButtonsViewModel {
         InfoBottomSheetButtonsViewModel(.init(title: "Primary action", action: onPrimary),
                                         .init(title: "Secondary action", action: onSecondary))
+    }
+
+    // MARK: - Root view
+
+    @Test("Root view consumes VoiceOver page scroll so the single-detent sheet never traps (PP-4141)")
+    @MainActor func rootViewConsumesVoiceOverPageScroll() {
+        let sut = makeSUT(buttonsViewModel: makeButtonsViewModel())
+
+        #expect(sut.view is GiniBottomSheetContentView)
+        #expect(sut.view.accessibilityScroll(.up))
     }
 
     // MARK: - Content

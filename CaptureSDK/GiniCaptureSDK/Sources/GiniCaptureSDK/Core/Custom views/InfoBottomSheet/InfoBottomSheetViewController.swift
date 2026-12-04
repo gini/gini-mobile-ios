@@ -152,7 +152,8 @@ public class InfoBottomSheetViewController: GiniBottomSheetViewController {
     }
 
     public override func loadView() {
-        super.loadView()
+        /// Root view consumes VoiceOver page scroll so the sheet's single detent is never indexed past (PP-4141).
+        view = GiniBottomSheetContentView()
 
         setupView()
         adjustPhoneLayoutForCurrentOrientation()
