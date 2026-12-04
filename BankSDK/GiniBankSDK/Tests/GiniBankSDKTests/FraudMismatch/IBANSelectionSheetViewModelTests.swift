@@ -245,7 +245,7 @@ struct FraudWarningContainerPickerTests {
         let content = FraudWarningContent.combined(senderName: "Elektro Brandt GmbH",
                                                    senderCountry: "DE",
                                                    qrIBAN: Self.qrIBANPoland,
-                                                   printedIBAN: Self.printedIBANCzechia)
+                                                   printedIBANs: [Self.printedIBANCzechia])
 
         let pickerVM = FraudWarningContainer.makePickerViewModel(for: content)
 
@@ -259,7 +259,7 @@ struct FraudWarningContainerPickerTests {
         let content = FraudWarningContent.combined(senderName: "Elektro Brandt GmbH",
                                                    senderCountry: "DE",
                                                    qrIBAN: Self.qrIBANPoland,
-                                                   printedIBAN: Self.printedIBANGermany)
+                                                   printedIBANs: [Self.printedIBANGermany])
 
         let pickerVM = FraudWarningContainer.makePickerViewModel(for: content)
 
@@ -270,7 +270,7 @@ struct FraudWarningContainerPickerTests {
     @Test("qrPrinted variant exposes no footers — no sender country to compare against")
     func qrPrintedVariantHasNoFooters() {
         let content = FraudWarningContent.qrPrinted(qrIBAN: Self.qrIBANPoland,
-                                                    printedIBAN: Self.printedIBANCzechia)
+                                                    printedIBANs: [Self.printedIBANCzechia])
 
         let pickerVM = FraudWarningContainer.makePickerViewModel(for: content)
 

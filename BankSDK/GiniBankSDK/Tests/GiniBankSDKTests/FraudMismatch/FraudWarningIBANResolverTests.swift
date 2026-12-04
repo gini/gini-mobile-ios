@@ -125,7 +125,7 @@ struct FraudWarningIBANResolverTests {
                                                          extractionResult: extractionResult,
                                                          fraudSignalsEnabled: true)
 
-        #expect(resolved == .qrPrinted(qrIBAN: qrIban, printedIBAN: printedIban))
+        #expect(resolved == .qrPrinted(qrIBAN: qrIban, printedIBANs: [printedIban]))
     }
 
     // MARK: - Country-only variant
@@ -224,7 +224,7 @@ struct FraudWarningIBANResolverTests {
         #expect(resolved == .combined(senderName: "Elektro Brandt GmbH",
                                       senderCountry: "DE",
                                       qrIBAN: qrIban,
-                                      printedIBAN: printedIban))
+                                      printedIBANs: [printedIban]))
     }
 
     @Test("degrades to .qrPrinted when both signals fire but creditorCountry is missing")
@@ -242,7 +242,7 @@ struct FraudWarningIBANResolverTests {
                                                          extractionResult: extractionResult,
                                                          fraudSignalsEnabled: true)
 
-        #expect(resolved == .qrPrinted(qrIBAN: qrIban, printedIBAN: printedIban))
+        #expect(resolved == .qrPrinted(qrIBAN: qrIban, printedIBANs: [printedIban]))
     }
 
     // MARK: - Printed-IBAN filter details
@@ -265,7 +265,7 @@ struct FraudWarningIBANResolverTests {
                                                          fraudSignalsEnabled: true)
 
         #expect(resolved == .qrPrinted(qrIBAN: "PL12 1000 0111 0100 1000",
-                                       printedIBAN: "DE89 3704 0044 0532 0130 00"))
+                                       printedIBANs: ["DE89 3704 0044 0532 0130 00"]))
     }
 
     @Test("dedupes by normalized form and returns the first-seen survivor")
@@ -285,7 +285,7 @@ struct FraudWarningIBANResolverTests {
                                                          fraudSignalsEnabled: true)
 
         #expect(resolved == .qrPrinted(qrIBAN: "PL12 1000 0111 0100 1000",
-                                       printedIBAN: "DE89 3704 0044 0532 0130 00"))
+                                       printedIBANs: ["DE89 3704 0044 0532 0130 00"]))
     }
 
     @Test("skips empty and whitespace-only candidate values")
@@ -305,7 +305,7 @@ struct FraudWarningIBANResolverTests {
                                                          fraudSignalsEnabled: true)
 
         #expect(resolved == .qrPrinted(qrIBAN: "PL12 1000 0111 0100 1000",
-                                       printedIBAN: "DE89 3704 0044 0532 0130 00"))
+                                       printedIBANs: ["DE89 3704 0044 0532 0130 00"]))
     }
 
     @Test("falls back to the \"ibans\" candidate-dict key when extractions[iban].candidates is nil")
@@ -325,14 +325,14 @@ struct FraudWarningIBANResolverTests {
                                                          fraudSignalsEnabled: true)
 
         #expect(resolved == .qrPrinted(qrIBAN: "PL12 1000 0111 0100 1000",
-                                       printedIBAN: "DE89 3704 0044 0532 0130 00"))
+                                       printedIBANs: ["DE89 3704 0044 0532 0130 00"]))
     }
 
     // MARK: - FraudWarningContent.shouldPresentIBANPicker
 
     @Test("shouldPresentIBANPicker is true for qrPrinted")
     func shouldPresentIBANPickerTrueForQrPrinted() {
-        let content = FraudWarningContent.qrPrinted(qrIBAN: "PL12", printedIBAN: "DE89")
+        let content = FraudWarningContent.qrPrinted(qrIBAN: "PL12", printedIBANs: ["DE89"])
 
         #expect(content.shouldPresentIBANPicker == true)
     }
@@ -342,7 +342,7 @@ struct FraudWarningIBANResolverTests {
         let content = FraudWarningContent.combined(senderName: "Elektro Brandt GmbH",
                                                    senderCountry: "DE",
                                                    qrIBAN: "PL12",
-                                                   printedIBAN: "DE89")
+                                                   printedIBANs: ["DE89"])
 
         #expect(content.shouldPresentIBANPicker == true)
     }
@@ -358,23 +358,23 @@ struct FraudWarningIBANResolverTests {
 
     // MARK: - FraudWarningContent.pickerIBANs
 
-    @Test("pickerIBANs exposes both IBANs for qrPrinted")
+    @Test("pickerIBANs exposes the QR IBAN plus printed-IBAN list for qrPrinted")
     func pickerIBANsExposedForQrPrinted() {
-        let content = FraudWarningContent.qrPrinted(qrIBAN: "PL12", printedIBAN: "DE89")
+        let content = FraudWarningContent.qrPrinted(qrIBAN: "PL12", printedIBANs: ["DE89"])
 
         #expect(content.pickerIBANs?.qrIBAN == "PL12")
-        #expect(content.pickerIBANs?.printedIBAN == "DE89")
+        #expect(content.pickerIBANs?.printedIBANs == ["DE89"])
     }
 
-    @Test("pickerIBANs exposes both IBANs for combined")
+    @Test("pickerIBANs exposes the QR IBAN plus printed-IBAN list for combined")
     func pickerIBANsExposedForCombined() {
         let content = FraudWarningContent.combined(senderName: nil,
                                                    senderCountry: "DE",
                                                    qrIBAN: "PL12",
-                                                   printedIBAN: "DE89")
+                                                   printedIBANs: ["DE89"])
 
         #expect(content.pickerIBANs?.qrIBAN == "PL12")
-        #expect(content.pickerIBANs?.printedIBAN == "DE89")
+        #expect(content.pickerIBANs?.printedIBANs == ["DE89"])
     }
 
     @Test("pickerIBANs is nil for country")
