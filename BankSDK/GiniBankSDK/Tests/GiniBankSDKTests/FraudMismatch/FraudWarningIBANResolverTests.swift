@@ -40,8 +40,8 @@ struct FraudWarningIBANResolverTests {
         let result = Self.analysisResult(candidates: [Self.printedIBAN])
 
         let warningContent = FraudWarningIBANResolver.resolve(result: result,
-                                                         extractionResult: extractionResult,
-                                                         fraudSignalsEnabled: false)
+                                                              extractionResult: extractionResult,
+                                                              fraudSignalsEnabled: false)
 
         #expect(warningContent == nil)
     }
@@ -54,8 +54,8 @@ struct FraudWarningIBANResolverTests {
         let result = Self.analysisResult(candidates: [Self.printedIBAN])
 
         let warningContent = FraudWarningIBANResolver.resolve(result: result,
-                                                         extractionResult: extractionResult,
-                                                         fraudSignalsEnabled: true)
+                                                              extractionResult: extractionResult,
+                                                              fraudSignalsEnabled: true)
 
         #expect(warningContent == nil)
     }
@@ -72,8 +72,8 @@ struct FraudWarningIBANResolverTests {
         let result = Self.analysisResult(candidates: [qrIban])
 
         let warningContent = FraudWarningIBANResolver.resolve(result: result,
-                                                         extractionResult: extractionResult,
-                                                         fraudSignalsEnabled: true)
+                                                              extractionResult: extractionResult,
+                                                              fraudSignalsEnabled: true)
 
         #expect(warningContent == nil)
     }
@@ -115,8 +115,8 @@ struct FraudWarningIBANResolverTests {
                                             candidates: extractionResult.candidates)
 
         let warningContent = FraudWarningIBANResolver.resolve(result: analysisResult,
-                                                         extractionResult: extractionResult,
-                                                         fraudSignalsEnabled: true)
+                                                              extractionResult: extractionResult,
+                                                              fraudSignalsEnabled: true)
 
         #expect(warningContent == nil)
     }
@@ -133,8 +133,8 @@ struct FraudWarningIBANResolverTests {
         let result = Self.analysisResult(candidates: [qrIban, printedIban])
 
         let warningContent = FraudWarningIBANResolver.resolve(result: result,
-                                                         extractionResult: extractionResult,
-                                                         fraudSignalsEnabled: true)
+                                                              extractionResult: extractionResult,
+                                                              fraudSignalsEnabled: true)
 
         #expect(warningContent == .qrPrinted(qrIBAN: qrIban, printedIBANs: [printedIban]))
     }
@@ -154,8 +154,8 @@ struct FraudWarningIBANResolverTests {
                                                       Self.thirdPrintedIBAN])
 
         let warningContent = FraudWarningIBANResolver.resolve(result: result,
-                                                         extractionResult: extractionResult,
-                                                         fraudSignalsEnabled: true)
+                                                              extractionResult: extractionResult,
+                                                              fraudSignalsEnabled: true)
 
         #expect(warningContent == .qrPrinted(qrIBAN: Self.qrIBAN,
                                              printedIBANs: [Self.printedIBAN,
@@ -179,8 +179,8 @@ struct FraudWarningIBANResolverTests {
                                          paymentRecipient: "Elektro Brandt GmbH")
 
         let warningContent = FraudWarningIBANResolver.resolve(result: result,
-                                                         extractionResult: extractionResult,
-                                                         fraudSignalsEnabled: true)
+                                                              extractionResult: extractionResult,
+                                                              fraudSignalsEnabled: true)
 
         #expect(warningContent == .combined(senderName: "Elektro Brandt GmbH",
                                             senderCountry: "DE",
@@ -203,15 +203,15 @@ struct FraudWarningIBANResolverTests {
         ])
         /// Single candidate equals the QR IBAN → filter drops it, no survivor.
         let result = Self.analysisResult(candidates: [qrIban],
-                                          paymentRecipient: "Elektro Brandt GmbH")
+                                         paymentRecipient: "Elektro Brandt GmbH")
 
         let warningContent = FraudWarningIBANResolver.resolve(result: result,
-                                                         extractionResult: extractionResult,
-                                                         fraudSignalsEnabled: true)
+                                                              extractionResult: extractionResult,
+                                                              fraudSignalsEnabled: true)
 
         #expect(warningContent == .country(senderName: "Elektro Brandt GmbH",
-                                     senderCountry: "DE",
-                                     iban: qrIban))
+                                           senderCountry: "DE",
+                                           iban: qrIban))
     }
 
     @Test("resolves QR-printed IBAN via the \"ibans\" fallback key when the \"iban\" extraction is entirely absent")
@@ -233,12 +233,12 @@ struct FraudWarningIBANResolverTests {
                                                      entity: "iban",
                                                      value: printedIban)]
         let result = AnalysisResult(extractions: [:],
-                                     images: [],
-                                     candidates: ["ibans": candidateObjects])
+                                    images: [],
+                                    candidates: ["ibans": candidateObjects])
 
         let warningContent = FraudWarningIBANResolver.resolve(result: result,
-                                                         extractionResult: extractionResult,
-                                                         fraudSignalsEnabled: true)
+                                                              extractionResult: extractionResult,
+                                                              fraudSignalsEnabled: true)
 
         #expect(warningContent == .qrPrinted(qrIBAN: qrIban, printedIBANs: [printedIban]))
     }
@@ -254,17 +254,17 @@ struct FraudWarningIBANResolverTests {
             Self.signalGroup(code: "QR_PRINTED_IBAN_MISMATCH", iban: qrIban)
         ])
         let ibanExtraction = Extraction(box: nil,
-                                         candidates: "ibans",
-                                         entity: "iban",
-                                         value: qrIban,
-                                         name: "iban")
+                                        candidates: "ibans",
+                                        entity: "iban",
+                                        value: qrIban,
+                                        name: "iban")
         let result = AnalysisResult(extractions: ["iban": ibanExtraction],
-                                     images: [],
-                                     candidates: [:])
+                                    images: [],
+                                    candidates: [:])
 
         let warningContent = FraudWarningIBANResolver.resolve(result: result,
-                                                         extractionResult: extractionResult,
-                                                         fraudSignalsEnabled: true)
+                                                              extractionResult: extractionResult,
+                                                              fraudSignalsEnabled: true)
 
         #expect(warningContent == nil)
     }
@@ -280,15 +280,15 @@ struct FraudWarningIBANResolverTests {
                              creditorCountry: "DE")
         ])
         let result = Self.analysisResult(candidates: [Self.printedIBAN],
-                                          paymentRecipient: "Elektro Brandt GmbH")
+                                         paymentRecipient: "Elektro Brandt GmbH")
 
         let warningContent = FraudWarningIBANResolver.resolve(result: result,
-                                                         extractionResult: extractionResult,
-                                                         fraudSignalsEnabled: true)
+                                                              extractionResult: extractionResult,
+                                                              fraudSignalsEnabled: true)
 
         #expect(warningContent == .country(senderName: "Elektro Brandt GmbH",
-                                     senderCountry: "DE",
-                                     iban: countryIban))
+                                           senderCountry: "DE",
+                                           iban: countryIban))
     }
 
     @Test("returns .country with senderName nil when paymentRecipient is missing")
@@ -300,11 +300,11 @@ struct FraudWarningIBANResolverTests {
                              creditorCountry: "DE")
         ])
         let result = Self.analysisResult(candidates: [Self.printedIBAN],
-                                          paymentRecipient: nil)
+                                         paymentRecipient: nil)
 
         let warningContent = FraudWarningIBANResolver.resolve(result: result,
-                                                         extractionResult: extractionResult,
-                                                         fraudSignalsEnabled: true)
+                                                              extractionResult: extractionResult,
+                                                              fraudSignalsEnabled: true)
 
         #expect(warningContent == .country(senderName: nil, senderCountry: "DE", iban: countryIban))
     }
@@ -318,11 +318,11 @@ struct FraudWarningIBANResolverTests {
                              creditorCountry: "DE")
         ])
         let result = Self.analysisResult(candidates: [Self.printedIBAN],
-                                          paymentRecipient: "   \n")
+                                         paymentRecipient: "   \n")
 
         let warningContent = FraudWarningIBANResolver.resolve(result: result,
-                                                         extractionResult: extractionResult,
-                                                         fraudSignalsEnabled: true)
+                                                              extractionResult: extractionResult,
+                                                              fraudSignalsEnabled: true)
 
         #expect(warningContent == .country(senderName: nil, senderCountry: "DE", iban: countryIban))
     }
@@ -339,8 +339,8 @@ struct FraudWarningIBANResolverTests {
         let result = Self.analysisResult(candidates: [Self.printedIBAN])
 
         let warningContent = FraudWarningIBANResolver.resolve(result: result,
-                                                         extractionResult: extractionResult,
-                                                         fraudSignalsEnabled: true)
+                                                              extractionResult: extractionResult,
+                                                              fraudSignalsEnabled: true)
 
         #expect(warningContent == nil)
     }
@@ -356,16 +356,16 @@ struct FraudWarningIBANResolverTests {
             Self.signalGroup(code: "IBAN_COUNTRY_MISMATCH", iban: qrIban, creditorCountry: "DE")
         ])
         let result = Self.analysisResult(candidates: [qrIban, printedIban],
-                                          paymentRecipient: "Elektro Brandt GmbH")
+                                         paymentRecipient: "Elektro Brandt GmbH")
 
         let warningContent = FraudWarningIBANResolver.resolve(result: result,
-                                                         extractionResult: extractionResult,
-                                                         fraudSignalsEnabled: true)
+                                                              extractionResult: extractionResult,
+                                                              fraudSignalsEnabled: true)
 
         #expect(warningContent == .combined(senderName: "Elektro Brandt GmbH",
-                                      senderCountry: "DE",
-                                      qrIBAN: qrIban,
-                                      printedIBANs: [printedIban]))
+                                            senderCountry: "DE",
+                                            qrIBAN: qrIban,
+                                            printedIBANs: [printedIban]))
     }
 
     @Test("degrades to .qrPrinted when both signals fire but creditorCountry is missing")
@@ -377,11 +377,11 @@ struct FraudWarningIBANResolverTests {
             Self.signalGroup(code: "IBAN_COUNTRY_MISMATCH", iban: qrIban, creditorCountry: nil)
         ])
         let result = Self.analysisResult(candidates: [qrIban, printedIban],
-                                          paymentRecipient: "Elektro Brandt GmbH")
+                                         paymentRecipient: "Elektro Brandt GmbH")
 
         let warningContent = FraudWarningIBANResolver.resolve(result: result,
-                                                         extractionResult: extractionResult,
-                                                         fraudSignalsEnabled: true)
+                                                              extractionResult: extractionResult,
+                                                              fraudSignalsEnabled: true)
 
         #expect(warningContent == .qrPrinted(qrIBAN: qrIban, printedIBANs: [printedIban]))
     }
@@ -402,11 +402,11 @@ struct FraudWarningIBANResolverTests {
         ])
 
         let warningContent = FraudWarningIBANResolver.resolve(result: result,
-                                                         extractionResult: extractionResult,
-                                                         fraudSignalsEnabled: true)
+                                                              extractionResult: extractionResult,
+                                                              fraudSignalsEnabled: true)
 
         #expect(warningContent == .qrPrinted(qrIBAN: Self.qrIBAN,
-                                       printedIBANs: [Self.printedIBAN]))
+                                             printedIBANs: [Self.printedIBAN]))
     }
 
     @Test("dedupes by normalized form and returns the first-seen survivor")
@@ -422,11 +422,11 @@ struct FraudWarningIBANResolverTests {
         ])
 
         let warningContent = FraudWarningIBANResolver.resolve(result: result,
-                                                         extractionResult: extractionResult,
-                                                         fraudSignalsEnabled: true)
+                                                              extractionResult: extractionResult,
+                                                              fraudSignalsEnabled: true)
 
         #expect(warningContent == .qrPrinted(qrIBAN: Self.qrIBAN,
-                                       printedIBANs: [Self.printedIBAN]))
+                                             printedIBANs: [Self.printedIBAN]))
     }
 
     @Test("skips empty and whitespace-only candidate values")
@@ -442,11 +442,11 @@ struct FraudWarningIBANResolverTests {
         ])
 
         let warningContent = FraudWarningIBANResolver.resolve(result: result,
-                                                         extractionResult: extractionResult,
-                                                         fraudSignalsEnabled: true)
+                                                              extractionResult: extractionResult,
+                                                              fraudSignalsEnabled: true)
 
         #expect(warningContent == .qrPrinted(qrIBAN: Self.qrIBAN,
-                                       printedIBANs: [Self.printedIBAN]))
+                                             printedIBANs: [Self.printedIBAN]))
     }
 
     @Test("falls back to the \"ibans\" candidate-dict key when extractions[iban].candidates is nil")
@@ -459,14 +459,14 @@ struct FraudWarningIBANResolverTests {
         // candidate dict still has an "ibans" bucket — resolver must find it via the
         // fallback key.
         let result = Self.analysisResult(candidateKey: nil,
-                                          candidates: [Self.printedIBAN])
+                                         candidates: [Self.printedIBAN])
 
         let warningContent = FraudWarningIBANResolver.resolve(result: result,
-                                                         extractionResult: extractionResult,
-                                                         fraudSignalsEnabled: true)
+                                                              extractionResult: extractionResult,
+                                                              fraudSignalsEnabled: true)
 
         #expect(warningContent == .qrPrinted(qrIBAN: Self.qrIBAN,
-                                       printedIBANs: [Self.printedIBAN]))
+                                             printedIBANs: [Self.printedIBAN]))
     }
 
     // MARK: - FraudWarningContent.shouldPresentIBANPicker
@@ -707,7 +707,7 @@ struct FraudWarningIBANResolverTests {
         ]
         if let creditorCountry {
             group.append(Extraction(box: nil, candidates: nil, entity: "text",
-                                     value: creditorCountry, name: "creditorCountry"))
+                                    value: creditorCountry, name: "creditorCountry"))
         }
         return group
     }
@@ -724,26 +724,26 @@ struct FraudWarningIBANResolverTests {
      given string values. Optionally adds a `paymentRecipient` extraction.
      */
     private static func analysisResult(candidateKey: String? = "ibans",
-                                        candidates: [String],
-                                        paymentRecipient: String? = nil) -> AnalysisResult {
+                                       candidates: [String],
+                                       paymentRecipient: String? = nil) -> AnalysisResult {
         let ibanExtraction = Extraction(box: nil,
-                                         candidates: candidateKey,
-                                         entity: "iban",
-                                         value: candidates.first ?? "",
-                                         name: "iban")
+                                        candidates: candidateKey,
+                                        entity: "iban",
+                                        value: candidates.first ?? "",
+                                        name: "iban")
         var extractions: [String: Extraction] = ["iban": ibanExtraction]
         if let paymentRecipient {
             extractions["paymentRecipient"] = Extraction(box: nil,
-                                                          candidates: nil,
-                                                          entity: "text",
-                                                          value: paymentRecipient,
-                                                          name: "paymentRecipient")
+                                                         candidates: nil,
+                                                         entity: "text",
+                                                         value: paymentRecipient,
+                                                         name: "paymentRecipient")
         }
         let candidateObjects = candidates.map {
             Extraction.Candidate(box: nil, entity: "iban", value: $0)
         }
         return AnalysisResult(extractions: extractions,
-                               images: [],
-                               candidates: ["ibans": candidateObjects])
+                              images: [],
+                              candidates: ["ibans": candidateObjects])
     }
 }
