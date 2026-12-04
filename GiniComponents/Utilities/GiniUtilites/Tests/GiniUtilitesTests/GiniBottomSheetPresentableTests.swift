@@ -18,19 +18,6 @@ private final class BottomSheetHostViewController: UIViewController, GiniBottomS
     var shouldShowInFullScreenInLandscapeMode: Bool = false
 }
 
-/**
- Manual `UISheetPresentationControllerDetentResolutionContext` conformance so guard and real
- detents can be resolved outside a live presentation.
- */
-private final class FixedDetentResolutionContext: NSObject, UISheetPresentationControllerDetentResolutionContext {
-    let containerTraitCollection: UITraitCollection = UITraitCollection(verticalSizeClass: .regular)
-    let maximumDetentValue: CGFloat
-
-    init(maximumDetentValue: CGFloat) {
-        self.maximumDetentValue = maximumDetentValue
-    }
-}
-
 /// Spy presenter that records the presentation request and invokes the
 /// completion synchronously — real UIKit presentation never completes in an
 /// unhosted test bundle, so awaiting it would hang the suite.
@@ -85,20 +72,18 @@ struct GiniBottomSheetPresentableTests {
         #expect(presentationController.prefersEdgeAttachedInCompactHeight == !shouldShowInFullScreenInLandscapeMode)
     }
 
-    @Test("configureBottomSheet with large detent installs .large behind a collapse guard")
+    @Test("configureBottomSheet with large detent installs a single .large detent")
     func configureWithLargeDetentInstallsLargeDetent() throws {
         let sheetController = BottomSheetHostViewController()
 
         sheetController.configureBottomSheet(shouldIncludeLargeDetent: true)
 
         let presentationController = try #require(sheetController.sheetPresentationController)
-        #expect(presentationController.detents.count == 2)
-        #expect(presentationController.detents.first?.identifier == UISheetPresentationController.collapseGuardDetentIdentifier)
-        #expect(presentationController.detents.last?.identifier == .large)
-        #expect(presentationController.selectedDetentIdentifier == .large)
+        #expect(presentationController.detents.count == 1)
+        #expect(presentationController.detents.first?.identifier == .large)
     }
 
-    @Test("configureBottomSheet with full-screen landscape mode installs .medium behind a collapse guard")
+    @Test("configureBottomSheet with full-screen landscape mode installs a single .medium detent")
     func configureWithFullScreenLandscapeInstallsMediumDetent() throws {
         let sheetController = BottomSheetHostViewController()
         sheetController.shouldShowInFullScreenInLandscapeMode = true
@@ -106,13 +91,11 @@ struct GiniBottomSheetPresentableTests {
         sheetController.configureBottomSheet(shouldIncludeLargeDetent: false)
 
         let presentationController = try #require(sheetController.sheetPresentationController)
-        #expect(presentationController.detents.count == 2)
-        #expect(presentationController.detents.first?.identifier == UISheetPresentationController.collapseGuardDetentIdentifier)
-        #expect(presentationController.detents.last?.identifier == .medium)
-        #expect(presentationController.selectedDetentIdentifier == .medium)
+        #expect(presentationController.detents.count == 1)
+        #expect(presentationController.detents.first?.identifier == .medium)
     }
 
-    @Test("configureBottomSheet default configuration installs a custom half-screen detent behind a collapse guard")
+    @Test("configureBottomSheet default configuration installs a single custom half-screen detent")
     func configureDefaultInstallsCustomHalfScreenDetent() throws {
         let sheetController = BottomSheetHostViewController()
         sheetController.shouldShowInFullScreenInLandscapeMode = false
@@ -120,39 +103,10 @@ struct GiniBottomSheetPresentableTests {
         sheetController.configureBottomSheet(shouldIncludeLargeDetent: false)
 
         let presentationController = try #require(sheetController.sheetPresentationController)
-        #expect(presentationController.detents.count == 2)
-        #expect(presentationController.detents.first?.identifier == UISheetPresentationController.collapseGuardDetentIdentifier)
-        let identifier = try #require(presentationController.detents.last?.identifier)
+        #expect(presentationController.detents.count == 1)
+        let identifier = try #require(presentationController.detents.first?.identifier)
         #expect(identifier != .medium)
         #expect(identifier != .large)
-        #expect(presentationController.selectedDetentIdentifier == identifier)
-    }
-
-    // MARK: - Collapse guard
-
-    @Test("Collapse guard resolves to the same height as the real detent",
-          arguments: [true, false])
-    func collapseGuardMatchesRealDetentHeight(shouldIncludeLargeDetent: Bool) throws {
-        let sheetController = BottomSheetHostViewController()
-        sheetController.configureBottomSheet(shouldIncludeLargeDetent: shouldIncludeLargeDetent)
-        let presentationController = try #require(sheetController.sheetPresentationController)
-        let collapseGuard = try #require(presentationController.detents.first)
-        let real = try #require(presentationController.detents.last)
-        let context = FixedDetentResolutionContext(maximumDetentValue: 800)
-
-        #expect(collapseGuard.resolvedValue(in: context) == real.resolvedValue(in: context))
-    }
-
-    @Test("Collapse guard falls back to the maximum detent value when the real detent is inactive")
-    func collapseGuardFallsBackToMaximumWhenRealDetentInactive() {
-        let presentationController = UISheetPresentationController(presentedViewController: UIViewController(),
-                                                                   presenting: nil)
-        let inactive = UISheetPresentationController.Detent.custom(identifier: .init("inactive")) { _ in nil }
-        let context = FixedDetentResolutionContext(maximumDetentValue: 640)
-
-        presentationController.setSingleDetent(inactive)
-
-        #expect(presentationController.detents.first?.resolvedValue(in: context) == 640)
     }
 
     // MARK: - updateBottomSheetHeight
@@ -165,13 +119,10 @@ struct GiniBottomSheetPresentableTests {
         sheetController.updateBottomSheetHeight(300)
 
         let presentationController = try #require(sheetController.sheetPresentationController)
-        #expect(presentationController.detents.count == 2)
+        #expect(presentationController.detents.count == 1)
         let expectedIdentifier = UISheetPresentationController.Detent.Identifier("customHeight")
-        #expect(presentationController.detents.first?.identifier == UISheetPresentationController.collapseGuardDetentIdentifier)
-        #expect(presentationController.detents.last?.identifier == expectedIdentifier)
+        #expect(presentationController.detents.first?.identifier == expectedIdentifier)
         #expect(presentationController.selectedDetentIdentifier == expectedIdentifier)
-        let context = FixedDetentResolutionContext(maximumDetentValue: 800)
-        #expect(presentationController.detents.first?.resolvedValue(in: context) == 300)
     }
 
     @Test("updateBottomSheetHeight re-applies the drag indicator preference",

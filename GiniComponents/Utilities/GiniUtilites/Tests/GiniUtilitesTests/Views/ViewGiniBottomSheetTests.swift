@@ -34,44 +34,17 @@ struct ViewGiniBottomSheetTests {
         }
     }
 
+    @Test("giniConsumingVoiceOverPageScroll is available on any View")
+    func pageScrollConsumerIsAvailableOnView() {
+        _ = Text("sheet content").giniConsumingVoiceOverPageScroll()
+    }
+
     @Test("Modifier defaults onDismiss to nil when omitted")
     func modifierDefaultsOnDismissToNil() {
         let isPresented = Binding<Bool>.constant(false)
         _ = EmptyView().giniBottomSheet(isPresented: isPresented) {
             Color.clear
         }
-    }
-}
-
-/**
- Pins the detent sets `giniBottomSheet` installs: the real detent is always
- paired with a collapse guard so UIKit never sees a single-element
- `detents` array (VoiceOver "collapse sheet" crash, PP-4141).
- */
-@Suite("View+GiniBottomSheet — detent sets")
-struct GiniBottomSheetDetentsTests {
-
-    @Test("Non-accessibility sizes pair the half-height detent with its collapse guard")
-    func nonAccessibilitySetPairsHalfWithGuard() {
-        let detents = GiniBottomSheetDetents.detents(isAccessibilitySize: false)
-
-        #expect(detents.count == 2)
-        #expect(detents.contains(.fraction(GiniBottomSheetDetents.halfFraction)))
-        #expect(detents.contains(.custom(GiniBottomSheetDetents.HalfCollapseGuardDetent.self)))
-    }
-
-    @Test("Accessibility sizes pair .large with its collapse guard")
-    func accessibilitySetPairsLargeWithGuard() {
-        let detents = GiniBottomSheetDetents.detents(isAccessibilitySize: true)
-
-        #expect(detents.count == 2)
-        #expect(detents.contains(.large))
-        #expect(detents.contains(.custom(GiniBottomSheetDetents.LargeCollapseGuardDetent.self)))
-    }
-
-    @Test("Half fraction is one half so the guard can mirror it exactly")
-    func halfFractionIsOneHalf() {
-        #expect(GiniBottomSheetDetents.halfFraction == 0.5)
     }
 }
 

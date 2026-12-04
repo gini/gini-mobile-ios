@@ -109,7 +109,7 @@ public extension GiniBottomSheetPresentable where Self: UIViewController {
             // In landscape mode, control whether the sheet should use a partial-height
             // or a full-height detent based on the current configuration.
             let landscapeDetent: UISheetPresentationController.Detent = shouldShowInFullScreenInLandscapeMode ? .medium() : halfScreenDetent
-            presentationController.setSingleDetent(shouldIncludeLargeDetent ? .large() : landscapeDetent)
+            presentationController.detents = [shouldIncludeLargeDetent ? .large() : landscapeDetent]
         }
     }
     
@@ -130,7 +130,8 @@ public extension GiniBottomSheetPresentable where Self: UIViewController {
             }
 
             presentationController.prefersGrabberVisible = shouldShowDragIndicator
-            presentationController.setSingleDetent(customDetent)
+            presentationController.detents = [customDetent]
+            presentationController.selectedDetentIdentifier = identifier
         }
     }
 
