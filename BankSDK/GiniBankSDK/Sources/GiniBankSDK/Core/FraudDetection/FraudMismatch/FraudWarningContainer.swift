@@ -26,7 +26,7 @@ struct FraudWarningContainer: View {
                          onCancel: viewModel.didTapCancel,
                          onProceed: handleProceedTap)
             .giniBottomSheet(isPresented: $isShowingPicker,
-                             backgroundColor: scheme.background.primary,
+                             backgroundColor: scheme.background.secondary,
                              grabberColor: scheme.placeholder.background,
                              onDismiss: resetPickerSelection) {
                 pickerSheet
