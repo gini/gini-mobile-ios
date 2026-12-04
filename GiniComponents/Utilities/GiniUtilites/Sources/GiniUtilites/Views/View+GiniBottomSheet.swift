@@ -74,25 +74,8 @@ private struct GiniBottomSheetModifier<SheetContent: View>: ViewModifier {
             // `.contain` keeps every child element and guarantees a
             // container node that owns the scroll action on iOS 16.
             .accessibilityElement(children: .contain)
-            .accessibilityScrollAction(consumeVoiceOverPageScroll)
+            .accessibilityScrollAction(GiniBottomSheetDetents.consumeVoiceOverPageScroll)
         }
-    }
-
-    /**
-     Consumes VoiceOver's three-finger page scroll at the sheet root.
-
-     The sheet has one real detent (plus a same-height collapse guard), so
-     there is nothing to resize to.
-     Without this handler the gesture bubbles past the content to UIKit's
-     `UISheetPresentationController` accessibility layer, which on iOS 16
-     resolves the "collapse sheet" request to a detent index outside the
-     single-element `detents` array and traps with
-     `Fatal error: Array index out of range` (Crashlytics cbc456e2).
-     Inner `ScrollView`s sit closer to the focused element and still
-     receive the gesture first, so content scrolling is unaffected.
-     */
-    private func consumeVoiceOverPageScroll(_: Edge) {
-        /// Intentionally no-op: a single-detent sheet cannot change size.
     }
 
     /**
@@ -141,6 +124,25 @@ enum GiniBottomSheetDetents {
         isAccessibilitySize
             ? [.custom(LargeCollapseGuardDetent.self), .large]
             : [.custom(HalfCollapseGuardDetent.self), .fraction(halfFraction)]
+    }
+
+    /**
+     Consumes VoiceOver's three-finger page scroll at the sheet root.
+
+     The sheet has one real detent (plus a same-height collapse guard), so
+     there is nothing to resize to.
+     Without this handler the gesture bubbles past the content to UIKit's
+     `UISheetPresentationController` accessibility layer, which on iOS 16
+     resolves the "collapse sheet" request to a detent index outside the
+     single-element `detents` array and traps with
+     `Fatal error: Array index out of range` (Crashlytics cbc456e2).
+     Inner `ScrollView`s sit closer to the focused element and still
+     receive the gesture first, so content scrolling is unaffected.
+     - Parameters:
+       - edge: The edge VoiceOver scrolled towards. Ignored on purpose.
+     */
+    static func consumeVoiceOverPageScroll(_ edge: Edge) {
+        /// Intentionally no-op: a single-detent sheet cannot change size.
     }
 
     /**

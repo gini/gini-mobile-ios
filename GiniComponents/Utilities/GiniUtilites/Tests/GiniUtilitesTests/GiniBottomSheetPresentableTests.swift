@@ -18,19 +18,6 @@ private final class BottomSheetHostViewController: UIViewController, GiniBottomS
     var shouldShowInFullScreenInLandscapeMode: Bool = false
 }
 
-/**
- Manual `UISheetPresentationControllerDetentResolutionContext` conformance so guard and real
- detents can be resolved outside a live presentation.
- */
-private final class FixedDetentResolutionContext: NSObject, UISheetPresentationControllerDetentResolutionContext {
-    let containerTraitCollection: UITraitCollection = UITraitCollection(verticalSizeClass: .regular)
-    let maximumDetentValue: CGFloat
-
-    init(maximumDetentValue: CGFloat) {
-        self.maximumDetentValue = maximumDetentValue
-    }
-}
-
 /// Spy presenter that records the presentation request and invokes the
 /// completion synchronously — real UIKit presentation never completes in an
 /// unhosted test bundle, so awaiting it would hang the suite.

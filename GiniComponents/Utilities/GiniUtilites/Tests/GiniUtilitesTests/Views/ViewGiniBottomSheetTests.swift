@@ -82,6 +82,92 @@ struct GiniBottomSheetDetentsTests {
     func halfFractionIsOneHalf() {
         #expect(GiniBottomSheetDetents.halfFraction == 0.5)
     }
+
+    @Test("VoiceOver page scroll is consumed without resizing for every edge",
+          arguments: Edge.allCases)
+    func voiceOverPageScrollIsConsumed(edge: Edge) {
+        GiniBottomSheetDetents.consumeVoiceOverPageScroll(edge)
+    }
+}
+
+/**
+ Presents a real sheet in a window so SwiftUI bridges the detent set to
+ `UISheetPresentationController`, then resolves the bridged detents to prove
+ the collapse guard lands on exactly the same height as the real detent.
+ */
+@Suite("View+GiniBottomSheet — presented detents")
+@MainActor
+struct ViewGiniBottomSheetPresentedDetentsTests {
+
+    private enum Constants {
+        static let maximumDetentValue: CGFloat = 800
+        static let presentationTimeout: TimeInterval = 2
+        static let runLoopStep: TimeInterval = 0.05
+    }
+
+    @Test("Non-accessibility size: guard resolves to the same half height as the real detent")
+    func halfGuardMatchesRealDetent() throws {
+        let presented = try presentSheet(dynamicTypeSize: .large)
+        defer { presented.tearDown() }
+        let detents = try #require(presented.controller.sheetPresentationController?.detents)
+        let context = FixedDetentResolutionContext(maximumDetentValue: Constants.maximumDetentValue)
+
+        #expect(detents.count == 2)
+        let collapseGuard = try #require(detents.first?.resolvedValue(in: context))
+        let real = try #require(detents.last?.resolvedValue(in: context))
+        #expect(collapseGuard == real)
+        #expect(collapseGuard == Constants.maximumDetentValue * GiniBottomSheetDetents.halfFraction)
+    }
+
+    @Test("Accessibility size: guard resolves to the same full height as .large")
+    func largeGuardMatchesRealDetent() throws {
+        let presented = try presentSheet(dynamicTypeSize: .accessibility3)
+        defer { presented.tearDown() }
+        let detents = try #require(presented.controller.sheetPresentationController?.detents)
+        let context = FixedDetentResolutionContext(maximumDetentValue: Constants.maximumDetentValue)
+
+        #expect(detents.count == 2)
+        let collapseGuard = try #require(detents.first?.resolvedValue(in: context))
+        let real = try #require(detents.last?.resolvedValue(in: context))
+        #expect(collapseGuard == real)
+        #expect(collapseGuard == Constants.maximumDetentValue)
+    }
+
+    /// Keeps the window and host alive for the duration of a test and dismisses on tear-down.
+    private struct PresentedSheet {
+        let window: UIWindow
+        let host: UIHostingController<AnyView>
+        let controller: UIViewController
+
+        func tearDown() {
+            host.dismiss(animated: false)
+            window.isHidden = true
+        }
+    }
+
+    /// Hosts `.giniBottomSheet(isPresented: true)` in a key window and pumps the
+    /// main run loop until UIKit has presented the sheet.
+    private func presentSheet(dynamicTypeSize: DynamicTypeSize) throws -> PresentedSheet {
+        let root = Color.clear
+            .giniBottomSheet(isPresented: .constant(true),
+                             backgroundColor: testBackgroundColor,
+                             grabberColor: testGrabberColor) {
+                Text("sheet content")
+            }
+            .environment(\.dynamicTypeSize, dynamicTypeSize)
+        let host = UIHostingController(rootView: AnyView(root))
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        host.view.layoutIfNeeded()
+
+        let deadline = Date().addingTimeInterval(Constants.presentationTimeout)
+        while host.presentedViewController == nil && Date() < deadline {
+            RunLoop.main.run(until: Date().addingTimeInterval(Constants.runLoopStep))
+        }
+        let controller = try #require(host.presentedViewController)
+        return PresentedSheet(window: window, host: host, controller: controller)
+    }
 }
 
 /**
