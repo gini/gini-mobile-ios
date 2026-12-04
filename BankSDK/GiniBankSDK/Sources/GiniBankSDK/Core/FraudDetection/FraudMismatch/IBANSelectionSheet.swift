@@ -60,15 +60,30 @@ struct IBANSelectionSheet: View {
     @AccessibilityFocusState private var validationErrorFocused: Bool
 
     var body: some View {
-        // Non-accessibility Dynamic Type: render naturally inside the
-        // `.medium` detent. Accessibility sizes can grow row heights past
-        // the `.large` detent that `giniBottomSheet` switches to, so wrap
-        // in a `ScrollView` as a safety net.
-        if dynamicTypeSize.isAccessibilitySize {
+        if Self.shouldWrapContentInScrollView(dynamicTypeSize: dynamicTypeSize) {
             ScrollView { naturalLayout }
         } else {
             naturalLayout
         }
+    }
+
+    /**
+     Whether `body` wraps `naturalLayout` in a `ScrollView`. The shared
+     `giniBottomSheet` modifier exposes only one detent per Dynamic Type
+     bucket (`.medium` default, `.large` at accessibility sizes), so
+     content taller than that frame cannot spill into a second detent —
+     a scroll container is the only way to keep overflowing rows reachable.
+
+     Returning `true` unconditionally because the IBAN selection sheet
+     renders a variable-length printed-IBAN list (PP-4137 enabled N ≥ 2,
+     PP-4142 surfaced the `.medium` overflow at N ≥ 4). Signature kept on
+     `dynamicTypeSize` so regression tests can pin the invariant against
+     the default (non-accessibility) size — the previous implementation
+     gated on `dynamicTypeSize.isAccessibilitySize`, which clipped the
+     sheet title on iPhone 15 / iOS 17.2.
+     */
+    static func shouldWrapContentInScrollView(dynamicTypeSize _: DynamicTypeSize) -> Bool {
+        true
     }
 
     private var naturalLayout: some View {

@@ -5,6 +5,7 @@
 //  Copyright © 2026 Gini GmbH. All rights reserved.
 //
 
+import SwiftUI
 import Testing
 import UIKit
 @testable import GiniBankSDK
@@ -223,6 +224,34 @@ struct IBANSelectionSheetStateTests {
         guard #available(iOS 16.0, *) else { return }
         let resolution = IBANSelectionSheetState.resolveContinueTap(selection: nil)
         #expect(resolution == .revealError)
+    }
+}
+
+/**
+ Pin PP-4142's scroll-container invariant: `IBANSelectionSheet.body`
+ must wrap `naturalLayout` in a `ScrollView` at every Dynamic Type
+ size, not only at accessibility sizes. The previous implementation
+ gated the wrap on `dynamicTypeSize.isAccessibilitySize`, which
+ clipped the sheet title into the fraud warning content underneath
+ on iPhone 15 / iOS 17.2 as soon as the sheet carried four or more
+ IBAN rows.
+ */
+@Suite("IBANSelectionSheet scroll wrap")
+struct IBANSelectionSheetScrollWrapTests {
+
+    @Test("Wraps content in a ScrollView at default Dynamic Type so overflow scrolls inside the detent")
+    func wrapsInScrollViewAtDefaultDynamicType() {
+        #expect(IBANSelectionSheet.shouldWrapContentInScrollView(dynamicTypeSize: .large))
+    }
+
+    @Test("Also wraps content at .medium Dynamic Type — the sheet's natural default below .large")
+    func wrapsInScrollViewAtMediumDynamicType() {
+        #expect(IBANSelectionSheet.shouldWrapContentInScrollView(dynamicTypeSize: .medium))
+    }
+
+    @Test("Continues to wrap at accessibility Dynamic Type sizes — accessibility-sized rows can exceed .large too")
+    func wrapsInScrollViewAtAccessibilitySize() {
+        #expect(IBANSelectionSheet.shouldWrapContentInScrollView(dynamicTypeSize: .accessibility3))
     }
 }
 
