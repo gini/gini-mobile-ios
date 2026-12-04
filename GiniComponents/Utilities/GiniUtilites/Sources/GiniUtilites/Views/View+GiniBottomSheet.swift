@@ -10,8 +10,11 @@ public extension View {
 
     /**
      Presents `content` as a bottom sheet with a visible drag indicator. The
-     detent adapts to the user's current `dynamicTypeSize` — `.medium` on
-     non-accessibility sizes, `.large` on accessibility sizes.
+     detent adapts to the user's current `dynamicTypeSize` — half height on
+     non-accessibility sizes, `.large` on accessibility sizes. A same-height
+     collapse guard sits below the real detent so VoiceOver's "collapse sheet"
+     action never makes UIKit index past a single-element `detents` array
+     (see `UISheetPresentationController.setSingleDetent(_:)`).
 
      The caller owns `isPresented`. Programmatic dismissal is a plain
      `isPresented.wrappedValue = false`; user drag-down flips the binding
@@ -44,17 +47,13 @@ private struct GiniBottomSheetModifier<SheetContent: View>: ViewModifier {
     func body(content: Content) -> some View {
         content.sheet(isPresented: $isPresented, onDismiss: onDismiss) {
             sheetContent()
-                .presentationDetents([detent])
+                .presentationDetents(GiniBottomSheetDetents.detents(isAccessibilitySize: dynamicTypeSize.isAccessibilitySize))
                 .presentationDragIndicator(.visible)
                 // `.contain` keeps every child element and guarantees a
                 // container node that owns the scroll action on iOS 16.
                 .accessibilityElement(children: .contain)
                 .accessibilityScrollAction(consumeVoiceOverPageScroll)
         }
-    }
-
-    private var detent: PresentationDetent {
-        dynamicTypeSize.isAccessibilitySize ? .large : .medium
     }
 
     /**
@@ -71,5 +70,42 @@ private struct GiniBottomSheetModifier<SheetContent: View>: ViewModifier {
      */
     private func consumeVoiceOverPageScroll(_: Edge) {
         /// Intentionally no-op: a single-detent sheet cannot change size.
+    }
+}
+
+/**
+ Detent sets used by `giniBottomSheet`. Each set pairs the real detent with
+ a `CustomPresentationDetent` that resolves to the identical height, for the
+ same reason `UISheetPresentationController.setSingleDetent(_:)` exists: a
+ single-detent sheet traps when VoiceOver collapses it.
+ */
+enum GiniBottomSheetDetents {
+
+    /** Fraction of the available height used by the non-accessibility sheet. */
+    static let halfFraction: CGFloat = 0.5
+
+    /**
+     Real detent plus its collapse guard. `.fraction(halfFraction)` stands in
+     for `.medium` because SwiftUI exposes no way to resolve `.medium`'s
+     height, and the guard must match the real detent exactly.
+     */
+    static func detents(isAccessibilitySize: Bool) -> Set<PresentationDetent> {
+        isAccessibilitySize
+            ? [.custom(LargeCollapseGuardDetent.self), .large]
+            : [.custom(HalfCollapseGuardDetent.self), .fraction(halfFraction)]
+    }
+
+    /** Mirrors `.large`. */
+    struct LargeCollapseGuardDetent: CustomPresentationDetent {
+        static func height(in context: Context) -> CGFloat? {
+            context.maxDetentValue
+        }
+    }
+
+    /** Mirrors `.fraction(halfFraction)`. */
+    struct HalfCollapseGuardDetent: CustomPresentationDetent {
+        static func height(in context: Context) -> CGFloat? {
+            context.maxDetentValue * halfFraction
+        }
     }
 }
