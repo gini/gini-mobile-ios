@@ -28,11 +28,11 @@ struct FraudWarningIBANResolverTests {
         ])
         let result = Self.analysisResult(candidates: ["DE89 3704 0044 0532 0130 00"])
 
-        let resolved = FraudWarningIBANResolver.resolve(result: result,
+        let warningContent = FraudWarningIBANResolver.resolve(result: result,
                                                          extractionResult: extractionResult,
                                                          fraudSignalsEnabled: false)
 
-        #expect(resolved == nil)
+        #expect(warningContent == nil)
     }
 
     // MARK: - No triggering signal
@@ -42,11 +42,11 @@ struct FraudWarningIBANResolverTests {
         let extractionResult = Self.extractionResult(withFraudSignals: [])
         let result = Self.analysisResult(candidates: ["DE89 3704 0044 0532 0130 00"])
 
-        let resolved = FraudWarningIBANResolver.resolve(result: result,
+        let warningContent = FraudWarningIBANResolver.resolve(result: result,
                                                          extractionResult: extractionResult,
                                                          fraudSignalsEnabled: true)
 
-        #expect(resolved == nil)
+        #expect(warningContent == nil)
     }
 
     // MARK: - QR signal unexplainable (no printed candidate survives)
@@ -60,11 +60,11 @@ struct FraudWarningIBANResolverTests {
         // Only candidate equals the QR IBAN → filter drops it, nothing left to contrast against.
         let result = Self.analysisResult(candidates: [qrIban])
 
-        let resolved = FraudWarningIBANResolver.resolve(result: result,
+        let warningContent = FraudWarningIBANResolver.resolve(result: result,
                                                          extractionResult: extractionResult,
                                                          fraudSignalsEnabled: true)
 
-        #expect(resolved == nil)
+        #expect(warningContent == nil)
     }
 
     @Test("returns nil for the QR fixture where the only printed candidate equals the QR IBAN")
@@ -103,11 +103,11 @@ struct FraudWarningIBANResolverTests {
                                             images: [],
                                             candidates: extractionResult.candidates)
 
-        let resolved = FraudWarningIBANResolver.resolve(result: analysisResult,
+        let warningContent = FraudWarningIBANResolver.resolve(result: analysisResult,
                                                          extractionResult: extractionResult,
                                                          fraudSignalsEnabled: true)
 
-        #expect(resolved == nil)
+        #expect(warningContent == nil)
     }
 
     // MARK: - QR vs Printed happy path
@@ -121,11 +121,11 @@ struct FraudWarningIBANResolverTests {
         ])
         let result = Self.analysisResult(candidates: [qrIban, printedIban])
 
-        let resolved = FraudWarningIBANResolver.resolve(result: result,
+        let warningContent = FraudWarningIBANResolver.resolve(result: result,
                                                          extractionResult: extractionResult,
                                                          fraudSignalsEnabled: true)
 
-        #expect(resolved == .qrPrinted(qrIBAN: qrIban, printedIBANs: [printedIban]))
+        #expect(warningContent == .qrPrinted(qrIBAN: qrIban, printedIBANs: [printedIban]))
     }
 
     @Test("returns .qrPrinted carrying every printed-IBAN survivor in document order")
@@ -135,20 +135,20 @@ struct FraudWarningIBANResolverTests {
         /// content (the fraud warning screen and the IBAN selection sheet
         /// both display N rows), ordered as the backend returned them.
         let qrIban = "PL12 1000 0111 0100 1000"
-        let firstPrinted = "DE89 3704 0044 0532 0130 00"
-        let secondPrinted = "DE02 1203 0000 0000 2020 51"
-        let thirdPrinted = "GB29 NWBK 6016 1331 9268 19"
+        let firstPrintedIBAN = "DE89 3704 0044 0532 0130 00"
+        let secondPrintedIBAN = "DE02 1203 0000 0000 2020 51"
+        let thirdPrintedIBAN = "GB29 NWBK 6016 1331 9268 19"
         let extractionResult = Self.extractionResult(withFraudSignals: [
             Self.signalGroup(code: "QR_PRINTED_IBAN_MISMATCH", iban: qrIban)
         ])
-        let result = Self.analysisResult(candidates: [qrIban, firstPrinted, secondPrinted, thirdPrinted])
+        let result = Self.analysisResult(candidates: [qrIban, firstPrintedIBAN, secondPrintedIBAN, thirdPrintedIBAN])
 
-        let resolved = FraudWarningIBANResolver.resolve(result: result,
+        let warningContent = FraudWarningIBANResolver.resolve(result: result,
                                                          extractionResult: extractionResult,
                                                          fraudSignalsEnabled: true)
 
-        #expect(resolved == .qrPrinted(qrIBAN: qrIban,
-                                       printedIBANs: [firstPrinted, secondPrinted, thirdPrinted]))
+        #expect(warningContent == .qrPrinted(qrIBAN: qrIban,
+                                       printedIBANs: [firstPrintedIBAN, secondPrintedIBAN, thirdPrintedIBAN]))
     }
 
     @Test("returns .combined carrying every printed-IBAN survivor in document order")
@@ -158,29 +158,29 @@ struct FraudWarningIBANResolverTests {
         /// reach the resolved content so the sender-card variant lists
         /// them all.
         let qrIban = "PL12 1000 0111 0100 1000"
-        let firstPrinted = "DE89 3704 0044 0532 0130 00"
-        let secondPrinted = "DE02 1203 0000 0000 2020 51"
+        let firstPrintedIBAN = "DE89 3704 0044 0532 0130 00"
+        let secondPrintedIBAN = "DE02 1203 0000 0000 2020 51"
         let extractionResult = Self.extractionResult(withFraudSignals: [
             Self.signalGroup(code: "QR_PRINTED_IBAN_MISMATCH", iban: qrIban),
             Self.signalGroup(code: "IBAN_COUNTRY_MISMATCH", iban: qrIban, creditorCountry: "DE")
         ])
-        let result = Self.analysisResult(candidates: [qrIban, firstPrinted, secondPrinted],
+        let result = Self.analysisResult(candidates: [qrIban, firstPrintedIBAN, secondPrintedIBAN],
                                           paymentRecipient: "Elektro Brandt GmbH")
 
-        let resolved = FraudWarningIBANResolver.resolve(result: result,
+        let warningContent = FraudWarningIBANResolver.resolve(result: result,
                                                          extractionResult: extractionResult,
                                                          fraudSignalsEnabled: true)
 
-        #expect(resolved == .combined(senderName: "Elektro Brandt GmbH",
+        #expect(warningContent == .combined(senderName: "Elektro Brandt GmbH",
                                       senderCountry: "DE",
                                       qrIBAN: qrIban,
-                                      printedIBANs: [firstPrinted, secondPrinted]))
+                                      printedIBANs: [firstPrintedIBAN, secondPrintedIBAN]))
     }
 
     @Test("degrades to .country when QR signal fires without a printed survivor and the country signal supplies sender + country")
     func degradesToCountryWhenPrintedEmptiedButCountrySignalFires() {
         /// Covers the switch's `(_, _, countryIBAN?, senderCountry?)` arm
-        /// entering via `qrSignal` present + `hasPrintedSurvivor == false`:
+        /// entering via `qrSignal` present + `hasPrintedIBANs == false`:
         /// the `.qrPrinted` / `.combined` branches fall through because the
         /// printed-IBAN filter emptied, so a parallel country signal with a
         /// creditorCountry should still render the country-only variant.
@@ -193,11 +193,11 @@ struct FraudWarningIBANResolverTests {
         let result = Self.analysisResult(candidates: [qrIban],
                                           paymentRecipient: "Elektro Brandt GmbH")
 
-        let resolved = FraudWarningIBANResolver.resolve(result: result,
+        let warningContent = FraudWarningIBANResolver.resolve(result: result,
                                                          extractionResult: extractionResult,
                                                          fraudSignalsEnabled: true)
 
-        #expect(resolved == .country(senderName: "Elektro Brandt GmbH",
+        #expect(warningContent == .country(senderName: "Elektro Brandt GmbH",
                                      senderCountry: "DE",
                                      iban: qrIban))
     }
@@ -224,11 +224,11 @@ struct FraudWarningIBANResolverTests {
                                      images: [],
                                      candidates: ["ibans": candidateObjects])
 
-        let resolved = FraudWarningIBANResolver.resolve(result: result,
+        let warningContent = FraudWarningIBANResolver.resolve(result: result,
                                                          extractionResult: extractionResult,
                                                          fraudSignalsEnabled: true)
 
-        #expect(resolved == .qrPrinted(qrIBAN: qrIban, printedIBANs: [printedIban]))
+        #expect(warningContent == .qrPrinted(qrIBAN: qrIban, printedIBANs: [printedIban]))
     }
 
     @Test("returns nil when QR signal fires against an empty candidates dict (no \"ibans\" bucket)")
@@ -250,11 +250,11 @@ struct FraudWarningIBANResolverTests {
                                      images: [],
                                      candidates: [:])
 
-        let resolved = FraudWarningIBANResolver.resolve(result: result,
+        let warningContent = FraudWarningIBANResolver.resolve(result: result,
                                                          extractionResult: extractionResult,
                                                          fraudSignalsEnabled: true)
 
-        #expect(resolved == nil)
+        #expect(warningContent == nil)
     }
 
     // MARK: - Country-only variant
@@ -270,11 +270,11 @@ struct FraudWarningIBANResolverTests {
         let result = Self.analysisResult(candidates: ["DE89 3704 0044 0532 0130 00"],
                                           paymentRecipient: "Elektro Brandt GmbH")
 
-        let resolved = FraudWarningIBANResolver.resolve(result: result,
+        let warningContent = FraudWarningIBANResolver.resolve(result: result,
                                                          extractionResult: extractionResult,
                                                          fraudSignalsEnabled: true)
 
-        #expect(resolved == .country(senderName: "Elektro Brandt GmbH",
+        #expect(warningContent == .country(senderName: "Elektro Brandt GmbH",
                                      senderCountry: "DE",
                                      iban: countryIban))
     }
@@ -290,11 +290,11 @@ struct FraudWarningIBANResolverTests {
         let result = Self.analysisResult(candidates: ["DE89 3704 0044 0532 0130 00"],
                                           paymentRecipient: nil)
 
-        let resolved = FraudWarningIBANResolver.resolve(result: result,
+        let warningContent = FraudWarningIBANResolver.resolve(result: result,
                                                          extractionResult: extractionResult,
                                                          fraudSignalsEnabled: true)
 
-        #expect(resolved == .country(senderName: nil, senderCountry: "DE", iban: countryIban))
+        #expect(warningContent == .country(senderName: nil, senderCountry: "DE", iban: countryIban))
     }
 
     @Test("returns .country with senderName nil when paymentRecipient is whitespace-only")
@@ -308,11 +308,11 @@ struct FraudWarningIBANResolverTests {
         let result = Self.analysisResult(candidates: ["DE89 3704 0044 0532 0130 00"],
                                           paymentRecipient: "   \n")
 
-        let resolved = FraudWarningIBANResolver.resolve(result: result,
+        let warningContent = FraudWarningIBANResolver.resolve(result: result,
                                                          extractionResult: extractionResult,
                                                          fraudSignalsEnabled: true)
 
-        #expect(resolved == .country(senderName: nil, senderCountry: "DE", iban: countryIban))
+        #expect(warningContent == .country(senderName: nil, senderCountry: "DE", iban: countryIban))
     }
 
     @Test("returns nil when only country signal fires but creditorCountry is missing")
@@ -326,11 +326,11 @@ struct FraudWarningIBANResolverTests {
         ])
         let result = Self.analysisResult(candidates: ["DE89 3704 0044 0532 0130 00"])
 
-        let resolved = FraudWarningIBANResolver.resolve(result: result,
+        let warningContent = FraudWarningIBANResolver.resolve(result: result,
                                                          extractionResult: extractionResult,
                                                          fraudSignalsEnabled: true)
 
-        #expect(resolved == nil)
+        #expect(warningContent == nil)
     }
 
     // MARK: - Combined variant
@@ -346,11 +346,11 @@ struct FraudWarningIBANResolverTests {
         let result = Self.analysisResult(candidates: [qrIban, printedIban],
                                           paymentRecipient: "Elektro Brandt GmbH")
 
-        let resolved = FraudWarningIBANResolver.resolve(result: result,
+        let warningContent = FraudWarningIBANResolver.resolve(result: result,
                                                          extractionResult: extractionResult,
                                                          fraudSignalsEnabled: true)
 
-        #expect(resolved == .combined(senderName: "Elektro Brandt GmbH",
+        #expect(warningContent == .combined(senderName: "Elektro Brandt GmbH",
                                       senderCountry: "DE",
                                       qrIBAN: qrIban,
                                       printedIBANs: [printedIban]))
@@ -367,11 +367,11 @@ struct FraudWarningIBANResolverTests {
         let result = Self.analysisResult(candidates: [qrIban, printedIban],
                                           paymentRecipient: "Elektro Brandt GmbH")
 
-        let resolved = FraudWarningIBANResolver.resolve(result: result,
+        let warningContent = FraudWarningIBANResolver.resolve(result: result,
                                                          extractionResult: extractionResult,
                                                          fraudSignalsEnabled: true)
 
-        #expect(resolved == .qrPrinted(qrIBAN: qrIban, printedIBANs: [printedIban]))
+        #expect(warningContent == .qrPrinted(qrIBAN: qrIban, printedIBANs: [printedIban]))
     }
 
     // MARK: - Printed-IBAN filter details
@@ -389,11 +389,11 @@ struct FraudWarningIBANResolverTests {
             "DE89 3704 0044 0532 0130 00"
         ])
 
-        let resolved = FraudWarningIBANResolver.resolve(result: result,
+        let warningContent = FraudWarningIBANResolver.resolve(result: result,
                                                          extractionResult: extractionResult,
                                                          fraudSignalsEnabled: true)
 
-        #expect(resolved == .qrPrinted(qrIBAN: "PL12 1000 0111 0100 1000",
+        #expect(warningContent == .qrPrinted(qrIBAN: "PL12 1000 0111 0100 1000",
                                        printedIBANs: ["DE89 3704 0044 0532 0130 00"]))
     }
 
@@ -409,11 +409,11 @@ struct FraudWarningIBANResolverTests {
             "DE8937040044053201 3000"              // dupe (whitespace) — dropped
         ])
 
-        let resolved = FraudWarningIBANResolver.resolve(result: result,
+        let warningContent = FraudWarningIBANResolver.resolve(result: result,
                                                          extractionResult: extractionResult,
                                                          fraudSignalsEnabled: true)
 
-        #expect(resolved == .qrPrinted(qrIBAN: "PL12 1000 0111 0100 1000",
+        #expect(warningContent == .qrPrinted(qrIBAN: "PL12 1000 0111 0100 1000",
                                        printedIBANs: ["DE89 3704 0044 0532 0130 00"]))
     }
 
@@ -429,11 +429,11 @@ struct FraudWarningIBANResolverTests {
             "DE89 3704 0044 0532 0130 00"
         ])
 
-        let resolved = FraudWarningIBANResolver.resolve(result: result,
+        let warningContent = FraudWarningIBANResolver.resolve(result: result,
                                                          extractionResult: extractionResult,
                                                          fraudSignalsEnabled: true)
 
-        #expect(resolved == .qrPrinted(qrIBAN: "PL12 1000 0111 0100 1000",
+        #expect(warningContent == .qrPrinted(qrIBAN: "PL12 1000 0111 0100 1000",
                                        printedIBANs: ["DE89 3704 0044 0532 0130 00"]))
     }
 
@@ -449,11 +449,11 @@ struct FraudWarningIBANResolverTests {
         let result = Self.analysisResult(candidateKey: nil,
                                           candidates: ["DE89 3704 0044 0532 0130 00"])
 
-        let resolved = FraudWarningIBANResolver.resolve(result: result,
+        let warningContent = FraudWarningIBANResolver.resolve(result: result,
                                                          extractionResult: extractionResult,
                                                          fraudSignalsEnabled: true)
 
-        #expect(resolved == .qrPrinted(qrIBAN: "PL12 1000 0111 0100 1000",
+        #expect(warningContent == .qrPrinted(qrIBAN: "PL12 1000 0111 0100 1000",
                                        printedIBANs: ["DE89 3704 0044 0532 0130 00"]))
     }
 
@@ -533,7 +533,7 @@ struct FraudWarningIBANResolverTests {
     @Test("qrPrinted and combined values with the same payload never compare equal (Equatable cross-case path)")
     func qrPrintedNotEqualToCombinedWithSamePayload() {
         /// Exercises `FraudWarningContent`'s synthesized `==` on cross-case
-        /// comparisons: every `#expect(resolved == .qrPrinted(...))` elsewhere
+        /// comparisons: every `#expect(warningContent == .qrPrinted(...))` elsewhere
         /// only hits same-case paths, leaving the case-discriminator branch
         /// of the generated Equatable implementation untested.
         let qrIBAN = "PL12 1000 0111 0100 1000"
