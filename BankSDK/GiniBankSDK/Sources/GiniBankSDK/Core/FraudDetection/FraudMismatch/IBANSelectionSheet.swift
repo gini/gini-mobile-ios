@@ -22,6 +22,8 @@ import UIKit
 
  ```swift
  parent.giniBottomSheet(isPresented: $show,
+                        backgroundColor: scheme.background.secondary,
+                        grabberColor: scheme.placeholder.background,
                         onDismiss: { selection = nil }) {
      IBANSelectionSheet(viewModel: vm,
                         selection: $selection,

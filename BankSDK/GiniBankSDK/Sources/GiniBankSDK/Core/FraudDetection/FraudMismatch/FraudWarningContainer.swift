@@ -21,10 +21,13 @@ struct FraudWarningContainer: View {
     @State private var pickerSelection: IBANChoice?
 
     var body: some View {
+        let scheme = UIColor.giniBankColorScheme()
         FraudWarningView(viewModel: viewModel,
                          onCancel: viewModel.didTapCancel,
                          onProceed: handleProceedTap)
             .giniBottomSheet(isPresented: $isShowingPicker,
+                             backgroundColor: scheme.background.secondary,
+                             grabberColor: scheme.placeholder.background,
                              onDismiss: resetPickerSelection) {
                 pickerSheet
             }
