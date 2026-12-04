@@ -128,6 +128,55 @@ struct FraudWarningIBANResolverTests {
         #expect(resolved == .qrPrinted(qrIBAN: qrIban, printedIBANs: [printedIban]))
     }
 
+    @Test("returns .qrPrinted carrying every printed-IBAN survivor in document order")
+    func returnsQrPrintedWithAllPrintedSurvivors() {
+        /// PP-4137: the `/extractions.ibans.candidates` bucket may carry
+        /// multiple printed IBANs. All of them must reach the resolved
+        /// content (the fraud warning screen and the IBAN selection sheet
+        /// both display N rows), ordered as the backend returned them.
+        let qrIban = "PL12 1000 0111 0100 1000"
+        let firstPrinted = "DE89 3704 0044 0532 0130 00"
+        let secondPrinted = "DE02 1203 0000 0000 2020 51"
+        let thirdPrinted = "GB29 NWBK 6016 1331 9268 19"
+        let extractionResult = Self.extractionResult(withFraudSignals: [
+            Self.signalGroup(code: "QR_PRINTED_IBAN_MISMATCH", iban: qrIban)
+        ])
+        let result = Self.analysisResult(candidates: [qrIban, firstPrinted, secondPrinted, thirdPrinted])
+
+        let resolved = FraudWarningIBANResolver.resolve(result: result,
+                                                         extractionResult: extractionResult,
+                                                         fraudSignalsEnabled: true)
+
+        #expect(resolved == .qrPrinted(qrIBAN: qrIban,
+                                       printedIBANs: [firstPrinted, secondPrinted, thirdPrinted]))
+    }
+
+    @Test("returns .combined carrying every printed-IBAN survivor in document order")
+    func returnsCombinedWithAllPrintedSurvivors() {
+        /// PP-4137 combined-variant twin: both fraud signals fire, the
+        /// candidate bucket has N printed IBANs, and every survivor must
+        /// reach the resolved content so the sender-card variant lists
+        /// them all.
+        let qrIban = "PL12 1000 0111 0100 1000"
+        let firstPrinted = "DE89 3704 0044 0532 0130 00"
+        let secondPrinted = "DE02 1203 0000 0000 2020 51"
+        let extractionResult = Self.extractionResult(withFraudSignals: [
+            Self.signalGroup(code: "QR_PRINTED_IBAN_MISMATCH", iban: qrIban),
+            Self.signalGroup(code: "IBAN_COUNTRY_MISMATCH", iban: qrIban, creditorCountry: "DE")
+        ])
+        let result = Self.analysisResult(candidates: [qrIban, firstPrinted, secondPrinted],
+                                          paymentRecipient: "Elektro Brandt GmbH")
+
+        let resolved = FraudWarningIBANResolver.resolve(result: result,
+                                                         extractionResult: extractionResult,
+                                                         fraudSignalsEnabled: true)
+
+        #expect(resolved == .combined(senderName: "Elektro Brandt GmbH",
+                                      senderCountry: "DE",
+                                      qrIBAN: qrIban,
+                                      printedIBANs: [firstPrinted, secondPrinted]))
+    }
+
     // MARK: - Country-only variant
 
     @Test("returns .country when only the country signal fires with sender + country")

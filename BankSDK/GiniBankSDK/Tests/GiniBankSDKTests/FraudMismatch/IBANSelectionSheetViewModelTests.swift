@@ -289,5 +289,50 @@ struct FraudWarningContainerPickerTests {
 
         #expect(pickerVM == nil)
     }
+
+    @Test("qrPrinted variant with multiple printed IBANs plumbs every value into the sheet VM")
+    func qrPrintedVariantPlumbsEveryPrintedIBAN() {
+        /// PP-4137: the selection sheet already renders N rows — the
+        /// container must hand it every printed IBAN rather than the
+        /// first one.
+        let thirdPrinted = "GB29 NWBK 6016 1331 9268 19"
+        let content = FraudWarningContent.qrPrinted(qrIBAN: Self.qrIBANPoland,
+                                                    printedIBANs: [Self.printedIBANCzechia,
+                                                                   Self.printedIBANGermany,
+                                                                   thirdPrinted])
+
+        let pickerVM = FraudWarningContainer.makePickerViewModel(for: content)
+
+        #expect(pickerVM?.printedIBANs == [Self.printedIBANCzechia,
+                                           Self.printedIBANGermany,
+                                           thirdPrinted])
+        /// qrPrinted has no sender country — every footer is nil, but the
+        /// array still parallels `printedIBANs` so `printedIBANFooter(at:)`
+        /// never out-of-bounds.
+        #expect(pickerVM?.printedIBANFooters.count == 3)
+    }
+
+    @Test("combined variant with multiple printed IBANs resolves one footer per row from the sender country")
+    func combinedVariantResolvesFooterPerPrintedIBAN() {
+        /// PP-4137: with a sender country of DE and three printed IBANs
+        /// (CZ, DE, GB), the country-mismatch hint fires on the CZ and GB
+        /// rows and stays nil for the DE row. The sheet relies on this
+        /// per-row footer array to draw the inline red hint under the
+        /// right IBAN.
+        let thirdPrinted = "GB29 NWBK 6016 1331 9268 19"
+        let content = FraudWarningContent.combined(senderName: "Elektro Brandt GmbH",
+                                                   senderCountry: "DE",
+                                                   qrIBAN: Self.qrIBANPoland,
+                                                   printedIBANs: [Self.printedIBANCzechia,
+                                                                  Self.printedIBANGermany,
+                                                                  thirdPrinted])
+
+        let pickerVM = FraudWarningContainer.makePickerViewModel(for: content)
+
+        #expect(pickerVM?.printedIBANs.count == 3)
+        #expect(pickerVM?.printedIBANFooter(at: 0) != nil)
+        #expect(pickerVM?.printedIBANFooter(at: 1) == nil)
+        #expect(pickerVM?.printedIBANFooter(at: 2) != nil)
+    }
 }
 
