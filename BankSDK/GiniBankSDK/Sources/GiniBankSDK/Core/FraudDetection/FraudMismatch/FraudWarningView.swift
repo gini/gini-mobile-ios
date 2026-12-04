@@ -73,7 +73,7 @@ struct FraudWarningView: View {
         VStack(spacing: Constants.majorSectionSpacing) {
             VStack(spacing: Constants.topBlockSpacing) {
                 warningIcon
-                titleAndSubtitle
+                titleAndSubtitle(scheme: scheme)
                 protectMyselfExpandable(scheme: scheme, expandableVM: expandableVM)
             }
             middleSection(scheme: scheme)
@@ -90,17 +90,17 @@ struct FraudWarningView: View {
                    height: Constants.iconBackgroundSize)
     }
 
-    private var titleAndSubtitle: some View {
+    private func titleAndSubtitle(scheme: GiniColorScheme) -> some View {
         VStack(spacing: Constants.titleToSubtitleSpacing) {
             Text(viewModel.title)
-                .font(.title2.weight(.bold))
+                .font(Font(giniFont: FraudWarningFonts.font(.title2Bold)))
                 .multilineTextAlignment(.center)
-                .foregroundStyle(.primary)
+                .foregroundStyle(scheme.text.primary.swiftUIColor())
                 .accessibilityAddTraits(.isHeader)
 
             Text(viewModel.body)
-                .font(.callout)
-                .foregroundStyle(.secondary)
+                .font(Font(giniFont: FraudWarningFonts.font(.callout)))
+                .foregroundStyle(scheme.text.secondary.swiftUIColor())
                 .multilineTextAlignment(.center)
         }
     }
@@ -127,25 +127,11 @@ struct FraudWarningView: View {
                                                  ?? UIImage(systemName: "chevron.down")
                                                  ?? UIImage(),
                                     title: viewModel.protectTitle,
-                                    backgroundColor: Self.expandableBackground(from: scheme),
+                                    backgroundColor: scheme.message.backgroundInfo,
                                     colorScheme: scheme,
                                     titleFont: FraudWarningFonts.font(.subheadline),
                                     expandedAccessibilityValue: viewModel.protectExpandedA11yValue,
                                     collapsedAccessibilityValue: viewModel.protectCollapsedA11yValue)
-    }
-
-    /**
-     Derives the expandable card surface from `scheme.text.accent`, applying the
-     tint alpha through a dynamic provider so iOS resolves the base color per
-     trait collection before compositing — dark mode gets a translucent accent
-     over the dark background instead of inheriting a baked light-mode tint.
-     */
-    private static func expandableBackground(from scheme: GiniColorScheme) -> GiniColor {
-        let base = scheme.text.accent.uiColor()
-        let tinted = UIColor { trait in
-            base.resolvedColor(with: trait).withAlphaComponent(Constants.expandableCardTintAlpha)
-        }
-        return GiniColor(lightModeColor: tinted, darkModeColor: tinted)
     }
 
     @ViewBuilder
@@ -170,7 +156,7 @@ struct FraudWarningView: View {
                                   printedIBAN: String,
                                   scheme: GiniColorScheme) -> some View {
         VStack(alignment: .leading, spacing: Constants.headerToRowsCardSpacing) {
-            detectedIBANsHeader
+            detectedIBANsHeader(scheme: scheme)
 
             VStack(alignment: .leading, spacing: 0) {
                 GiniOptionRow(title: viewModel.qrRowLabel,
@@ -223,7 +209,7 @@ struct FraudWarningView: View {
                        scheme: scheme)
 
             VStack(alignment: .leading, spacing: Constants.sectionHeaderToRowsSpacing) {
-                detectedIBANsHeader
+                detectedIBANsHeader(scheme: scheme)
 
                 VStack(alignment: .leading, spacing: 0) {
                     GiniOptionRow(title: viewModel.qrRowLabel,
@@ -247,10 +233,10 @@ struct FraudWarningView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var detectedIBANsHeader: some View {
+    private func detectedIBANsHeader(scheme: GiniColorScheme) -> some View {
         Text(viewModel.ibansHeader)
-            .font(.body.weight(.bold))
-            .foregroundStyle(.primary)
+            .font(Font(giniFont: FraudWarningFonts.font(.headline)))
+            .foregroundStyle(scheme.text.primary.swiftUIColor())
             .accessibilityAddTraits(.isHeader)
     }
 
@@ -319,7 +305,7 @@ struct FraudWarningView: View {
     private var cancelButton: some View {
         Button(action: onCancel) {
             Text(viewModel.cancelCTA)
-                .font(.body.weight(.semibold))
+                .font(Font(giniFont: FraudWarningFonts.font(.bodyBold)))
                 .frame(maxWidth: .infinity, minHeight: Constants.buttonMinHeight)
         }
         .buttonStyle(GiniButtonStyle(GiniBankConfiguration.shared.primaryButtonConfiguration))
@@ -328,7 +314,7 @@ struct FraudWarningView: View {
     private var proceedButton: some View {
         Button(action: onProceed) {
             Text(viewModel.proceedCTA)
-                .font(.body.weight(.semibold))
+                .font(Font(giniFont: FraudWarningFonts.font(.bodyBold)))
                 .frame(maxWidth: .infinity, minHeight: Constants.buttonMinHeight)
         }
         .buttonStyle(GiniButtonStyle(GiniBankConfiguration.shared.secondaryButtonConfiguration))
@@ -363,8 +349,6 @@ struct FraudWarningView: View {
         static let iconBackgroundSize: CGFloat = 50
 
         static let expandableCornerRadius: CGFloat = 12
-
-        static let expandableCardTintAlpha: CGFloat = 0.1
     }
 }
 

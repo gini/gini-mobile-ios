@@ -87,7 +87,7 @@ public struct GiniExpandableInfoView<ExpandedContent: View>: View {
                     .accessibility(hidden: true)
 
                 Text(viewModel.title)
-                    .font(.subheadline)
+                    .font(Font(giniFont: viewModel.titleFont))
                     .foregroundStyle(viewModel.colorScheme.text.primary.swiftUIColor())
                     .frame(maxWidth: .infinity, alignment: .leading)
 

@@ -142,16 +142,11 @@ struct IBANSelectionSheet: View {
     private var continueButton: some View {
         Button(action: handleContinueTap) {
             Text(viewModel.continueCTA)
-                .font(continueCTAFont)
-                .foregroundStyle(continueCTAContentColor)
+                .font(Font(giniFont: FraudWarningFonts.font(.bodyBold)))
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, minHeight: Constants.buttonMinHeight)
-                .background(
-                    RoundedRectangle(cornerRadius: Constants.buttonCornerRadius)
-                        .fill(continueCTABackgroundColor)
-                )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(GiniButtonStyle(GiniBankConfiguration.shared.primaryButtonConfiguration))
         .accessibilityHint(selection == nil ? viewModel.continueHintWhenNoSelection : "")
     }
 
@@ -213,10 +208,6 @@ struct IBANSelectionSheet: View {
         viewModel.sheetFonts.footerHint.map { Font(giniFont: $0) } ?? .footnote
     }
 
-    private var continueCTAFont: Font {
-        viewModel.sheetFonts.continueCTA.map { Font(giniFont: $0) } ?? .body.weight(.semibold)
-    }
-
     private var titleColor: Color {
         viewModel.giniColorScheme.text.primary.swiftUIColor()
     }
@@ -227,14 +218,6 @@ struct IBANSelectionSheet: View {
 
     private var footerHintColor: Color {
         viewModel.giniColorScheme.text.secondary.swiftUIColor()
-    }
-
-    private var continueCTAContentColor: Color {
-        viewModel.giniColorScheme.button.content.swiftUIColor()
-    }
-
-    private var continueCTABackgroundColor: Color {
-        viewModel.giniColorScheme.button.background.swiftUIColor()
     }
 
     private enum Constants {
@@ -248,7 +231,6 @@ struct IBANSelectionSheet: View {
         static let horizontalPadding: CGFloat = 24
         static let bottomPadding: CGFloat = 24
         static let buttonMinHeight: CGFloat = 50
-        static let buttonCornerRadius: CGFloat = 14
         static let animationDuration: Double = 0.2
     }
 }
