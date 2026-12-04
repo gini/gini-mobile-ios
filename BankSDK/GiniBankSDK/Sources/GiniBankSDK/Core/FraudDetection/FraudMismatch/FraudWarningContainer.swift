@@ -24,7 +24,6 @@ struct FraudWarningContainer: View {
         FraudWarningView(viewModel: viewModel,
                          onCancel: viewModel.didTapCancel,
                          onProceed: handleProceedTap)
-            .giniConsumingVoiceOverPageScroll()
             .giniBottomSheet(isPresented: $isShowingPicker,
                              onDismiss: resetPickerSelection) {
                 pickerSheet

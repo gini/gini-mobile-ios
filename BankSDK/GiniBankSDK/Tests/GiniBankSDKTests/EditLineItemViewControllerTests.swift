@@ -98,16 +98,6 @@ extension GiniConfigurationSharedStateSuite {
                     "The edit sheet should use full screen in landscape")
         }
 
-        @Test("Root view consumes VoiceOver page scroll so the single-detent sheet never traps (PP-4141)")
-        func rootViewConsumesVoiceOverPageScroll() throws {
-            let viewController = try makeViewController()
-
-            viewController.loadViewIfNeeded()
-
-            #expect(viewController.view is GiniBottomSheetContentView)
-            #expect(viewController.view.accessibilityScroll(.up))
-        }
-
         // MARK: - View hierarchy and view model wiring
 
         @Test("The embedded edit view is populated with the line item values")

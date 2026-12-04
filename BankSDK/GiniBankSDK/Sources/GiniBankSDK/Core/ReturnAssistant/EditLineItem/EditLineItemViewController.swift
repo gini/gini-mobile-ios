@@ -51,11 +51,6 @@ final class EditLineItemViewController: GiniBottomSheetViewController {
 
     // MARK: - Lifecycle
 
-    override func loadView() {
-        /// Root view consumes VoiceOver page scroll so the sheet's single detent is never indexed past (PP-4141).
-        view = GiniBottomSheetContentView()
-    }
-
     override func viewDidLoad() {
         super.viewDidLoad()
         setupView()
