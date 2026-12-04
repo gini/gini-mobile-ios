@@ -57,9 +57,9 @@ private struct GiniBottomSheetModifier<SheetContent: View>: ViewModifier {
 /**
  Provides the detent sets installed by `giniBottomSheet`.
  Each set pairs the real detent with a `CustomPresentationDetent` that resolves to the identical
- height. On iOS 16 a single-detent SwiftUI sheet traps when VoiceOver collapses it (PP-4141); with
- the guard in place the collapse lands on the same height and the sheet does not move. UIKit-hosted
- sheets rely on `GiniBottomSheetContentView` instead, where a guard proved ineffective.
+ height, for the same reason `UISheetPresentationController.setSingleDetent(_:)` exists: a
+ single-detent sheet traps when VoiceOver collapses it (PP-4141). With the guard in place the
+ collapse lands on the same height and the sheet does not move.
  */
 enum GiniBottomSheetDetents {
 
