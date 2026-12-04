@@ -58,8 +58,14 @@ enum FraudWarningIBANResolver {
 
         /// QR signal only produces renderable rows when at least one printed
         /// IBAN survives the filter. Preserves document order across survivors.
-        let printedIBANs = qrSignal.map { Self.printedIBANs(from: result,
-                                                            excluding: $0.iban) } ?? []
+        /// `if let` kept flat (no `map { ... } ?? []`) so Sonar sees one
+        /// condition per branch — matches the two-arm shape documented above.
+        let printedIBANs: [String]
+        if let qrSignal {
+            printedIBANs = Self.printedIBANs(from: result, excluding: qrSignal.iban)
+        } else {
+            printedIBANs = []
+        }
         let hasPrintedSurvivor = !printedIBANs.isEmpty
 
         switch (qrSignal?.iban, hasPrintedSurvivor, countrySignal?.iban, senderCountry) {

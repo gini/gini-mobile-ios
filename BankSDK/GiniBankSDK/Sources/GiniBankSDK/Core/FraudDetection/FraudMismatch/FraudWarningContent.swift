@@ -69,9 +69,14 @@ enum FraudWarningContent: Equatable {
      surviving printed IBAN can never be produced.
      */
     var pickerIBANs: (qrIBAN: String, printedIBANs: [String])? {
+        /// Split arms per variant — a combined `.qrPrinted, .combined` pattern
+        /// collapses the two destructures into one Sonar branch, which hides
+        /// coverage even when both arms have tests. One case per line matches
+        /// `shouldPresentIBANPicker` above.
         switch self {
-        case let .qrPrinted(qrIBAN, printedIBANs),
-             let .combined(_, _, qrIBAN, printedIBANs):
+        case let .qrPrinted(qrIBAN, printedIBANs):
+            return (qrIBAN, printedIBANs)
+        case let .combined(_, _, qrIBAN, printedIBANs):
             return (qrIBAN, printedIBANs)
         case .country:
             return nil
