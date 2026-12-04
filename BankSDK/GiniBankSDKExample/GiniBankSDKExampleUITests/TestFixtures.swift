@@ -131,6 +131,21 @@ enum TestFixtures {
          Prerequisite: add `QR_Code_Payment.png` to `TestSamples/TestSamplesForBS/`.
          */
         static let qrCodePayment = "QR_Code_Payment.png"
+
+        /**
+         Skonto invoice — `Files.skontoPast` (`skonto_past.pdf`) rendered onto a 3000 × 4000 px
+         white canvas with margins on every side.
+         Used by the credit note flag-off camera-scan test. An image that fills the frame,
+         like the gallery `skonto_past.png`, is cropped by the camera capture: the bottom of
+         the page (IBAN, BIC) is cut off and the backend returns no IBAN.
+         */
+        static let skontoPast = "skonto_past_camera.png"
+
+        /**
+         Credit note image — same file as the gallery `credit_note.png`.
+         Used by the credit note flag-off camera-scan test.
+         */
+        static let creditNote = "credit_note.png"
     }
 }
 

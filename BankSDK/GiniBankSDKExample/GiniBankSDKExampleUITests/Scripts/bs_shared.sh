@@ -164,31 +164,57 @@ XCCONFIG
     # the OS; iOS 15/16 devices don't have them and the runner crashes at launch (dyld
     # abort: lib_TestingInterop.dylib, _Testing_Foundation.framework, ...). Bundle the
     # device-arch copies from the Xcode toolchain into the runner. Xcode path resolved
-    # via xcode-select so non-standard installs (Xcode-beta) work; missing files are a
-    # hard error — skipping them would just recreate the iOS 15 crash.
+    # via xcode-select so non-standard installs (Xcode-beta) work.
+    #
+    # Which of these libraries exist, and which the runner links, depends on the Xcode
+    # version (Xcode 26.2 ships no lib_TestingInterop.dylib and its runner does not link
+    # it). So a library is bundled only when a binary in the runner links it; a library
+    # that is linked but missing from the toolchain stays a hard error — skipping it
+    # would just recreate the iOS 15 crash.
     if [ -d "$runner_app/Frameworks/Testing.framework" ]; then
         local xcode_dev
         xcode_dev="$(xcode-select -p)"
         local platform_dir="$xcode_dev/Platforms/iPhoneOS.platform/Developer"
 
-        local interop_dylib="$platform_dir/usr/lib/lib_TestingInterop.dylib"
-        if [ ! -f "$interop_dylib" ]; then
-            echo "ERROR: $interop_dylib not found — cannot make the runner iOS 15/16 compatible"
-            exit 1
-        fi
-        cp "$interop_dylib" "$runner_app/Frameworks/"
+        # install name → toolchain source, one candidate per line.
+        local candidates="lib_TestingInterop.dylib|$platform_dir/usr/lib/lib_TestingInterop.dylib
+_Testing_Foundation.framework|$platform_dir/Library/Frameworks/_Testing_Foundation.framework
+_Testing_UIKit.framework|$platform_dir/Library/Frameworks/_Testing_UIKit.framework
+_Testing_CoreGraphics.framework|$platform_dir/Library/Frameworks/_Testing_CoreGraphics.framework
+_Testing_CoreImage.framework|$platform_dir/Library/Frameworks/_Testing_CoreImage.framework"
 
-        local fw
-        for fw in _Testing_Foundation _Testing_UIKit _Testing_CoreGraphics _Testing_CoreImage; do
-            local fw_path="$platform_dir/Library/Frameworks/$fw.framework"
-            if [ ! -d "$fw_path" ]; then
-                echo "ERROR: $fw_path not found — cannot make the runner iOS 15/16 compatible"
-                exit 1
-            fi
-            rm -rf "$runner_app/Frameworks/$fw.framework"
-            cp -R "$fw_path" "$runner_app/Frameworks/"
+        # Bundling one library can pull in the next (they link each other), so rescan
+        # the runner until a pass adds nothing.
+        local bundled=""
+        local added=1
+        while [ "$added" -eq 1 ]; do
+            added=0
+            local linked
+            linked=$(find "$runner_app" -type f \( -perm -u+x -o -name "*.dylib" \) -print0 \
+                | xargs -0 otool -L 2>/dev/null || true)
+            local entry
+            while IFS= read -r entry; do
+                local lib_name="${entry%%|*}"
+                local lib_source="${entry#*|}"
+                case " $bundled " in *" $lib_name "*) continue ;; esac
+                if ! echo "$linked" | grep -q "/$lib_name"; then
+                    continue
+                fi
+                if [ ! -e "$lib_source" ]; then
+                    echo "ERROR: the runner links $lib_name but $lib_source was not found — cannot make the runner iOS 15/16 compatible"
+                    exit 1
+                fi
+                rm -rf "$runner_app/Frameworks/$lib_name"
+                cp -R "$lib_source" "$runner_app/Frameworks/"
+                bundled="$bundled $lib_name"
+                added=1
+            done <<< "$candidates"
         done
-        echo "Bundled Swift Testing back-deployment libraries into runner (iOS 15/16 compatibility)"
+        if [ -n "$bundled" ]; then
+            echo "Bundled Swift Testing back-deployment libraries into runner (iOS 15/16 compatibility):$bundled"
+        else
+            echo "Runner links no Swift Testing back-deployment libraries — nothing to bundle"
+        fi
     fi
     pushd "$(dirname "$runner_app")" > /dev/null
     zip -r "$TEST_SUITE_OUTPUT" "GiniBankSDKExampleUITests-Runner.app" -q

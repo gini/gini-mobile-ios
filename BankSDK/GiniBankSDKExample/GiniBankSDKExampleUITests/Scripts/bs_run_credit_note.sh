@@ -15,10 +15,25 @@ set -e
 #                      testCreditNoteWarningNotShownWhenHintFlagDisabled,
 #                      testInvoiceFlowUnaffectedWhenHintFlagDisabled,
 #                      testCreditNoteWarningProceedAnywayAt200PercentFont)
+#                     Also used by GiniCreditNoteLandscapeDarkUITests/
+#                     testCreditNoteWarningProceedAnywayInDarkLandscape (dark mode + landscape).
 #   credit_note.png — credit note image, lands in the Photos gallery
 #                     (test: testCreditNoteWarningDialogIsDisplayedViaGallery —
 #                      must be the most recently uploaded gallery media)
 #   skonto_past.pdf — regular invoice used by the flag-off regression test
+#   skonto_past_camera.png — skonto_past.pdf on a white canvas with margins,
+#                     injected into the camera. An image that fills the frame
+#                     (skonto_past.png) is cropped by the capture: the IBAN at the
+#                     bottom of the page is cut off.
+#                     (test: GiniCreditNoteScanFlagOffUITests/
+#                      testScannedSkontoInvoiceProcessedNormallyWhenSdkFlagOff).
+#                     Goes in cameraInjectionMedia, not uploadMedia — the build
+#                     enables camera image injection for it.
+#   credit_note.png — also injected into the camera, as a second upload
+#                     (tests: GiniCreditNoteScanFlagOffUITests/
+#                      testScannedCreditNoteProcessedNormallyWhenSdkFlagOff,
+#                      GiniCreditNoteScanFlagOnUITests/
+#                      testScannedCreditNoteShowsWarningWhenSdkFlagOn — the control).
 #
 # Preconditions:
 #   - The credit_note.pdf/.png fixtures in TestSamples/TestSamplesForBS/ must be
@@ -49,6 +64,9 @@ CREDIT_NOTE_PDF="$SAMPLES_DIR/credit_note.pdf"  # → Custom_Files
 CREDIT_NOTE_PNG="$SAMPLES_DIR/credit_note.png"  # → Photos gallery
 SKONTO_PAST_FILE="$SAMPLES_DIR/skonto_past.pdf" # → Custom_Files
 TEST_IMAGE_FILE="$SAMPLES_DIR/test_image.pdf"   # → Custom_Files (flag matrix — mock backend, any PDF)
+# Camera injection — must be in cameraInjectionMedia (not uploadMedia)
+SKONTO_PAST_CAMERA_FILE="$SAMPLES_DIR/skonto_past_camera.png"
+CREDIT_NOTE_CAMERA_FILE="$SAMPLES_DIR/credit_note.png"
 
 # ── Test suites ────────────────────────────────────────────────────────────────
 # BS_TEST overrides the run with a single test/class ("Bundle/Class[/testMethod]").
@@ -60,7 +78,10 @@ else
   "GiniBankSDKExampleUITests/GiniCreditNoteDynamicTypeUITests",
   "GiniBankSDKExampleUITests/GiniCreditNoteMaxDynamicTypeUITests",
   "GiniBankSDKExampleUITests/GiniCreditNoteMockBackendFlagOnUITests",
-  "GiniBankSDKExampleUITests/GiniCreditNoteMockBackendFlagOffUITests"
+  "GiniBankSDKExampleUITests/GiniCreditNoteMockBackendFlagOffUITests",
+  "GiniBankSDKExampleUITests/GiniCreditNoteScanFlagOffUITests",
+  "GiniBankSDKExampleUITests/GiniCreditNoteScanFlagOnUITests",
+  "GiniBankSDKExampleUITests/GiniCreditNoteLandscapeDarkUITests"
 ]'
 fi
 
@@ -80,6 +101,8 @@ upload_media CREDIT_NOTE_PDF_URL "$CREDIT_NOTE_PDF"  "CreditNotePDF"     "credit
 upload_media CREDIT_NOTE_PNG_URL "$CREDIT_NOTE_PNG"  "CreditNotePNG"     "credit_note.png (Photos gallery)"
 upload_media SKONTO_PAST_URL     "$SKONTO_PAST_FILE" "SkontoPastInvoice" "skonto_past.pdf (regular invoice)"
 upload_media TEST_IMAGE_URL      "$TEST_IMAGE_FILE"  "TestImagePDF"      "test_image.pdf (flag matrix)"
+upload_media SKONTO_PAST_CAMERA_URL "$SKONTO_PAST_CAMERA_FILE" "SkontoPastCameraInjection" "skonto_past_camera.png (camera injection)"
+upload_media CREDIT_NOTE_CAMERA_URL "$CREDIT_NOTE_CAMERA_FILE" "CreditNoteCameraInjection" "credit_note.png (camera injection)"
 
 # ── Upload app & test suite ────────────────────────────────────────────────────
 echo "Uploading app and test suite..."
@@ -92,6 +115,9 @@ echo "  test_suite_url:   $TEST_URL"
 echo "  credit note PDF:  $CREDIT_NOTE_PDF_URL"
 echo "  credit note PNG:  $CREDIT_NOTE_PNG_URL"
 echo "  skonto invoice:   $SKONTO_PAST_URL"
+echo "  test image PDF:   $TEST_IMAGE_URL"
+echo "  skonto camera:    $SKONTO_PAST_CAMERA_URL"
+echo "  credit note cam:  $CREDIT_NOTE_CAMERA_URL"
 
 # ── Trigger test run ───────────────────────────────────────────────────────────
 echo ""
@@ -110,6 +136,8 @@ BUILD_RESPONSE=$(bs_curl -u "$BS_USER:$BS_KEY" \
     \"singleRunnerInvocation\": \"true\",
     $LANGUAGE_FIELD
     \"uploadMedia\": [\"$CREDIT_NOTE_PDF_URL\", \"$CREDIT_NOTE_PNG_URL\", \"$SKONTO_PAST_URL\", \"$TEST_IMAGE_URL\"],
+    \"enableCameraImageInjection\": \"true\",
+    \"cameraInjectionMedia\": [\"$SKONTO_PAST_CAMERA_URL\", \"$CREDIT_NOTE_CAMERA_URL\"],
     \"resignApp\": \"true\"
   }")
 echo "Build response: $BUILD_RESPONSE"
