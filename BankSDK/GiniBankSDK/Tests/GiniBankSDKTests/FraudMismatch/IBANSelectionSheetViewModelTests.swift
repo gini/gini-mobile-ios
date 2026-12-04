@@ -5,6 +5,7 @@
 //  Copyright © 2026 Gini GmbH. All rights reserved.
 //
 
+import SwiftUI
 import Testing
 import UIKit
 @testable import GiniBankSDK
@@ -101,7 +102,6 @@ struct IBANSelectionSheetViewModelTests {
         let sheetTitleFont = Self.sentinelFont(size: 42)
         let sheetValidationFont = Self.sentinelFont(size: 43)
         let sheetFooterFont = Self.sentinelFont(size: 44)
-        let sheetContinueFont = Self.sentinelFont(size: 45)
         let rowTitleFont = Self.sentinelFont(size: 11)
         let rowContentFont = Self.sentinelFont(size: 12)
         let rowFooterFont = Self.sentinelFont(size: 13)
@@ -121,13 +121,11 @@ struct IBANSelectionSheetViewModelTests {
                                                                                               footer: rowFooterFont),
                                                     sheetFonts: IBANSelectionSheetViewModel.FontConfig(title: sheetTitleFont,
                                                                                                       validationError: sheetValidationFont,
-                                                                                                      footerHint: sheetFooterFont,
-                                                                                                      continueCTA: sheetContinueFont))
+                                                                                                      footerHint: sheetFooterFont))
 
         #expect(viewModel.sheetFonts.title === sheetTitleFont)
         #expect(viewModel.sheetFonts.validationError === sheetValidationFont)
         #expect(viewModel.sheetFonts.footerHint === sheetFooterFont)
-        #expect(viewModel.sheetFonts.continueCTA === sheetContinueFont)
         #expect(viewModel.rowFonts.title === rowTitleFont)
         #expect(viewModel.rowFonts.content === rowContentFont)
         #expect(viewModel.rowFonts.footer === rowFooterFont)
@@ -230,6 +228,34 @@ struct IBANSelectionSheetStateTests {
 }
 
 /**
+ Pin PP-4142's scroll-container invariant: `IBANSelectionSheet.body`
+ must wrap `naturalLayout` in a `ScrollView` at every Dynamic Type
+ size, not only at accessibility sizes. The previous implementation
+ gated the wrap on `dynamicTypeSize.isAccessibilitySize`, which
+ clipped the sheet title into the fraud warning content underneath
+ on iPhone 15 / iOS 17.2 as soon as the sheet carried four or more
+ IBAN rows.
+ */
+@Suite("IBANSelectionSheet scroll wrap")
+struct IBANSelectionSheetScrollWrapTests {
+
+    @Test("Wraps content in a ScrollView at default Dynamic Type so overflow scrolls inside the detent")
+    func wrapsInScrollViewAtDefaultDynamicType() {
+        #expect(IBANSelectionSheet.shouldWrapContentInScrollView(dynamicTypeSize: .large))
+    }
+
+    @Test("Also wraps content at .medium Dynamic Type — the sheet's natural default below .large")
+    func wrapsInScrollViewAtMediumDynamicType() {
+        #expect(IBANSelectionSheet.shouldWrapContentInScrollView(dynamicTypeSize: .medium))
+    }
+
+    @Test("Continues to wrap at accessibility Dynamic Type sizes — accessibility-sized rows can exceed .large too")
+    func wrapsInScrollViewAtAccessibilitySize() {
+        #expect(IBANSelectionSheet.shouldWrapContentInScrollView(dynamicTypeSize: .accessibility3))
+    }
+}
+
+/**
  Unit coverage for `FraudWarningContainer.makePickerViewModel(for:)` — the
  seam that resolves an `IBANSelectionSheetViewModel` per fraud content
  variant. Asserts the per-row footer plumbing: footers are present on
@@ -248,7 +274,7 @@ struct FraudWarningContainerPickerTests {
         let content = FraudWarningContent.combined(senderName: "Elektro Brandt GmbH",
                                                    senderCountry: "DE",
                                                    qrIBAN: Self.qrIBANPoland,
-                                                   printedIBAN: Self.printedIBANCzechia)
+                                                   printedIBANs: [Self.printedIBANCzechia])
 
         let pickerVM = FraudWarningContainer.makePickerViewModel(for: content)
 
@@ -262,7 +288,7 @@ struct FraudWarningContainerPickerTests {
         let content = FraudWarningContent.combined(senderName: "Elektro Brandt GmbH",
                                                    senderCountry: "DE",
                                                    qrIBAN: Self.qrIBANPoland,
-                                                   printedIBAN: Self.printedIBANGermany)
+                                                   printedIBANs: [Self.printedIBANGermany])
 
         let pickerVM = FraudWarningContainer.makePickerViewModel(for: content)
 
@@ -273,7 +299,7 @@ struct FraudWarningContainerPickerTests {
     @Test("qrPrinted variant exposes no footers — no sender country to compare against")
     func qrPrintedVariantHasNoFooters() {
         let content = FraudWarningContent.qrPrinted(qrIBAN: Self.qrIBANPoland,
-                                                    printedIBAN: Self.printedIBANCzechia)
+                                                    printedIBANs: [Self.printedIBANCzechia])
 
         let pickerVM = FraudWarningContainer.makePickerViewModel(for: content)
 
@@ -291,6 +317,51 @@ struct FraudWarningContainerPickerTests {
         let pickerVM = FraudWarningContainer.makePickerViewModel(for: content)
 
         #expect(pickerVM == nil)
+    }
+
+    @Test("qrPrinted variant with multiple printed IBANs plumbs every value into the sheet VM")
+    func qrPrintedVariantPlumbsEveryPrintedIBAN() {
+        /// PP-4137: the selection sheet already renders N rows — the
+        /// container must hand it every printed IBAN rather than the
+        /// first one.
+        let thirdPrinted = "GB29 NWBK 6016 1331 9268 19"
+        let content = FraudWarningContent.qrPrinted(qrIBAN: Self.qrIBANPoland,
+                                                    printedIBANs: [Self.printedIBANCzechia,
+                                                                   Self.printedIBANGermany,
+                                                                   thirdPrinted])
+
+        let pickerVM = FraudWarningContainer.makePickerViewModel(for: content)
+
+        #expect(pickerVM?.printedIBANs == [Self.printedIBANCzechia,
+                                           Self.printedIBANGermany,
+                                           thirdPrinted])
+        /// qrPrinted has no sender country — every footer is nil, but the
+        /// array still parallels `printedIBANs` so `printedIBANFooter(at:)`
+        /// never out-of-bounds.
+        #expect(pickerVM?.printedIBANFooters.count == 3)
+    }
+
+    @Test("combined variant with multiple printed IBANs resolves one footer per row from the sender country")
+    func combinedVariantResolvesFooterPerPrintedIBAN() {
+        /// PP-4137: with a sender country of DE and three printed IBANs
+        /// (CZ, DE, GB), the country-mismatch hint fires on the CZ and GB
+        /// rows and stays nil for the DE row. The sheet relies on this
+        /// per-row footer array to draw the inline red hint under the
+        /// right IBAN.
+        let thirdPrinted = "GB29 NWBK 6016 1331 9268 19"
+        let content = FraudWarningContent.combined(senderName: "Elektro Brandt GmbH",
+                                                   senderCountry: "DE",
+                                                   qrIBAN: Self.qrIBANPoland,
+                                                   printedIBANs: [Self.printedIBANCzechia,
+                                                                  Self.printedIBANGermany,
+                                                                  thirdPrinted])
+
+        let pickerVM = FraudWarningContainer.makePickerViewModel(for: content)
+
+        #expect(pickerVM?.printedIBANs.count == 3)
+        #expect(pickerVM?.printedIBANFooter(at: 0) != nil)
+        #expect(pickerVM?.printedIBANFooter(at: 1) == nil)
+        #expect(pickerVM?.printedIBANFooter(at: 2) != nil)
     }
 }
 

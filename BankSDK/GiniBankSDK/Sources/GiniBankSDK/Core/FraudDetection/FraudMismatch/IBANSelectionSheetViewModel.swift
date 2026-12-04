@@ -17,24 +17,26 @@ import UIKit
 struct IBANSelectionSheetViewModel {
 
     /**
-     Fonts used by the sheet's non-row text and its CTA. Each is optional;
-     `nil` falls back to a SwiftUI system font that respects Dynamic Type.
-     Non-`nil` values bridge to SwiftUI via `Font(giniFont:)`.
+     Fonts used by the sheet's non-row text. Each is optional; `nil` falls
+     back to a SwiftUI system font that respects Dynamic Type. Non-`nil`
+     values bridge to SwiftUI via `Font(giniFont:)`.
+
+     The Continue CTA is NOT carried here — it routes through
+     `GiniButtonStyle(GiniBankConfiguration.shared.primaryButtonConfiguration)`,
+     so its font (and every other visual attribute) comes from the
+     configuration's `titleFont` override point.
      */
     struct FontConfig {
         let title: UIFont?
         let validationError: UIFont?
         let footerHint: UIFont?
-        let continueCTA: UIFont?
 
         init(title: UIFont? = nil,
              validationError: UIFont? = nil,
-             footerHint: UIFont? = nil,
-             continueCTA: UIFont? = nil) {
+             footerHint: UIFont? = nil) {
             self.title = title
             self.validationError = validationError
             self.footerHint = footerHint
-            self.continueCTA = continueCTA
         }
     }
 

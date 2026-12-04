@@ -55,11 +55,11 @@ public struct GiniExpandableInfoViewModel {
     public let colorScheme: GiniColorScheme
 
     /**
-     Title font. Currently unused by `GiniExpandableInfoView`, which renders
-     the header title with SwiftUI's native `.subheadline` text style so it
-     scales correctly with Dynamic Type at runtime. Kept on the model for
-     source-compatibility with existing call sites; a future refactor can
-     drop it once we introduce an explicit text-style parameter.
+     Title font for the header row. Bridged to SwiftUI via `Font(giniFont:)`
+     so the caller can drive the header's typography through the SDK's
+     `textStyleFonts[textStyle]` configuration (Dynamic Type is preserved
+     by whatever `UIFont` the caller supplies — typically
+     `UIFont.preferredFont(forTextStyle:)` or a scaled custom font).
      */
     public let titleFont: UIFont
 
@@ -79,7 +79,7 @@ public struct GiniExpandableInfoViewModel {
        - title: Title shown next to the icon in the header row.
        - backgroundColor: Card surface color (per-screen Figma spec).
        - colorScheme: Color scheme the view resolves its tokens from.
-       - titleFont: UIKit font for the title. Currently unused — see the `titleFont` property doc.
+       - titleFont: UIKit font for the header title; bridged to SwiftUI via `Font(giniFont:)`.
        - expandedAccessibilityValue: Already-localized VoiceOver value for the expanded state.
        - collapsedAccessibilityValue: Already-localized VoiceOver value for the collapsed state.
      */

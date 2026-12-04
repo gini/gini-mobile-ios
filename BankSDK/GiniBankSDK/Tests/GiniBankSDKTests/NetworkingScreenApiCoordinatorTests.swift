@@ -748,7 +748,7 @@ final class NetworkingScreenApiCoordinatorTests: XCTestCase {
         let (coordinator, _) = try makeCoordinatorAndService(fromViewController: false)
         let analysisResult = AnalysisResult(extractions: [:], images: [], candidates: [:])
         let sheetCoordinator = FraudWarningCoordinator(content: .qrPrinted(qrIBAN: "PL12 1000 0111 0100 1000",
-                                                                            printedIBAN: "DE89 3704 0044 0532 0130 00"),
+                                                                            printedIBANs: ["DE89 3704 0044 0532 0130 00"]),
                                                        delegate: nil)
         coordinator.fraudWarningPresentation = (coordinator: sheetCoordinator,
                                                  result: analysisResult,
@@ -765,7 +765,7 @@ final class NetworkingScreenApiCoordinatorTests: XCTestCase {
         let (coordinator, _) = try makeCoordinatorAndService(fromViewController: false)
         let analysisResult = AnalysisResult(extractions: [:], images: [], candidates: [:])
         let sheetCoordinator = FraudWarningCoordinator(content: .qrPrinted(qrIBAN: "PL12 1000 0111 0100 1000",
-                                                                            printedIBAN: "DE89 3704 0044 0532 0130 00"),
+                                                                            printedIBANs: ["DE89 3704 0044 0532 0130 00"]),
                                                        delegate: nil)
         coordinator.fraudWarningPresentation = (coordinator: sheetCoordinator,
                                                  result: analysisResult,
@@ -781,7 +781,7 @@ final class NetworkingScreenApiCoordinatorTests: XCTestCase {
     func testFraudWarningCoordinatorDidProceedWithNoPendingIsNoOp() throws {
         let (coordinator, _) = try makeCoordinatorAndService(fromViewController: false)
         let sheetCoordinator = FraudWarningCoordinator(content: .qrPrinted(qrIBAN: "PL12 1000 0111 0100 1000",
-                                                                            printedIBAN: "DE89 3704 0044 0532 0130 00"),
+                                                                            printedIBANs: ["DE89 3704 0044 0532 0130 00"]),
                                                        delegate: nil)
         // No pending delivery set — the guard early-returns, nothing to assert beyond non-crash.
         coordinator.fraudWarningCoordinatorDidProceed(sheetCoordinator)
@@ -795,7 +795,7 @@ final class NetworkingScreenApiCoordinatorTests: XCTestCase {
         let (coordinator, _) = try makeCoordinatorAndService(fromViewController: true)
         let analysisResult = AnalysisResult(extractions: [:], images: [], candidates: [:])
         let sheetCoordinator = FraudWarningCoordinator(content: .qrPrinted(qrIBAN: "PL12 1000 0111 0100 1000",
-                                                                            printedIBAN: "DE89 3704 0044 0532 0130 00"),
+                                                                            printedIBANs: ["DE89 3704 0044 0532 0130 00"]),
                                                        delegate: nil)
         let completionExpectation = expectation(description: "completion fires after dismiss")
         var deliveredResult: AnalysisResult?
@@ -820,7 +820,7 @@ final class NetworkingScreenApiCoordinatorTests: XCTestCase {
         let (coordinator, _) = try makeCoordinatorAndService(fromViewController: true)
         let analysisResult = AnalysisResult(extractions: [:], images: [], candidates: [:])
         let sheetCoordinator = FraudWarningCoordinator(content: .qrPrinted(qrIBAN: "PL12 1000 0111 0100 1000",
-                                                                            printedIBAN: "DE89 3704 0044 0532 0130 00"),
+                                                                            printedIBANs: ["DE89 3704 0044 0532 0130 00"]),
                                                        delegate: nil)
         coordinator.fraudWarningPresentation = (
             coordinator: sheetCoordinator,
@@ -947,7 +947,7 @@ final class NetworkingScreenApiCoordinatorTests: XCTestCase {
         let (coordinator, _) = try makeCoordinatorAndService(fromViewController: true)
         let pickedIBAN = "DE89 3704 0044 0532 0130 00"
         let sheetCoordinator = FraudWarningCoordinator(content: .qrPrinted(qrIBAN: "PL12 1000 0111 0100 1000",
-                                                                            printedIBAN: pickedIBAN),
+                                                                            printedIBANs: [pickedIBAN]),
                                                        delegate: nil)
         sheetCoordinator.viewModel.selectedIBAN = .printed(iban: pickedIBAN)
         let proceedExpectation = expectation(description: "proceed closure fires after dismiss")
@@ -971,7 +971,7 @@ final class NetworkingScreenApiCoordinatorTests: XCTestCase {
     func testPreRoutingFraudWarningCancelFiresCaptureCancelAndClearsFlags() throws {
         let (coordinator, _) = try makeCoordinatorAndService(fromViewController: true)
         let sheetCoordinator = FraudWarningCoordinator(content: .qrPrinted(qrIBAN: "PL12 1000 0111 0100 1000",
-                                                                            printedIBAN: "DE89 3704 0044 0532 0130 00"),
+                                                                            printedIBANs: ["DE89 3704 0044 0532 0130 00"]),
                                                        delegate: nil)
         coordinator.fraudWarningPreRoutingPresentation = (
             coordinator: sheetCoordinator,
@@ -1130,7 +1130,7 @@ final class NetworkingScreenApiCoordinatorTests: XCTestCase {
         }
         /// Pre-park a delivery-time presentation so the re-entry guard fires without needing a real sheet on screen.
         let sheet = FraudWarningCoordinator(content: .qrPrinted(qrIBAN: "PL12 1000 0111 0100 1000",
-                                                                  printedIBAN: "DE89 3704 0044 0532 0130 00"),
+                                                                  printedIBANs: ["DE89 3704 0044 0532 0130 00"]),
                                              delegate: nil)
         coordinator.fraudWarningPresentation = (coordinator: sheet,
                                                  result: AnalysisResult(extractions: [:], images: [], candidates: [:]),
@@ -1158,7 +1158,7 @@ final class NetworkingScreenApiCoordinatorTests: XCTestCase {
             GiniBankUserDefaultsStorage.clientConfiguration = nil
         }
         let sheet = FraudWarningCoordinator(content: .qrPrinted(qrIBAN: "PL12 1000 0111 0100 1000",
-                                                                  printedIBAN: "DE89 3704 0044 0532 0130 00"),
+                                                                  printedIBANs: ["DE89 3704 0044 0532 0130 00"]),
                                              delegate: nil)
         coordinator.fraudWarningPreRoutingPresentation = (coordinator: sheet, proceed: {
             XCTFail("Pre-routing proceed must not run from a re-entry test")

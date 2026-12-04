@@ -19,10 +19,13 @@ import Foundation
 enum FraudWarningContent: Equatable {
 
     /**
-     QR code IBAN differs from the printed IBAN. No sender information is
-     shown. The picker sheet presents both IBANs for the user to pick.
+     QR code IBAN differs from one or more printed IBANs. No sender
+     information is shown. The picker sheet presents the QR IBAN plus
+     every surviving printed IBAN for the user to pick. `printedIBANs`
+     is always non-empty — the resolver suppresses the warning when
+     nothing survives the dedupe/QR-exclusion filter.
      */
-    case qrPrinted(qrIBAN: String, printedIBAN: String)
+    case qrPrinted(qrIBAN: String, printedIBANs: [String])
 
     /**
      Sender's country differs from the IBAN's country. Sender + the single
@@ -35,15 +38,16 @@ enum FraudWarningContent: Equatable {
                  iban: String)
 
     /**
-     Both signals present. A SenderCard sits above the two IBAN rows; the
+     Both signals present. A SenderCard sits above the IBAN rows; the
      per-row red country hint shows only on rows whose IBAN country prefix
-     differs from `senderCountry`. The picker sheet presents both IBANs
-     for the user to pick.
+     differs from `senderCountry`. The picker sheet presents the QR IBAN
+     plus every surviving printed IBAN for the user to pick.
+     `printedIBANs` is always non-empty.
      */
     case combined(senderName: String?,
                   senderCountry: String,
                   qrIBAN: String,
-                  printedIBAN: String)
+                  printedIBANs: [String])
 
     /**
      `true` when the "Proceed anyway" tap should open the IBAN selection
@@ -58,15 +62,22 @@ enum FraudWarningContent: Equatable {
     }
 
     /**
-     QR + printed IBAN pair for the picker when `shouldPresentIBANPicker` is
-     `true`, else `nil`. Used by `FraudWarningContainer` to build the
-     `IBANSelectionSheetViewModel`.
+     QR IBAN plus the ordered printed-IBAN list for the picker when
+     `shouldPresentIBANPicker` is `true`, else `nil`. Used by
+     `FraudWarningContainer` to build the `IBANSelectionSheetViewModel`.
+     `printedIBANs` is non-empty — a `.qrPrinted` or `.combined` with no
+     surviving printed IBAN can never be produced.
      */
-    var pickerIBANs: (qrIBAN: String, printedIBAN: String)? {
+    var pickerIBANs: (qrIBAN: String, printedIBANs: [String])? {
+        /// Split arms per variant — a combined `.qrPrinted, .combined` pattern
+        /// collapses the two destructures into one Sonar branch, which hides
+        /// coverage even when both arms have tests. One case per line matches
+        /// `shouldPresentIBANPicker` above.
         switch self {
-        case let .qrPrinted(qrIBAN, printedIBAN),
-             let .combined(_, _, qrIBAN, printedIBAN):
-            return (qrIBAN, printedIBAN)
+        case let .qrPrinted(qrIBAN, printedIBANs):
+            return (qrIBAN, printedIBANs)
+        case let .combined(_, _, qrIBAN, printedIBANs):
+            return (qrIBAN, printedIBANs)
         case .country:
             return nil
         }

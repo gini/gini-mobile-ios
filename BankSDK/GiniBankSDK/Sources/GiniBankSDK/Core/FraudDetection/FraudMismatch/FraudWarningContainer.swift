@@ -21,10 +21,13 @@ struct FraudWarningContainer: View {
     @State private var pickerSelection: IBANChoice?
 
     var body: some View {
+        let scheme = UIColor.giniBankColorScheme()
         FraudWarningView(viewModel: viewModel,
                          onCancel: viewModel.didTapCancel,
                          onProceed: handleProceedTap)
             .giniBottomSheet(isPresented: $isShowingPicker,
+                             backgroundColor: scheme.background.secondary,
+                             grabberColor: scheme.placeholder.background,
                              onDismiss: resetPickerSelection) {
                 pickerSheet
             }
@@ -80,8 +83,10 @@ struct FraudWarningContainer: View {
         let qrFooter = senderCountry.flatMap {
             FraudWarningContent.countryHint(for: ibans.qrIBAN, senderCountry: $0)
         }
-        let printedFooter = senderCountry.flatMap {
-            FraudWarningContent.countryHint(for: ibans.printedIBAN, senderCountry: $0)
+        let printedFooters: [String?] = ibans.printedIBANs.map { iban in
+            senderCountry.flatMap {
+                FraudWarningContent.countryHint(for: iban, senderCountry: $0)
+            }
         }
         return IBANSelectionSheetViewModel(title: localized("ginibank.fraud.iban.selection.title"),
                                            qrRowTitle: localized("ginibank.fraud.iban.selection.row.qr.label"),
@@ -91,10 +96,10 @@ struct FraudWarningContainer: View {
                                            validationErrorMessage: localized("ginibank.fraud.iban.selection.validation.select.iban"),
                                            continueHintWhenNoSelection: localized("ginibank.fraud.iban.selection.validation.select.iban"),
                                            qrIBAN: ibans.qrIBAN,
-                                           printedIBANs: [ibans.printedIBAN],
+                                           printedIBANs: ibans.printedIBANs,
                                            giniColorScheme: UIColor.giniBankColorScheme(),
                                            qrIBANFooter: qrFooter,
-                                           printedIBANFooters: [printedFooter],
+                                           printedIBANFooters: printedFooters,
                                            rowFonts: FraudWarningFonts.rowConfiguration,
                                            sheetFonts: FraudWarningFonts.sheetConfiguration)
     }

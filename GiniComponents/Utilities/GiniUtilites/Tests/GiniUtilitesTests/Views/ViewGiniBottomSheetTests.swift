@@ -10,6 +10,9 @@ import Testing
 import UIKit
 @testable import GiniUtilites
 
+private let testBackgroundColor = GiniColor(lightModeColor: .clear, darkModeColor: .clear)
+private let testGrabberColor = GiniColor(lightModeColor: .clear, darkModeColor: .clear)
+
 /**
  Compile-time smoke tests for the public API shape. Runtime sheet
  presentation is Apple's and is verified via previews + manual QA.
@@ -20,7 +23,9 @@ struct ViewGiniBottomSheetTests {
     @Test("Modifier is available on View with isPresented and content")
     func modifierTakesIsPresentedAndContent() {
         let isPresented = Binding<Bool>.constant(false)
-        _ = EmptyView().giniBottomSheet(isPresented: isPresented) {
+        _ = EmptyView().giniBottomSheet(isPresented: isPresented,
+                                        backgroundColor: testBackgroundColor,
+                                        grabberColor: testGrabberColor) {
             Text("sheet content")
         }
     }
@@ -29,6 +34,8 @@ struct ViewGiniBottomSheetTests {
     func modifierAcceptsOnDismiss() {
         let isPresented = Binding<Bool>.constant(false)
         _ = EmptyView().giniBottomSheet(isPresented: isPresented,
+                                        backgroundColor: testBackgroundColor,
+                                        grabberColor: testGrabberColor,
                                         onDismiss: { }) {
             Text("sheet content")
         }
@@ -37,7 +44,9 @@ struct ViewGiniBottomSheetTests {
     @Test("Modifier defaults onDismiss to nil when omitted")
     func modifierDefaultsOnDismissToNil() {
         let isPresented = Binding<Bool>.constant(false)
-        _ = EmptyView().giniBottomSheet(isPresented: isPresented) {
+        _ = EmptyView().giniBottomSheet(isPresented: isPresented,
+                                        backgroundColor: testBackgroundColor,
+                                        grabberColor: testGrabberColor) {
             Color.clear
         }
     }
@@ -88,7 +97,9 @@ struct ViewGiniBottomSheetRenderingTests {
     @Test("Host renders with isPresented false (detent set but sheet not shown)")
     func rendersIsPresentedFalse() {
         renderAndLayout(
-            Color.clear.giniBottomSheet(isPresented: .constant(false)) {
+            Color.clear.giniBottomSheet(isPresented: .constant(false),
+                                        backgroundColor: testBackgroundColor,
+                                        grabberColor: testGrabberColor) {
                 Text("sheet")
             }
         )
@@ -98,7 +109,9 @@ struct ViewGiniBottomSheetRenderingTests {
     func rendersAtAccessibilitySize() {
         renderAndLayout(
             Color.clear
-                .giniBottomSheet(isPresented: .constant(false)) {
+                .giniBottomSheet(isPresented: .constant(false),
+                                 backgroundColor: testBackgroundColor,
+                                 grabberColor: testGrabberColor) {
                     Text("sheet")
                 }
                 .environment(\.dynamicTypeSize, .accessibility3)
@@ -109,6 +122,8 @@ struct ViewGiniBottomSheetRenderingTests {
     func rendersIsPresentedTrue() {
         renderAndLayout(
             Color.clear.giniBottomSheet(isPresented: .constant(true),
+                                        backgroundColor: testBackgroundColor,
+                                        grabberColor: testGrabberColor,
                                         onDismiss: { }) {
                 Text("sheet content")
             }
@@ -119,7 +134,9 @@ struct ViewGiniBottomSheetRenderingTests {
     func rendersIsPresentedTrueAtAccessibilitySize() {
         renderAndLayout(
             Color.clear
-                .giniBottomSheet(isPresented: .constant(true)) {
+                .giniBottomSheet(isPresented: .constant(true),
+                                 backgroundColor: testBackgroundColor,
+                                 grabberColor: testGrabberColor) {
                     Text("sheet content")
                 }
                 .environment(\.dynamicTypeSize, .accessibility3)
