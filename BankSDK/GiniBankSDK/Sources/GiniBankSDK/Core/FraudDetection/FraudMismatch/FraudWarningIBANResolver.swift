@@ -57,18 +57,19 @@ enum FraudWarningIBANResolver {
         let senderName = Self.paymentRecipient(from: result)
 
         /// QR signal only produces renderable rows when at least one printed
-        /// IBAN survives the filter. Preserves document order across survivors.
-        /// `if let` kept flat (no `map { ... } ?? []`) so Sonar sees one
-        /// condition per branch — matches the two-arm shape documented above.
+        /// IBAN survives the dedupe + QR-IBAN-exclusion filter. Preserves
+        /// document order. `if let` kept flat (no `map { ... } ?? []`) so
+        /// Sonar sees one condition per branch — matches the two-arm shape
+        /// documented above.
         let printedIBANs: [String]
         if let qrSignal {
             printedIBANs = Self.printedIBANs(from: result, excluding: qrSignal.iban)
         } else {
             printedIBANs = []
         }
-        let hasPrintedSurvivor = !printedIBANs.isEmpty
+        let hasPrintedIBANs = !printedIBANs.isEmpty
 
-        switch (qrSignal?.iban, hasPrintedSurvivor, countrySignal?.iban, senderCountry) {
+        switch (qrSignal?.iban, hasPrintedIBANs, countrySignal?.iban, senderCountry) {
         case let (qrIBAN?, true, _, senderCountry?):
             return .combined(senderName: senderName,
                              senderCountry: senderCountry,
@@ -102,16 +103,16 @@ enum FraudWarningIBANResolver {
         let raw = result.candidates[key] ?? []
         let qrKey = Self.normalize(qrIBAN)
         var seen = Set<String>()
-        var survivors: [String] = []
+        var printedIBANs: [String] = []
         for candidate in raw {
             let trimmed = candidate.value.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else { continue }
             let normalized = Self.normalize(trimmed)
             guard normalized != qrKey else { continue }
             guard seen.insert(normalized).inserted else { continue }
-            survivors.append(trimmed)
+            printedIBANs.append(trimmed)
         }
-        return survivors
+        return printedIBANs
     }
 
     /**
