@@ -16,7 +16,8 @@ import Testing
 struct FraudWarningCoordinatorTests {
 
     private static let content: FraudWarningContent = .qrPrinted(qrIBAN: "PL12 1000 0111 0100 1000",
-                                                                 printedIBAN: "DE89 3704 0044 0532 0130 00")
+                                                                 printedIBANs: ["DE89 3704 0044 0532 0130 00",
+                                                                                "DE02 1203 0000 0000 2020 51"])
 
     @Test("start() returns a bottom-sheet hosting controller with isModalInPresentation")
     func startReturnsConfiguredHostingController() {

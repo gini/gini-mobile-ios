@@ -137,23 +137,23 @@ struct FraudWarningView: View {
     @ViewBuilder
     private func middleSection(scheme: GiniColorScheme) -> some View {
         switch viewModel.content {
-        case let .qrPrinted(qrIBAN, printedIBAN):
-            qrPrintedSection(qrIBAN: qrIBAN, printedIBAN: printedIBAN, scheme: scheme)
+        case let .qrPrinted(qrIBAN, printedIBANs):
+            qrPrintedSection(qrIBAN: qrIBAN, printedIBANs: printedIBANs, scheme: scheme)
         case let .country(senderName, senderCountry, iban):
             countrySection(senderName: senderName,
                            senderCountry: senderCountry,
                            iban: iban,
                            scheme: scheme)
-        case let .combined(senderName, senderCountry, qrIBAN, printedIBAN):
+        case let .combined(senderName, senderCountry, qrIBAN, printedIBANs):
             combinedSection(senderName: senderName,
                             senderCountry: senderCountry,
-                            qrIBAN: qrIBAN, printedIBAN: printedIBAN,
+                            qrIBAN: qrIBAN, printedIBANs: printedIBANs,
                             scheme: scheme)
         }
     }
 
     private func qrPrintedSection(qrIBAN: String,
-                                  printedIBAN: String,
+                                  printedIBANs: [String],
                                   scheme: GiniColorScheme) -> some View {
         VStack(alignment: .leading, spacing: Constants.headerToRowsCardSpacing) {
             detectedIBANsHeader(scheme: scheme)
@@ -165,13 +165,15 @@ struct FraudWarningView: View {
                               variant: .informational,
                               giniColorScheme: scheme,
                               contentPadding: Constants.flushRowPadding)
-                Divider()
-                GiniOptionRow(title: viewModel.printedRowLabel,
-                              content: printedIBAN,
-                              spellsOutContent: true,
-                              variant: .informational,
-                              giniColorScheme: scheme,
-                              contentPadding: Constants.flushRowPadding)
+                ForEach(Array(printedIBANs.enumerated()), id: \.offset) { _, printedIBAN in
+                    Divider()
+                    GiniOptionRow(title: viewModel.printedRowLabel,
+                                  content: printedIBAN,
+                                  spellsOutContent: true,
+                                  variant: .informational,
+                                  giniColorScheme: scheme,
+                                  contentPadding: Constants.flushRowPadding)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -201,7 +203,7 @@ struct FraudWarningView: View {
     private func combinedSection(senderName: String?,
                                  senderCountry: String,
                                  qrIBAN: String,
-                                 printedIBAN: String,
+                                 printedIBANs: [String],
                                  scheme: GiniColorScheme) -> some View {
         VStack(alignment: .leading, spacing: Constants.senderToSectionHeaderSpacing) {
             senderCard(senderName: senderName,
@@ -219,14 +221,16 @@ struct FraudWarningView: View {
                                   variant: .informational,
                                   giniColorScheme: scheme,
                                   contentPadding: Constants.firstFlushRowPadding)
-                    Divider()
-                    GiniOptionRow(title: viewModel.printedRowLabel,
-                                  content: printedIBAN,
-                                  spellsOutContent: true,
-                                  footer: viewModel.countryHint(for: printedIBAN, senderCountry: senderCountry),
-                                  variant: .informational,
-                                  giniColorScheme: scheme,
-                                  contentPadding: Constants.flushRowPadding)
+                    ForEach(Array(printedIBANs.enumerated()), id: \.offset) { _, printedIBAN in
+                        Divider()
+                        GiniOptionRow(title: viewModel.printedRowLabel,
+                                      content: printedIBAN,
+                                      spellsOutContent: true,
+                                      footer: viewModel.countryHint(for: printedIBAN, senderCountry: senderCountry),
+                                      variant: .informational,
+                                      giniColorScheme: scheme,
+                                      contentPadding: Constants.flushRowPadding)
+                    }
                 }
             }
         }
