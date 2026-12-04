@@ -347,5 +347,44 @@ final class ExtractionsContainerTest: XCTestCase {
 
             #expect(result.fraudSignals?.count == 0)
         }
+
+#if DEBUG
+        @Test("DEBUG convenience init stores the provided fraudSignals + required fields")
+        func debugInitStoresValues() {
+            let iban = Extraction(box: nil,
+                                  candidates: "ibans",
+                                  entity: "iban",
+                                  value: "DE89 3704 0044 0532 0130 00",
+                                  name: "iban")
+            let signal = Extraction(box: nil,
+                                    candidates: nil,
+                                    entity: "text",
+                                    value: "QR_PRINTED_IBAN_MISMATCH",
+                                    name: "signalCode")
+
+            let result = ExtractionResult(extractions: [iban],
+                                          lineItems: nil,
+                                          skontoDiscounts: nil,
+                                          crossBorderPayment: nil,
+                                          candidates: [:],
+                                          fraudSignals: [[signal]])
+
+            #expect(result.extractions == [iban])
+            #expect(result.lineItems == nil)
+            #expect(result.skontoDiscounts == nil)
+            #expect(result.crossBorderPayment == nil)
+            #expect(result.candidates.isEmpty)
+            #expect(result.fraudSignals?.first == [signal])
+        }
+
+        @Test("DEBUG convenience init accepts nil fraudSignals")
+        func debugInitAcceptsNilFraudSignals() {
+            let result = ExtractionResult(extractions: [],
+                                          candidates: [:],
+                                          fraudSignals: nil)
+
+            #expect(result.fraudSignals == nil)
+        }
+#endif
     }
 }

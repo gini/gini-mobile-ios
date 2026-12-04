@@ -28,6 +28,12 @@ class SettingScreen {
      accessibility identifier yet, so it is located through its cell text.
      */
     let creditNoteHintCellText = "Credit note hint feature"
+    /**
+     Row title of the fraud warning feature toggle. English-only like the rest
+     of the example-app settings UI, matching the raw string in
+     `SettingsViewController+SwitchOptionModel.swift`.
+     */
+    let fraudWarningCellText = "Fraud warning feature"
 
     init(app: XCUIApplication, locale: String) {
         self.app = app
