@@ -23,8 +23,22 @@ import XCTest
 
  The Charles-dependent flag matrix is automated
  separately in the `GiniCreditNoteMockBackend*UITests` classes via the `UITestMockBackend` launch
- arguments — no proxy needed. The VoiceOver/external-keyboard accessibility cases remain
- manual; XCUITest cannot drive them on BrowserStack.
+ arguments — no proxy needed. More real-backend variants live in their own classes:
+ `GiniCreditNoteScanFlagOffUITests` (flag off, invoice and credit note scanned with the
+ camera), `GiniCreditNoteScanFlagOnUITests` (its flag-on control) and
+ `GiniCreditNoteLandscapeDarkUITests` ("Proceed anyway" in dark mode and landscape).
+
+ Four cases of the Credit Note Feature suite stay manual:
+ - PP-2731, PP-2733 (VoiceOver, English/German): what VoiceOver announces, and in which
+   order, can only be judged with the screen reader running. XCUITest cannot switch
+   VoiceOver on, and BrowserStack does not offer it for XCUITest runs.
+ - PP-3482 (VoiceOver focus trapped in the dialog): same dependency on a running screen
+   reader. XCUITest queries read the whole accessibility tree regardless of modal trapping,
+   so an element query cannot show the trap.
+ - PP-2734 (external keyboard): moving focus onto the sheet's buttons with Tab requires
+   Full Keyboard Access, a device setting XCUITest cannot enable on BrowserStack, and no
+   hardware keyboard is attached. This differs from Android, where the case is automated
+   with TAB/ENTER key events; iOS has no equivalent that reaches the sheet's buttons.
  */
 class GiniCreditNoteScreenUITests: GiniBankSDKExampleUITests {
 
@@ -47,17 +61,6 @@ class GiniCreditNoteScreenUITests: GiniBankSDKExampleUITests {
         uploadDocumentViaFilesAndAwaitAnalysis(fileName: TestFixtures.Files.creditNote)
         XCTAssertTrue(creditNoteWarningScreen.waitForDialog(timeout: 15),
                       "Credit Note Warning sheet did not appear after analysis — check that the fixture is classified as a credit note and the backend flag is enabled.")
-    }
-
-    /**
-     Dismisses the optional transaction docs alert and asserts the Transfer Summary screen.
-     */
-    private func passTransactionDocsAlertAndAssertSummary() {
-        // Transaction docs screen is optional — shown on BrowserStack, may be skipped locally.
-        if transactionDocsScreen.onlyForThisTransaction.waitForExistence(timeout: 10) {
-            transactionDocsScreen.onlyForThisTransaction.tap()
-        }
-        transactionSummaryScreen.assertExtractionsAreDisplayed()
     }
 
     // MARK: - Tests
@@ -174,14 +177,10 @@ class GiniCreditNoteScreenUITests: GiniBankSDKExampleUITests {
         disableCreditNoteSdkFlag()
         // Run the capture flow with the credit note document
         uploadDocumentViaFilesAndAwaitAnalysis(fileName: TestFixtures.Files.creditNote)
-        // Assert the credit note warning never appeared
+        // Anchor on the Transfer Summary first, then assert the warning never appeared
+        passTransactionDocsAlertAndAssertSummary()
         XCTAssertFalse(creditNoteWarningScreen.title.exists,
                        "Credit Note Warning must not appear when the SDK feature flag is disabled.")
-        // Transaction docs screen is optional — shown on BrowserStack, may be skipped locally.
-        if transactionDocsScreen.onlyForThisTransaction.waitForExistence(timeout: 10) {
-            transactionDocsScreen.onlyForThisTransaction.tap()
-        }
-        transactionSummaryScreen.assertExtractionsAreDisplayed()
     }
 
     /**
@@ -213,16 +212,6 @@ class GiniCreditNoteDynamicTypeUITests: GiniBankSDKExampleUITests {
         ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
     }
 
-    /**
-     Attaches a screenshot that survives a passing run, for visual review on BrowserStack.
-     */
-    private func attachScreenshot(named name: String) {
-        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        attachment.name = name
-        attachment.lifetime = .keepAlways
-        add(attachment)
-    }
-
     func testCreditNoteWarningProceedAnywayAt200PercentFont() {
         // Start the flow and upload the credit note
         uploadDocumentViaFilesAndAwaitAnalysis(fileName: TestFixtures.Files.creditNote)
@@ -233,11 +222,7 @@ class GiniCreditNoteDynamicTypeUITests: GiniBankSDKExampleUITests {
         attachScreenshot(named: "credit-note-warning-200-percent-font")
         // Proceed and assert the summary renders
         creditNoteWarningScreen.proceedAnywayButton.tap()
-        // Transaction docs screen is optional — shown on BrowserStack, may be skipped locally.
-        if transactionDocsScreen.onlyForThisTransaction.waitForExistence(timeout: 10) {
-            transactionDocsScreen.onlyForThisTransaction.tap()
-        }
-        transactionSummaryScreen.assertExtractionsAreDisplayed()
+        passTransactionDocsAlertAndAssertSummary()
         attachScreenshot(named: "credit-note-extractions-200-percent-font")
     }
 }
@@ -254,16 +239,6 @@ class GiniCreditNoteMaxDynamicTypeUITests: GiniBankSDKExampleUITests {
 
     override var additionalLaunchArguments: [String] {
         ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
-    }
-
-    /**
-     Attaches a screenshot that survives a passing run, for visual review on BrowserStack.
-     */
-    private func attachScreenshot(named name: String) {
-        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        attachment.name = name
-        attachment.lifetime = .keepAlways
-        add(attachment)
     }
 
     func testAXXXLDoesNotTruncateCreditNoteWarning() {

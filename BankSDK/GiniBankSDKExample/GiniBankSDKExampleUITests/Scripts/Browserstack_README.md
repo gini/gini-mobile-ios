@@ -15,7 +15,7 @@ The original monolithic script has been split into scenario-focused scripts that
 | `bs_run_cx_no_results.sh` | `GiniCXNoResultsUITests`, `GiniReturnAssistantScreenUITests/testReturnAssistantBS`, `GiniSkontoScreenUITests` | `no_results_invoice.pdf`, `skonto_past.pdf`, `return_asistant.pdf` |
 | `bs_run_ra.sh` | `GiniReturnAssistantScreenUITests/testReturnAssistantBS` | `return_asistant.pdf` |
 | `bs_run_skonto.sh` | `GiniSkontoScreenUITests` | `skonto_past.pdf`, `skonot_valid.pdf` |
-| `bs_run_credit_note.sh` | `GiniCreditNoteScreenUITests`, `GiniCreditNoteDynamicTypeUITests`, `GiniCreditNoteMockBackendFlagOnUITests`, `GiniCreditNoteMockBackendFlagOffUITests` | `credit_note.pdf`, `credit_note.png`, `skonto_past.pdf`, `test_image.pdf` |
+| `bs_run_credit_note.sh` | `GiniCreditNoteScreenUITests`, `GiniCreditNoteDynamicTypeUITests`, `GiniCreditNoteMaxDynamicTypeUITests`, `GiniCreditNoteMockBackendFlagOnUITests`, `GiniCreditNoteMockBackendFlagOffUITests`, `GiniCreditNoteScanFlagOffUITests`, `GiniCreditNoteScanFlagOnUITests`, `GiniCreditNoteLandscapeDarkUITests` | `credit_note.pdf`, `credit_note.png`, `skonto_past.pdf`, `test_image.pdf`, `skonto_past_camera.png`, `credit_note.png` (both camera injection) |
 | `bs_run_payment_hint.sh` | `PaymentHintFlowUITests` — Due Date Hint + Schedule Payment bottom sheet | `invoice_no_due_date.pdf`, `invoice_future_due.pdf` |
 | `bs_run_ingredient_brand.sh` | `IngredientBrandFlowUITests` — Analysis-screen Powered-by-Gini badge + branded loading indicator flag matrix (mock backend) | `test_image.pdf` |
 | `bs_run_smoke_journeys.sh` | curated journey smoke methods: onboarding walk, `GiniSmokeUITests` (SEPA PDF/picture extractions, No-Results), RA full flow + edit name, Skonto flow + toggle | `sepa_invoice.pdf`, `sepa_invoice.png`, `no_results_invoice.pdf`, `return_asistant.pdf`, `skonto_past.pdf` |
@@ -85,6 +85,14 @@ Run from the `Scripts/` directory:
 > `TestSamples/TestSamplesForBS/` — documents the Gini backend classifies as
 > `businessDocType == "creditnote"`. The backend client-configuration flag
 > `creditNoteHintEnabled` must also be enabled for the test client.
+> `GiniCreditNoteScanFlagOffUITests` additionally injects `skonto_past_camera.png` and
+> `credit_note.png` into the camera (`cameraInjectionMedia`, not `uploadMedia`):
+> the backend must recognise the Skonto discount on the first and classify the
+> scanned second one as a credit note. `GiniCreditNoteScanFlagOnUITests` scans
+> the same credit note with the flag ON as the control for that precondition.
+> `skonto_past_camera.png` is `skonto_past.pdf` on a white canvas with margins;
+> an image that fills the frame (`skonto_past.png`) is cropped by the camera
+> capture, which cuts off the IBAN at the bottom of the page.
 
 ---
 
