@@ -653,6 +653,45 @@ struct FraudWarningIBANResolverTests {
         #expect(name == "")
     }
 
+    // MARK: - FraudWarningContent.countryHint
+
+    @Test("countryHint returns a localized hint when the IBAN country differs from the sender country")
+    func countryHintReturnsLocalizedHintWhenDifferent() {
+        /// Non-nil path: `hintCountryCode` yields `PL`, `displayCountry`
+        /// resolves it, and the formatted string carries the country name.
+        let hint = FraudWarningContent.countryHint(for: Self.qrIBAN,
+                                                   senderCountry: "DE",
+                                                   locale: Locale(identifier: "en"))
+
+        #expect(hint != nil)
+        /// Loose check — the localized template may insert the name anywhere,
+        /// but the country name itself has to be in the hint.
+        #expect(hint?.contains("Poland") == true)
+    }
+
+    @Test("countryHint returns nil when the IBAN country matches the sender country")
+    func countryHintNilWhenMatchesSender() {
+        /// Nil path: `hintCountryCode` returns nil, so the function
+        /// short-circuits before building the localized string.
+        let hint = FraudWarningContent.countryHint(for: Self.printedIBAN,
+                                                   senderCountry: "DE",
+                                                   locale: Locale(identifier: "en"))
+
+        #expect(hint == nil)
+    }
+
+    @Test("countryHint returns nil for IBANs whose prefix is not two letters")
+    func countryHintNilForNonLetterPrefix() {
+        /// Second nil-path hit via the `allSatisfy letter` guard in
+        /// `hintCountryCode`, keeping `countryHint`'s nil branch covered
+        /// independently of the sender-country match case.
+        let hint = FraudWarningContent.countryHint(for: "12 3704 0044",
+                                                   senderCountry: "DE",
+                                                   locale: Locale(identifier: "en"))
+
+        #expect(hint == nil)
+    }
+
     // MARK: - Fixture helpers
 
     private static func signalGroup(code: String,
