@@ -124,7 +124,7 @@ extension GiniBankSDKExampleUITests {
          is paid in full whenever the alert is not shown.
      */
     func passTransactionDocsAlertAndAssertSummary(alertTimeout: TimeInterval = 10) {
-        // Transaction docs screen is optional — shown on BrowserStack, may be skipped locally.
+        /// Transaction docs screen is optional — shown on BrowserStack, may be skipped locally.
         if transactionDocsScreen.onlyForThisTransaction.waitForExistence(timeout: alertTimeout) {
             transactionDocsScreen.onlyForThisTransaction.tap()
         }

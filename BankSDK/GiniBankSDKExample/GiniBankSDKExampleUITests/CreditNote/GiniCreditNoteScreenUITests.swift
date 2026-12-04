@@ -177,7 +177,7 @@ class GiniCreditNoteScreenUITests: GiniBankSDKExampleUITests {
         disableCreditNoteSdkFlag()
         // Run the capture flow with the credit note document
         uploadDocumentViaFilesAndAwaitAnalysis(fileName: TestFixtures.Files.creditNote)
-        // Anchor on the Transfer Summary first, then assert the warning never appeared
+        /// Anchor on the Transfer Summary first, then assert the warning never appeared
         passTransactionDocsAlertAndAssertSummary()
         XCTAssertFalse(creditNoteWarningScreen.title.exists,
                        "Credit Note Warning must not appear when the SDK feature flag is disabled.")
