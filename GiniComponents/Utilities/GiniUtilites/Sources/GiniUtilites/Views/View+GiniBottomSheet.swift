@@ -13,10 +13,12 @@ public extension View {
      Presents `content` as a bottom sheet with a custom grabber and a
      caller-supplied surface color. The detent adapts to the user's current
      `dynamicTypeSize` — half height on non-accessibility sizes, `.large` on
-     accessibility sizes. A same-height collapse guard sits below the real
-     detent so VoiceOver's "collapse sheet" action never makes UIKit index
-     past a single-element `detents` array
-     (see `UISheetPresentationController.setSingleDetent(_:)`).
+     accessibility sizes. On iOS 16 a same-height collapse guard sits below
+     the real detent so VoiceOver's "collapse sheet" action never makes UIKit
+     index past a single-element `detents` array; later releases get the
+     single detent only, because iOS 27 shrinks a parent sheet with two
+     equal-height detents down to its child sheet's height (PP-4158)
+     (see `UISheetPresentationController.setSingleDetent(_:installsCollapseGuard:)`).
 
      The caller owns `isPresented`. Programmatic dismissal is a plain
      `isPresented.wrappedValue = false`; user drag-down flips the binding
@@ -100,9 +102,11 @@ private struct GiniBottomSheetModifier<SheetContent: View>: ViewModifier {
 
 /**
  Provides the detent sets installed by `giniBottomSheet`.
- Each set pairs the real detent with a `CustomPresentationDetent` that resolves to the identical
- height, for the same reason `UISheetPresentationController.setSingleDetent(_:)` exists: a
- single-detent sheet traps when VoiceOver collapses it.
+ On iOS 16 each set pairs the real detent with a `CustomPresentationDetent` that resolves to the
+ identical height, for the same reason `UISheetPresentationController.setSingleDetent(_:installsCollapseGuard:)`
+ exists: a single-detent sheet traps when VoiceOver collapses it. On iOS 17 and later the set holds
+ the real detent only — iOS 27 resizes a parent sheet with two equal-height detents to its child
+ sheet's height (PP-4158).
  */
 enum GiniBottomSheetDetents {
 
@@ -112,18 +116,24 @@ enum GiniBottomSheetDetents {
     static let halfFraction: CGFloat = 0.5
 
     /**
-     Returns the real detent paired with its collapse guard.
+     Returns the real detent, paired with its collapse guard when the guard is installed.
      `.fraction(halfFraction)` stands in for `.medium` because SwiftUI exposes no way to resolve
      `.medium`'s height, and the guard must match the real detent exactly.
      - Parameters:
        - isAccessibilitySize: Indicates whether the current `dynamicTypeSize` is an accessibility size.
-     - Returns: `[LargeCollapseGuardDetent, .large]` for accessibility sizes, otherwise
-       `[HalfCollapseGuardDetent, .fraction(halfFraction)]`.
+       - installsCollapseGuard: Whether to pair the real detent with its collapse guard. Defaults to
+         `UISheetPresentationController.needsCollapseGuard`, which is `true` on iOS 16 only.
+     - Returns: `.large` for accessibility sizes, otherwise `.fraction(halfFraction)`; with the guard,
+       `[LargeCollapseGuardDetent, .large]` or `[HalfCollapseGuardDetent, .fraction(halfFraction)]`.
      */
-    static func detents(isAccessibilitySize: Bool) -> Set<PresentationDetent> {
-        isAccessibilitySize
-            ? [.custom(LargeCollapseGuardDetent.self), .large]
-            : [.custom(HalfCollapseGuardDetent.self), .fraction(halfFraction)]
+    static func detents(isAccessibilitySize: Bool,
+                        installsCollapseGuard: Bool = UISheetPresentationController.needsCollapseGuard) -> Set<PresentationDetent> {
+        let real: PresentationDetent = isAccessibilitySize ? .large : .fraction(halfFraction)
+        guard installsCollapseGuard else { return [real] }
+        let collapseGuard: PresentationDetent = isAccessibilitySize
+            ? .custom(LargeCollapseGuardDetent.self)
+            : .custom(HalfCollapseGuardDetent.self)
+        return [collapseGuard, real]
     }
 
     /**

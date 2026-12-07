@@ -53,29 +53,57 @@ struct ViewGiniBottomSheetTests {
 }
 
 /**
- Pins the detent sets `giniBottomSheet` installs: the real detent is always
- paired with a collapse guard so UIKit never sees a single-element
- `detents` array (VoiceOver "collapse sheet" crash, PP-4141).
+ Pins the detent sets `giniBottomSheet` installs: on iOS 16 the real detent
+ is paired with a collapse guard so UIKit never sees a single-element
+ `detents` array (VoiceOver "collapse sheet" crash, PP-4141); on iOS 17+
+ the real detent stands alone, because iOS 27 shrinks a parent sheet with
+ two equal-height detents to its child sheet's height (PP-4158).
  */
 @Suite("View+GiniBottomSheet — detent sets")
 struct GiniBottomSheetDetentsTests {
 
-    @Test("Non-accessibility sizes pair the half-height detent with its collapse guard")
+    @Test("Non-accessibility sizes pair the half-height detent with its collapse guard when the guard is installed")
     func nonAccessibilitySetPairsHalfWithGuard() {
-        let detents = GiniBottomSheetDetents.detents(isAccessibilitySize: false)
+        let detents = GiniBottomSheetDetents.detents(isAccessibilitySize: false,
+                                                     installsCollapseGuard: true)
 
         #expect(detents.count == 2)
         #expect(detents.contains(.fraction(GiniBottomSheetDetents.halfFraction)))
         #expect(detents.contains(.custom(GiniBottomSheetDetents.HalfCollapseGuardDetent.self)))
     }
 
-    @Test("Accessibility sizes pair .large with its collapse guard")
+    @Test("Accessibility sizes pair .large with its collapse guard when the guard is installed")
     func accessibilitySetPairsLargeWithGuard() {
-        let detents = GiniBottomSheetDetents.detents(isAccessibilitySize: true)
+        let detents = GiniBottomSheetDetents.detents(isAccessibilitySize: true,
+                                                     installsCollapseGuard: true)
 
         #expect(detents.count == 2)
         #expect(detents.contains(.large))
         #expect(detents.contains(.custom(GiniBottomSheetDetents.LargeCollapseGuardDetent.self)))
+    }
+
+    @Test("Without the guard the half-height detent stands alone")
+    func nonAccessibilitySetWithoutGuardIsHalfOnly() {
+        let detents = GiniBottomSheetDetents.detents(isAccessibilitySize: false,
+                                                     installsCollapseGuard: false)
+
+        #expect(detents == [.fraction(GiniBottomSheetDetents.halfFraction)])
+    }
+
+    @Test("Without the guard .large stands alone")
+    func accessibilitySetWithoutGuardIsLargeOnly() {
+        let detents = GiniBottomSheetDetents.detents(isAccessibilitySize: true,
+                                                     installsCollapseGuard: false)
+
+        #expect(detents == [.large])
+    }
+
+    @Test("Default guard installation follows the running OS")
+    func defaultFollowsRunningOS() {
+        let expectedCount = UISheetPresentationController.needsCollapseGuard ? 2 : 1
+
+        #expect(GiniBottomSheetDetents.detents(isAccessibilitySize: false).count == expectedCount)
+        #expect(GiniBottomSheetDetents.detents(isAccessibilitySize: true).count == expectedCount)
     }
 
     @Test("Half fraction is one half so the guard can mirror it exactly")
@@ -92,8 +120,9 @@ struct GiniBottomSheetDetentsTests {
 
 /**
  Presents a real sheet in a window so SwiftUI bridges the detent set to
- `UISheetPresentationController`, then resolves the bridged detents to prove
- the collapse guard lands on exactly the same height as the real detent.
+ `UISheetPresentationController`, then resolves the bridged detents: on
+ iOS 16 the collapse guard lands on exactly the same height as the real
+ detent; on iOS 17+ the real detent is bridged alone.
  */
 @Suite("View+GiniBottomSheet — presented detents")
 @MainActor
@@ -112,11 +141,9 @@ struct ViewGiniBottomSheetPresentedDetentsTests {
         let detents = try #require(presented.controller.sheetPresentationController?.detents)
         let context = FixedDetentResolutionContext(maximumDetentValue: Constants.maximumDetentValue)
 
-        #expect(detents.count == 2)
-        let collapseGuard = try #require(detents.first?.resolvedValue(in: context))
-        let real = try #require(detents.last?.resolvedValue(in: context))
-        #expect(collapseGuard == real)
-        #expect(collapseGuard == Constants.maximumDetentValue * GiniBottomSheetDetents.halfFraction)
+        try expectBridgedDetents(detents,
+                                 resolveTo: Constants.maximumDetentValue * GiniBottomSheetDetents.halfFraction,
+                                 in: context)
     }
 
     @Test("Accessibility size: guard resolves to the same full height as .large")
@@ -126,11 +153,27 @@ struct ViewGiniBottomSheetPresentedDetentsTests {
         let detents = try #require(presented.controller.sheetPresentationController?.detents)
         let context = FixedDetentResolutionContext(maximumDetentValue: Constants.maximumDetentValue)
 
-        #expect(detents.count == 2)
-        let collapseGuard = try #require(detents.first?.resolvedValue(in: context))
+        try expectBridgedDetents(detents,
+                                 resolveTo: Constants.maximumDetentValue,
+                                 in: context)
+    }
+
+    /**
+     Asserts the bridged detents for the running OS: guard + real detent resolving to the same
+     `expectedHeight` on iOS 16, the real detent alone on iOS 17+.
+     */
+    private func expectBridgedDetents(_ detents: [UISheetPresentationController.Detent],
+                                      resolveTo expectedHeight: CGFloat,
+                                      in context: any UISheetPresentationControllerDetentResolutionContext) throws {
         let real = try #require(detents.last?.resolvedValue(in: context))
-        #expect(collapseGuard == real)
-        #expect(collapseGuard == Constants.maximumDetentValue)
+        #expect(real == expectedHeight)
+        if UISheetPresentationController.needsCollapseGuard {
+            #expect(detents.count == 2)
+            let collapseGuard = try #require(detents.first?.resolvedValue(in: context))
+            #expect(collapseGuard == real)
+        } else {
+            #expect(detents.count == 1)
+        }
     }
 
     /// Keeps the window and host alive for the duration of a test and dismisses on tear-down.
