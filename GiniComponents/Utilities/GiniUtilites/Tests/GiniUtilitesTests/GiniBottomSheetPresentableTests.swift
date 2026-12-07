@@ -72,20 +72,18 @@ struct GiniBottomSheetPresentableTests {
         #expect(presentationController.prefersEdgeAttachedInCompactHeight == !shouldShowInFullScreenInLandscapeMode)
     }
 
-    @Test("configureBottomSheet with large detent installs .large behind a collapse guard")
+    @Test("configureBottomSheet with large detent installs a single .large detent without VoiceOver")
     func configureWithLargeDetentInstallsLargeDetent() throws {
         let sheetController = BottomSheetHostViewController()
 
         sheetController.configureBottomSheet(shouldIncludeLargeDetent: true)
 
         let presentationController = try #require(sheetController.sheetPresentationController)
-        #expect(presentationController.detents.count == 2)
-        #expect(presentationController.detents.first?.identifier == UISheetPresentationController.collapseGuardDetentIdentifier)
+        expectSingleDetentLayout(presentationController)
         #expect(presentationController.detents.last?.identifier == .large)
-        #expect(presentationController.selectedDetentIdentifier == .large)
     }
 
-    @Test("configureBottomSheet with full-screen landscape mode installs .medium behind a collapse guard")
+    @Test("configureBottomSheet with full-screen landscape mode installs a single .medium detent without VoiceOver")
     func configureWithFullScreenLandscapeInstallsMediumDetent() throws {
         let sheetController = BottomSheetHostViewController()
         sheetController.shouldShowInFullScreenInLandscapeMode = true
@@ -93,13 +91,11 @@ struct GiniBottomSheetPresentableTests {
         sheetController.configureBottomSheet(shouldIncludeLargeDetent: false)
 
         let presentationController = try #require(sheetController.sheetPresentationController)
-        #expect(presentationController.detents.count == 2)
-        #expect(presentationController.detents.first?.identifier == UISheetPresentationController.collapseGuardDetentIdentifier)
+        expectSingleDetentLayout(presentationController)
         #expect(presentationController.detents.last?.identifier == .medium)
-        #expect(presentationController.selectedDetentIdentifier == .medium)
     }
 
-    @Test("configureBottomSheet default configuration installs a custom half-screen detent behind a collapse guard")
+    @Test("configureBottomSheet default configuration installs a single custom half-screen detent without VoiceOver")
     func configureDefaultInstallsCustomHalfScreenDetent() throws {
         let sheetController = BottomSheetHostViewController()
         sheetController.shouldShowInFullScreenInLandscapeMode = false
@@ -107,27 +103,87 @@ struct GiniBottomSheetPresentableTests {
         sheetController.configureBottomSheet(shouldIncludeLargeDetent: false)
 
         let presentationController = try #require(sheetController.sheetPresentationController)
-        #expect(presentationController.detents.count == 2)
-        #expect(presentationController.detents.first?.identifier == UISheetPresentationController.collapseGuardDetentIdentifier)
+        expectSingleDetentLayout(presentationController)
         let identifier = try #require(presentationController.detents.last?.identifier)
         #expect(identifier != .medium)
         #expect(identifier != .large)
-        #expect(presentationController.selectedDetentIdentifier == identifier)
     }
 
-    // MARK: - Collapse guard
+    // MARK: - Collapse guard gate (PP-4141 crash on iOS 16, PP-4158 regression on iOS 27)
 
-    @Test("Collapse guard resolves to the same height as the real detent",
+    /// `true` on iOS 16, the only runtime where `needsCollapseGuard` can return `true`.
+    private nonisolated static var isIOS16: Bool {
+        if #available(iOS 17, *) { return false }
+        return true
+    }
+
+    /// Asserts the detent layout `configureBottomSheet` produces on the current runtime. The
+    /// simulator runs without VoiceOver, so the guard is absent and `detents` holds the real detent.
+    private func expectSingleDetentLayout(_ presentationController: UISheetPresentationController) {
+        if UISheetPresentationController.needsCollapseGuard() {
+            #expect(presentationController.detents.count == 2)
+            #expect(presentationController.detents.first?.identifier == UISheetPresentationController.collapseGuardDetentIdentifier)
+        } else {
+            #expect(presentationController.detents.count == 1)
+        }
+    }
+
+    @Test("needsCollapseGuard is true only on iOS 16 with VoiceOver running",
           arguments: [true, false])
-    func collapseGuardMatchesRealDetentHeight(shouldIncludeLargeDetent: Bool) throws {
-        let sheetController = BottomSheetHostViewController()
-        sheetController.configureBottomSheet(shouldIncludeLargeDetent: shouldIncludeLargeDetent)
-        let presentationController = try #require(sheetController.sheetPresentationController)
-        let collapseGuard = try #require(presentationController.detents.first)
-        let real = try #require(presentationController.detents.last)
+    func needsCollapseGuardRequiresIOS16AndVoiceOver(isVoiceOverRunning: Bool) {
+        let needsGuard = UISheetPresentationController.needsCollapseGuard(isVoiceOverRunning: isVoiceOverRunning)
+
+        #expect(needsGuard == (Self.isIOS16 && isVoiceOverRunning))
+    }
+
+    @Test("needsCollapseGuard defaults to the live VoiceOver state")
+    func needsCollapseGuardDefaultFollowsVoiceOver() {
+        let expected = UISheetPresentationController.needsCollapseGuard(isVoiceOverRunning: UIAccessibility.isVoiceOverRunning)
+
+        #expect(UISheetPresentationController.needsCollapseGuard() == expected)
+    }
+
+    // MARK: - setSingleDetent without guard (iOS 17+, or VoiceOver off)
+
+    @Test("setSingleDetent without the guard installs only the real detent and leaves the selection untouched")
+    func setSingleDetentWithoutGuardInstallsSingleDetent() {
+        let presentationController = UISheetPresentationController(presentedViewController: UIViewController(),
+                                                                   presenting: nil)
+
+        presentationController.setSingleDetent(.large(), installsCollapseGuard: false)
+
+        #expect(presentationController.detents.count == 1)
+        #expect(presentationController.detents.first?.identifier == .large)
+        #expect(presentationController.selectedDetentIdentifier == nil)
+    }
+
+    // MARK: - setSingleDetent with guard (iOS 16 + VoiceOver)
+
+    @Test("setSingleDetent with the guard installs it in front of the real detent and selects the real detent")
+    func setSingleDetentWithGuardInstallsCollapseGuard() {
+        let presentationController = UISheetPresentationController(presentedViewController: UIViewController(),
+                                                                   presenting: nil)
+
+        presentationController.setSingleDetent(.large(), installsCollapseGuard: true)
+
+        #expect(presentationController.detents.count == 2)
+        #expect(presentationController.detents.first?.identifier == UISheetPresentationController.collapseGuardDetentIdentifier)
+        #expect(presentationController.detents.last?.identifier == .large)
+        #expect(presentationController.selectedDetentIdentifier == .large)
+    }
+
+    @Test("Collapse guard resolves to the same height as the real detent")
+    func collapseGuardMatchesRealDetentHeight() throws {
+        let presentationController = UISheetPresentationController(presentedViewController: UIViewController(),
+                                                                   presenting: nil)
+        let real = UISheetPresentationController.Detent.custom { context in context.maximumDetentValue / 2 }
         let context = FixedDetentResolutionContext(maximumDetentValue: 800)
 
+        presentationController.setSingleDetent(real, installsCollapseGuard: true)
+
+        let collapseGuard = try #require(presentationController.detents.first)
         #expect(collapseGuard.resolvedValue(in: context) == real.resolvedValue(in: context))
+        #expect(collapseGuard.resolvedValue(in: context) == 400)
     }
 
     @Test("Collapse guard falls back to the maximum detent value when the real detent is inactive")
@@ -137,7 +193,7 @@ struct GiniBottomSheetPresentableTests {
         let inactive = UISheetPresentationController.Detent.custom(identifier: .init("inactive")) { _ in nil }
         let context = FixedDetentResolutionContext(maximumDetentValue: 640)
 
-        presentationController.setSingleDetent(inactive)
+        presentationController.setSingleDetent(inactive, installsCollapseGuard: true)
 
         #expect(presentationController.detents.first?.resolvedValue(in: context) == 640)
     }
@@ -152,9 +208,8 @@ struct GiniBottomSheetPresentableTests {
         sheetController.updateBottomSheetHeight(300)
 
         let presentationController = try #require(sheetController.sheetPresentationController)
-        #expect(presentationController.detents.count == 2)
+        expectSingleDetentLayout(presentationController)
         let expectedIdentifier = UISheetPresentationController.Detent.Identifier("customHeight")
-        #expect(presentationController.detents.first?.identifier == UISheetPresentationController.collapseGuardDetentIdentifier)
         #expect(presentationController.detents.last?.identifier == expectedIdentifier)
         #expect(presentationController.selectedDetentIdentifier == expectedIdentifier)
         let context = FixedDetentResolutionContext(maximumDetentValue: 800)
