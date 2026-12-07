@@ -60,7 +60,13 @@ reproduced on iOS 16, so the guard is now installed only when both hold:
   set follows VoiceOver toggles while the host view is alive.
 - The `.accessibilityElement(children: .contain)` +
   `.accessibilityScrollAction` pair that consumes VoiceOver page scroll is
-  applied under the same gate (`VoiceOverPageScrollGuardModifier`).
+  applied on iOS 16 regardless of VoiceOver state
+  (`VoiceOverPageScrollGuardModifier`). Gating it on the live VoiceOver
+  state would flip a conditional branch while the sheet is open and give
+  the content a new structural identity, resetting `IBANSelectionSheet`'s
+  validation and scroll `@State`. The no-op handler is harmless without
+  VoiceOver; only the detent set stays VoiceOver-gated, since
+  `presentationDetents` takes a value and does not change identity.
 - Tests pin both branches explicitly via the parameter plus the
   runtime-following default (`GiniBottomSheetPresentableTests`,
   `ViewGiniBottomSheetTests`).

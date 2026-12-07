@@ -77,7 +77,7 @@ private struct GiniBottomSheetModifier<SheetContent: View>: ViewModifier {
                                                                 installsCollapseGuard: installsCollapseGuard))
             .presentationDragIndicator(.hidden)
             .modifier(SheetBackgroundModifier(color: backgroundColor.swiftUIColor()))
-            .modifier(VoiceOverPageScrollGuardModifier(isActive: installsCollapseGuard))
+            .modifier(VoiceOverPageScrollGuardModifier())
         }
     }
 
@@ -102,22 +102,24 @@ private struct GiniBottomSheetModifier<SheetContent: View>: ViewModifier {
 }
 
 /**
- Consumes VoiceOver's three-finger page scroll at the sheet root while the collapse guard is
- installed (iOS 16 with VoiceOver running); otherwise leaves the content untouched so the
- accessibility tree matches the pre-PP-4141 sheet.
+ Consumes VoiceOver's three-finger page scroll at the sheet root on iOS 16; on iOS 17 and later it
+ leaves the content untouched so the accessibility tree matches the pre-PP-4141 sheet.
+ The branch depends on the OS version only, never on the live VoiceOver state: a condition that
+ flips while the sheet is open would give the content a new structural identity and reset its
+ `@State` (validation error, scroll position). The no-op scroll handler is harmless without
+ VoiceOver, and the detent set stays VoiceOver-gated because `presentationDetents` takes a value.
  */
 private struct VoiceOverPageScrollGuardModifier: ViewModifier {
-    let isActive: Bool
 
     func body(content: Content) -> some View {
-        if isActive {
+        if #available(iOS 17, *) {
+            content
+        } else {
             // `.contain` keeps every child element and guarantees a
             // container node that owns the scroll action on iOS 16.
             content
                 .accessibilityElement(children: .contain)
                 .accessibilityScrollAction(GiniBottomSheetDetents.consumeVoiceOverPageScroll)
-        } else {
-            content
         }
     }
 }
@@ -162,8 +164,7 @@ enum GiniBottomSheetDetents {
     }
 
     /**
-     Consumes VoiceOver's three-finger page scroll at the sheet root while the collapse guard is
-     installed (iOS 16 with VoiceOver running).
+     Consumes VoiceOver's three-finger page scroll at the sheet root on iOS 16.
 
      The sheet has one real detent (plus a same-height collapse guard), so
      there is nothing to resize to.
