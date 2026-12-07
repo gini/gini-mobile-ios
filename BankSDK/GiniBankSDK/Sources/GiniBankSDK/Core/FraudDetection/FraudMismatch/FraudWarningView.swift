@@ -239,7 +239,7 @@ struct FraudWarningView: View {
 
     private func detectedIBANsHeader(scheme: GiniColorScheme) -> some View {
         Text(viewModel.ibansHeader)
-            .font(Font(giniFont: FraudWarningFonts.font(.headline)))
+            .font(Font(giniFont: FraudWarningFonts.font(.body)).weight(.semibold))
             .foregroundStyle(scheme.text.primary.swiftUIColor())
             .accessibilityAddTraits(.isHeader)
     }
