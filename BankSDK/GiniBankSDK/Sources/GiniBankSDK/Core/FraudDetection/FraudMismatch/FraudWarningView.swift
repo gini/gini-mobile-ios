@@ -280,10 +280,15 @@ struct FraudWarningView: View {
         let layout: AnyLayout = useHorizontal
             ? AnyLayout(HStackLayout(spacing: Constants.buttonSpacing))
             : AnyLayout(VStackLayout(spacing: Constants.buttonSpacing))
+        /// `fixedSize(vertical:)` sizes the row to its tallest label, and
+        /// `ctaLabel`'s `maxHeight: .infinity` lets the shorter button fill
+        /// that height, so a wrapped Cancel next to a one-line Proceed keeps
+        /// both buttons equally tall at accessibility sizes.
         return layout {
             cancelButton
             proceedButton
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     /**
@@ -308,20 +313,36 @@ struct FraudWarningView: View {
      */
     private var cancelButton: some View {
         Button(action: onCancel) {
-            Text(viewModel.cancelCTA)
-                .font(Font(giniFont: FraudWarningFonts.font(.bodyBold)))
-                .frame(maxWidth: .infinity, minHeight: Constants.buttonMinHeight)
+            ctaLabel(viewModel.cancelCTA)
         }
         .buttonStyle(GiniButtonStyle(GiniBankConfiguration.shared.primaryButtonConfiguration))
     }
 
     private var proceedButton: some View {
         Button(action: onProceed) {
-            Text(viewModel.proceedCTA)
-                .font(Font(giniFont: FraudWarningFonts.font(.bodyBold)))
-                .frame(maxWidth: .infinity, minHeight: Constants.buttonMinHeight)
+            ctaLabel(viewModel.proceedCTA)
         }
         .buttonStyle(GiniButtonStyle(GiniBankConfiguration.shared.secondaryButtonConfiguration))
+    }
+
+    /**
+     Shared CTA label. `GiniButtonStyle` paints the background on the label's
+     bounds, so the inner margin has to live here: horizontal padding keeps
+     wrapped text off the button edges, vertical padding keeps ascenders
+     (the "Ü" in "Überweisung") clear of the top edge once the label is taller
+     than `buttonMinHeight`. `fixedSize(vertical:)` guarantees multi-line
+     wrapping instead of truncation at accessibility sizes.
+     */
+    private func ctaLabel(_ title: String) -> some View {
+        Text(title)
+            .font(Font(giniFont: FraudWarningFonts.font(.bodyBold)))
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, Constants.buttonHorizontalPadding)
+            .padding(.vertical, Constants.buttonVerticalPadding)
+            .frame(maxWidth: .infinity,
+                   minHeight: Constants.buttonMinHeight,
+                   maxHeight: .infinity)
     }
 
     private enum Constants {
@@ -349,6 +370,10 @@ struct FraudWarningView: View {
         static let titleToSubtitleSpacing: CGFloat = 12
         static let buttonSpacing: CGFloat = 12
         static let buttonMinHeight: CGFloat = 50
+        /** Inner margin between the CTA text and the button's leading/trailing edge. */
+        static let buttonHorizontalPadding: CGFloat = 16
+        /** Inner margin above/below the CTA text; only visible once the label outgrows `buttonMinHeight`. */
+        static let buttonVerticalPadding: CGFloat = 8
 
         static let iconBackgroundSize: CGFloat = 50
 
