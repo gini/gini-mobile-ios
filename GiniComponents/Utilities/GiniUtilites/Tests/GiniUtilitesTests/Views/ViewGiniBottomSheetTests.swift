@@ -13,14 +13,16 @@ import UIKit
 private let testBackgroundColor = GiniColor(lightModeColor: .clear, darkModeColor: .clear)
 private let testGrabberColor = GiniColor(lightModeColor: .clear, darkModeColor: .clear)
 
-/// Returns false on iOS 26+ because the SwiftUI presentation hosting
-/// controller populates its accessibility tree lazily, and a headless
-/// CI simulator without VoiceOver never completes that materialization;
-/// the walker returns nil for both the opt-in and the opt-out cases.
-/// True everywhere else — iOS 15–18 simulator, physical device, etc.
-///
-/// Non-isolated so it can be referenced from Swift Testing's Sendable
-/// `.enabled(if:)` autoclosure parameter from a `@MainActor` suite.
+/**
+ Returns false on iOS 26+ because the SwiftUI presentation hosting
+ controller populates its accessibility tree lazily, and a headless
+ CI simulator without VoiceOver never completes that materialization;
+ the walker returns nil for both the opt-in and the opt-out cases.
+ True everywhere else — iOS 15–18 simulator, physical device, etc.
+
+ Non-isolated so it can be referenced from Swift Testing's Sendable
+ `.enabled(if:)` autoclosure parameter from a `@MainActor` suite.
+ */
 private func swiftUIAccessibilityBridgeTestable() -> Bool {
     if #available(iOS 26, *) {
         return false
@@ -306,7 +308,6 @@ struct ViewGiniBottomSheetGrabberAccessibilityTests {
         #expect(findGrabberElement(in: presented.controller.view) == nil,
                 "Control case: no caller opted in, so no accessibility element should carry the grabber label")
     }
-
 
     private struct PresentedSheet {
         let window: UIWindow
