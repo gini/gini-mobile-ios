@@ -126,12 +126,21 @@ private struct GiniBottomSheetModifier<SheetContent: View>: ViewModifier {
     @ViewBuilder
     private var grabber: some View {
         if let grabberAccessibility {
-            Button(action: grabberAccessibility.onTap) {
-                grabberCapsule
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(grabberAccessibility.label)
-            .accessibilityHint(grabberAccessibility.hint)
+            grabberCapsule
+                .overlay(alignment: .bottom) {
+                    // Overlay sits outside layout, so the 60×44 hit frame
+                    // extends UP into sheet chrome, never DOWN into
+                    // sheetContent().
+                    Button(action: grabberAccessibility.onTap) {
+                        Color.clear
+                            .frame(width: GiniBottomSheetConstants.grabberHitAreaWidth,
+                                   height: GiniBottomSheetConstants.grabberHitAreaHeight)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(grabberAccessibility.label)
+                    .accessibilityHint(grabberAccessibility.hint)
+                }
         } else {
             grabberCapsule
                 .accessibility(hidden: true)
@@ -235,6 +244,13 @@ enum GiniBottomSheetDetents {
 private enum GiniBottomSheetConstants {
     static let grabberWidth: CGFloat = 36
     static let grabberHeight: CGFloat = 5
+    /// Hit / accessibility frame around the visible 36×5 capsule when the
+    /// grabber is rendered as an interactive Button (opt-in path). Matches
+    /// `PaymentReviewContentView.landscapeGrabberCapsule` — 60pt wide × 44pt
+    /// tall covers Apple's 44pt minimum touch target with comfortable
+    /// horizontal padding.
+    static let grabberHitAreaWidth: CGFloat = 60
+    static let grabberHitAreaHeight: CGFloat = 44
     static let grabberTopPadding: CGFloat = 5
     static let grabberBottomPadding: CGFloat = 8
 }
