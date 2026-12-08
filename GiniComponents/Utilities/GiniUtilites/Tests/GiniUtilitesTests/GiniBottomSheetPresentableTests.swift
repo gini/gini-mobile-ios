@@ -113,14 +113,18 @@ struct GiniBottomSheetPresentableTests {
 
     // MARK: - Collapse guard gate
 
-    /// `true` on iOS 16, the only runtime where the collapse guard is installed.
+    /**
+     `true` on iOS 16, the only runtime where the collapse guard is installed.
+     */
     private nonisolated static var isIOS16: Bool {
         if #available(iOS 17, *) { return false }
         return true
     }
 
-    /// Asserts the detent layout `configureBottomSheet` produces on the current runtime:
-    /// `[collapseGuard, real]` on iOS 16, `[real]` on iOS 17 and later.
+    /**
+     Asserts the detent layout `configureBottomSheet` produces on the current runtime:
+     `[collapseGuard, real]` on iOS 16, `[real]` on iOS 17 and later.
+     */
     private func expectSingleDetentLayout(_ presentationController: UISheetPresentationController) {
         if UISheetPresentationController.needsCollapseGuard {
             #expect(presentationController.detents.count == 2)

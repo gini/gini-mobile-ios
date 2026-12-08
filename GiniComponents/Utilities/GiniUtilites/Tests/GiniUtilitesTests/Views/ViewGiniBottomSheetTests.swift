@@ -135,7 +135,9 @@ struct ViewGiniBottomSheetPresentedDetentsTests {
         #expect(collapseGuard == Constants.maximumDetentValue * heightFraction)
     }
 
-    /// Keeps the window and host alive for the duration of a test and dismisses on tear-down.
+    /**
+     Keeps the window and host alive for the duration of a test and dismisses on tear-down.
+     */
     private struct PresentedSheet {
         let window: UIWindow
         let host: UIHostingController<AnyView>
@@ -147,8 +149,10 @@ struct ViewGiniBottomSheetPresentedDetentsTests {
         }
     }
 
-    /// Hosts `.giniBottomSheet(isPresented: true)` in a key window and pumps the
-    /// main run loop until UIKit has presented the sheet.
+    /**
+     Hosts `.giniBottomSheet(isPresented: true)` in a key window and pumps the
+     main run loop until UIKit has presented the sheet.
+     */
     private func presentSheet(dynamicTypeSize: DynamicTypeSize) throws -> PresentedSheet {
         let root = Color.clear
             .giniBottomSheet(isPresented: .constant(true),

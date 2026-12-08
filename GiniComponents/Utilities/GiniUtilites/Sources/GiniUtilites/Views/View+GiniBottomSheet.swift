@@ -105,8 +105,8 @@ private struct VoiceOverPageScrollGuardModifier: ViewModifier {
         if #available(iOS 17, *) {
             content
         } else {
-            // `.contain` keeps every child element and guarantees a
-            // container node that owns the scroll action on iOS 16.
+            /// `.contain` keeps every child element and guarantees a
+            /// container node that owns the scroll action on iOS 16.
             content
                 .accessibilityElement(children: .contain)
                 .accessibilityScrollAction(GiniBottomSheetDetents.consumeVoiceOverPageScroll)
