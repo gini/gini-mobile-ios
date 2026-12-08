@@ -158,6 +158,10 @@
 "ginibank.fraud.protect.a11y.expanded" = "Erweitert";
 "ginibank.fraud.protect.a11y.collapsed" = "Reduziert";
 
+// MARK: - Fraud prevention — bottom sheet grabber
+"ginibank.fraud.sheet.grabber.label" = "Griff";
+"ginibank.fraud.sheet.grabber.hint" = "Zweimal tippen zum Schließen";
+
 // MARK: - Fraud prevention — IBAN selection sheet
 "ginibank.fraud.iban.selection.title" = "Wählen Sie eine IBAN aus, um fortzufahren";
 "ginibank.fraud.iban.selection.footer.hint" = "Sie können die IBAN im nächsten Schritt noch prüfen.";
