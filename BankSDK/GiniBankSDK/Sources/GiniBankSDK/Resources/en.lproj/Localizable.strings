@@ -165,7 +165,7 @@
 "ginibank.fraud.protect.a11y.collapsed" = "Collapsed";
 
 // MARK: - Fraud prevention — bottom sheet grabber
-"ginibank.fraud.sheet.grabber.label" = "Drag handle";
+"ginibank.fraud.sheet.grabber.label" = "Sheet handle";
 "ginibank.fraud.sheet.grabber.hint" = "Double tap to close";
 
 // MARK: - Fraud prevention — IBAN selection sheet

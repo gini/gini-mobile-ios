@@ -310,7 +310,7 @@ struct ViewGiniBottomSheetGrabberAccessibilityTests {
     private enum Constants {
         static let presentationTimeout: TimeInterval = 2
         static let runLoopStep: TimeInterval = 0.05
-        static let grabberLabel = "Drag handle"
+        static let grabberLabel = "Sheet handle"
         static let grabberHint = "Double tap to close"
     }
 

@@ -34,7 +34,7 @@ End-to-end manual repro (for the before/after screen reader check):
 4. Tap *Proceed* to reveal the IBAN selection sheet.
 5. Swipe left/right across the top edge of the sheet.
 
-Before the fix: VO skips the capsule. After the fix on the fraud-warning path: VO announces *"Drag handle. Double tap to close."* and dismisses the sheet on double tap.
+Before the fix: VO skips the capsule. After the fix on the fraud-warning path: VO announces *"Sheet handle. Double tap to close."* and dismisses the sheet on double tap.
 
 ## Root cause
 
@@ -97,4 +97,4 @@ SwiftUI accessibility assertions via `UIAccessibility` + the hosted view's desce
 
 ## Open questions
 
-- Hint wording. Current proposal: *"Double tap to close"* (English) / *"Zweimal tippen zum Schließen"* (German), matching the PaymentReview pattern used elsewhere in the repo. If Valentina has a preferred phrasing from CAAT / BFSG review, the strings are the only diff to reword.
+- Label wording. Landed on *"Sheet handle"* / *"Griff"* after review feedback: `accessibilityLabel` should identify the element (HIG convention), not the gesture — so verb-free "Sheet handle" over the earlier "Drag handle" / "Ziehgriff". Hint stays *"Double tap to close"* / *"Zweimal tippen zum Schließen"* since that is the only gesture a VoiceOver-focused control supports. If Valentina / CAAT prefer different wording after the simulator review, the strings are the only diff to reword.
