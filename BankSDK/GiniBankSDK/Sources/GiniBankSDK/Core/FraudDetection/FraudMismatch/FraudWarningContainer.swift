@@ -28,9 +28,21 @@ struct FraudWarningContainer: View {
             .giniBottomSheet(isPresented: $isShowingPicker,
                              backgroundColor: scheme.background.secondary,
                              grabberColor: scheme.placeholder.background,
-                             onDismiss: resetPickerSelection) {
+                             onDismiss: resetPickerSelection,
+                             grabberAccessibility: pickerGrabberAccessibility) {
                 pickerSheet
             }
+    }
+
+    /**
+     VoiceOver affordance for the IBAN picker sheet's grabber. Label
+     and hint come from the shared Bank SDK strings; `onTap` collapses
+     the sheet, mirroring what drag-to-dismiss does for sighted users.
+     */
+    private var pickerGrabberAccessibility: GrabberAccessibility {
+        GrabberAccessibility(label: Self.localized("ginibank.fraud.sheet.grabber.label"),
+                             hint: Self.localized("ginibank.fraud.sheet.grabber.hint"),
+                             onTap: { isShowingPicker = false })
     }
 
     @ViewBuilder

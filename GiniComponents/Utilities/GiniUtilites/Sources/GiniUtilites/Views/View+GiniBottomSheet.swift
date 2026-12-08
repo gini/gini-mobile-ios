@@ -7,6 +7,33 @@
 import SwiftUI
 import UIKit
 
+/**
+ Accessibility affordance for the sheet's custom drag indicator.
+
+ Supplying this to `giniBottomSheet(...)` renders the grabber as a
+ tappable VoiceOver element with `label` + `hint`; double-tapping the
+ grabber calls `onTap`. When the parameter is `nil` the grabber stays
+ decorative (`.accessibility(hidden: true)`), preserving the original
+ behaviour for callers that have not opted in.
+
+ The caller supplies `onTap` explicitly because flipping `isPresented`
+ to `false` is usually paired with caller-side cleanup (selection
+ reset, view-model state teardown) the modifier cannot assume.
+ */
+public struct GrabberAccessibility {
+    public let label: String
+    public let hint: String
+    public let onTap: () -> Void
+
+    public init(label: String,
+                hint: String,
+                onTap: @escaping () -> Void) {
+        self.label = label
+        self.hint = hint
+        self.onTap = onTap
+    }
+}
+
 public extension View {
 
     /**
@@ -37,17 +64,22 @@ public extension View {
        - onDismiss: Called when the sheet is dismissed for any reason;
          matches SwiftUI's `.sheet(isPresented:onDismiss:content:)`
          semantics.
+       - grabberAccessibility: Optional VoiceOver affordance for the
+         grabber. `nil` keeps the grabber decorative; a value renders it
+         as a tappable element with label, hint and `onTap` dismiss.
        - content: The sheet body.
      */
     func giniBottomSheet<Content: View>(isPresented: Binding<Bool>,
                                         backgroundColor: GiniColor,
                                         grabberColor: GiniColor,
                                         onDismiss: (() -> Void)? = nil,
+                                        grabberAccessibility: GrabberAccessibility? = nil,
                                         @ViewBuilder content: @escaping () -> Content) -> some View {
         modifier(GiniBottomSheetModifier(isPresented: isPresented,
                                          backgroundColor: backgroundColor,
                                          grabberColor: grabberColor,
                                          onDismiss: onDismiss,
+                                         grabberAccessibility: grabberAccessibility,
                                          sheetContent: content))
     }
 }
@@ -58,6 +90,7 @@ private struct GiniBottomSheetModifier<SheetContent: View>: ViewModifier {
     let backgroundColor: GiniColor
     let grabberColor: GiniColor
     let onDismiss: (() -> Void)?
+    let grabberAccessibility: GrabberAccessibility?
     let sheetContent: () -> SheetContent
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -82,11 +115,30 @@ private struct GiniBottomSheetModifier<SheetContent: View>: ViewModifier {
      Custom replacement for the system `.presentationDragIndicator(.visible)`
      capsule so the color comes from `grabberColor`. Dimensions match
      Apple's standard drag indicator (36×5pt with a 5pt top gap) so the
-     tap-target affordance reads as native. Marked accessibility-hidden —
-     drag-to-dismiss is handled by the sheet itself, and VoiceOver users
-     invoke dismiss via the sheet gesture, not the grabber glyph.
+     tap-target affordance reads as native.
+
+     When `grabberAccessibility` is supplied the capsule is wrapped in a
+     `Button` carrying `label` + `hint` so VoiceOver can focus it and
+     double-tap dismiss (matches the PaymentReview landscape grabber).
+     Otherwise it stays decorative (`.accessibility(hidden: true)`) —
+     drag-to-dismiss and scrim tap still work either way.
      */
+    @ViewBuilder
     private var grabber: some View {
+        if let grabberAccessibility {
+            Button(action: grabberAccessibility.onTap) {
+                grabberCapsule
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(grabberAccessibility.label)
+            .accessibilityHint(grabberAccessibility.hint)
+        } else {
+            grabberCapsule
+                .accessibility(hidden: true)
+        }
+    }
+
+    private var grabberCapsule: some View {
         Capsule()
             .fill(grabberColor.swiftUIColor())
             .frame(width: GiniBottomSheetConstants.grabberWidth,
@@ -94,7 +146,6 @@ private struct GiniBottomSheetModifier<SheetContent: View>: ViewModifier {
             .padding(.top, GiniBottomSheetConstants.grabberTopPadding)
             .padding(.bottom, GiniBottomSheetConstants.grabberBottomPadding)
             .frame(maxWidth: .infinity)
-            .accessibility(hidden: true)
     }
 }
 

@@ -50,6 +50,63 @@ struct ViewGiniBottomSheetTests {
             Color.clear
         }
     }
+
+    @Test("Modifier accepts an optional grabberAccessibility payload")
+    func modifierAcceptsGrabberAccessibility() {
+        let isPresented = Binding<Bool>.constant(false)
+        let a11y = GrabberAccessibility(label: "Drag handle",
+                                        hint: "Double tap to close",
+                                        onTap: { })
+        _ = EmptyView().giniBottomSheet(isPresented: isPresented,
+                                        backgroundColor: testBackgroundColor,
+                                        grabberColor: testGrabberColor,
+                                        grabberAccessibility: a11y) {
+            Text("sheet content")
+        }
+    }
+
+    @Test("Modifier defaults grabberAccessibility to nil when omitted")
+    func modifierDefaultsGrabberAccessibilityToNil() {
+        let isPresented = Binding<Bool>.constant(false)
+        _ = EmptyView().giniBottomSheet(isPresented: isPresented,
+                                        backgroundColor: testBackgroundColor,
+                                        grabberColor: testGrabberColor,
+                                        onDismiss: { }) {
+            Color.clear
+        }
+    }
+}
+
+/**
+ Pins the shape of the `GrabberAccessibility` payload that opts a sheet's
+ grabber into VoiceOver: label and hint are read back, and the stored
+ `onTap` closure fires on invocation (PP-4162).
+ */
+@Suite("View+GiniBottomSheet — GrabberAccessibility")
+struct GrabberAccessibilityTests {
+
+    @Test("Init stores label and hint")
+    func initStoresLabelAndHint() {
+        let a11y = GrabberAccessibility(label: "Drag handle",
+                                        hint: "Double tap to close",
+                                        onTap: { })
+
+        #expect(a11y.label == "Drag handle")
+        #expect(a11y.hint == "Double tap to close")
+    }
+
+    @Test("onTap fires the supplied closure")
+    func onTapFiresClosure() {
+        var tapCount = 0
+        let a11y = GrabberAccessibility(label: "L",
+                                        hint: "H",
+                                        onTap: { tapCount += 1 })
+
+        a11y.onTap()
+        a11y.onTap()
+
+        #expect(tapCount == 2)
+    }
 }
 
 /**
@@ -236,5 +293,129 @@ struct ViewGiniBottomSheetRenderingTests {
         window.isHidden = false
         hosting.view.setNeedsLayout()
         hosting.view.layoutIfNeeded()
+    }
+}
+
+/**
+ Presents a real sheet in a window and walks its view hierarchy for
+ VoiceOver elements. Proves the custom grabber is exposed to VoiceOver
+ as a tappable element with the supplied label + hint when the caller
+ passes `grabberAccessibility`, and stays accessibility-hidden when it
+ does not.
+ */
+@Suite("View+GiniBottomSheet — grabber accessibility exposure")
+@MainActor
+struct ViewGiniBottomSheetGrabberAccessibilityTests {
+
+    private enum Constants {
+        static let presentationTimeout: TimeInterval = 2
+        static let runLoopStep: TimeInterval = 0.05
+        static let grabberLabel = "Drag handle"
+        static let grabberHint = "Double tap to close"
+    }
+
+    @Test("Grabber is exposed as a VoiceOver element with label and hint when grabberAccessibility is supplied")
+    func grabberExposedWhenOptedIn() throws {
+        let a11y = GrabberAccessibility(label: Constants.grabberLabel,
+                                        hint: Constants.grabberHint,
+                                        onTap: { })
+        let presented = try presentSheet(grabberAccessibility: a11y)
+        defer { presented.tearDown() }
+
+        let labels = collectAccessibilityLabels(from: presented.controller.view)
+        let hints = collectAccessibilityHints(from: presented.controller.view)
+
+        #expect(labels.contains(Constants.grabberLabel),
+                "Expected the grabber to expose label '\(Constants.grabberLabel)' — VoiceOver would otherwise skip it")
+        #expect(hints.contains(Constants.grabberHint),
+                "Expected the grabber to expose hint '\(Constants.grabberHint)' — the double-tap affordance would otherwise be silent")
+    }
+
+    @Test("Grabber label is absent when grabberAccessibility is not supplied")
+    func grabberHiddenByDefault() throws {
+        let presented = try presentSheet(grabberAccessibility: nil)
+        defer { presented.tearDown() }
+
+        let labels = collectAccessibilityLabels(from: presented.controller.view)
+
+        #expect(!labels.contains(Constants.grabberLabel),
+                "Control case: no caller opted in, so the grabber label must not appear in the accessibility tree")
+    }
+
+    private struct PresentedSheet {
+        let window: UIWindow
+        let host: UIHostingController<AnyView>
+        let controller: UIViewController
+
+        func tearDown() {
+            host.dismiss(animated: false)
+            window.isHidden = true
+        }
+    }
+
+    private func presentSheet(grabberAccessibility: GrabberAccessibility?) throws -> PresentedSheet {
+        let root = Color.clear
+            .giniBottomSheet(isPresented: .constant(true),
+                             backgroundColor: testBackgroundColor,
+                             grabberColor: testGrabberColor,
+                             grabberAccessibility: grabberAccessibility) {
+                Text("sheet content")
+            }
+        let host = UIHostingController(rootView: AnyView(root))
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        host.view.layoutIfNeeded()
+
+        let deadline = Date().addingTimeInterval(Constants.presentationTimeout)
+        while host.presentedViewController == nil && Date() < deadline {
+            RunLoop.main.run(until: Date().addingTimeInterval(Constants.runLoopStep))
+        }
+        let controller = try #require(host.presentedViewController)
+        return PresentedSheet(window: window, host: host, controller: controller)
+    }
+
+    private func collectAccessibilityLabels(from view: UIView) -> Set<String> {
+        var out: Set<String> = []
+        walkAccessibility(view) { element in
+            if let label = element.accessibilityLabel, !label.isEmpty {
+                out.insert(label)
+            }
+        }
+        return out
+    }
+
+    private func collectAccessibilityHints(from view: UIView) -> Set<String> {
+        var out: Set<String> = []
+        walkAccessibility(view) { element in
+            if let hint = element.accessibilityHint, !hint.isEmpty {
+                out.insert(hint)
+            }
+        }
+        return out
+    }
+
+    /// Recursively visits every `UIAccessibilityElement` and every `UIView`
+    /// descendant, including synthetic SwiftUI accessibility children surfaced
+    /// via `accessibilityElements`.
+    private func walkAccessibility(_ root: AnyObject, visit: (NSObject) -> Void) {
+        var stack: [AnyObject] = [root]
+        var seen: Set<ObjectIdentifier> = []
+        while let current = stack.popLast() {
+            let id = ObjectIdentifier(current)
+            if seen.contains(id) { continue }
+            seen.insert(id)
+
+            if let element = current as? NSObject {
+                visit(element)
+            }
+            if let container = current as? NSObject,
+               let elements = container.value(forKey: "accessibilityElements") as? [AnyObject] {
+                stack.append(contentsOf: elements)
+            }
+            if let view = current as? UIView {
+                stack.append(contentsOf: view.subviews as [AnyObject])
+            }
+        }
     }
 }
