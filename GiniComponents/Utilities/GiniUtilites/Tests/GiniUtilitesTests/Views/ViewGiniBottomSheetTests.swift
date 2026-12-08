@@ -246,6 +246,10 @@ struct ViewGiniBottomSheetGrabberAccessibilityTests {
     private enum Constants {
         static let presentationTimeout: TimeInterval = 2
         static let runLoopStep: TimeInterval = 0.05
+        /// Fixed cycles pumped after sheet presentation so SwiftUI
+        /// finishes building the a11y tree. 40 × 0.05 s ≈ 2 s — enough
+        /// for iOS 26's async presentation hosting controller to settle.
+        static let layoutSettleCycles = 40
         static let grabberLabel = "Sheet handle"
         static let grabberHint = "Double tap to close"
     }
@@ -259,7 +263,7 @@ struct ViewGiniBottomSheetGrabberAccessibilityTests {
         let presented = try presentSheet(grabberAccessibility: a11y)
         defer { presented.tearDown() }
 
-        let element = try #require(findGrabberElement(in: presented.controller.view),
+        let element = try #require(waitForGrabberElement(in: presented.controller.view),
                                    "One exposed accessibility element must carry the grabber label — a hidden descendant holding the string does not count")
 
         #expect(element.accessibilityLabel == Constants.grabberLabel)
@@ -309,12 +313,45 @@ struct ViewGiniBottomSheetGrabberAccessibilityTests {
         window.makeKeyAndVisible()
         host.view.layoutIfNeeded()
 
-        let deadline = Date().addingTimeInterval(Constants.presentationTimeout)
-        while host.presentedViewController == nil && Date() < deadline {
+        let presentDeadline = Date().addingTimeInterval(Constants.presentationTimeout)
+        while host.presentedViewController == nil && Date() < presentDeadline {
             RunLoop.main.run(until: Date().addingTimeInterval(Constants.runLoopStep))
         }
         let controller = try #require(host.presentedViewController)
+
+        /// iOS 26's SwiftUI presentation hosting controller leaves its
+        /// inner HostingView at zero bounds until the system finishes
+        /// the presentation animation, which the test environment never
+        /// progresses. Force the presented view to the window's size
+        /// and pump a settle period so SwiftUI finishes building the
+        /// accessibility tree before the walker runs.
+        if controller.view.bounds.isEmpty {
+            controller.view.frame = window.bounds
+        }
+        for _ in 0..<Constants.layoutSettleCycles {
+            RunLoop.main.run(until: Date().addingTimeInterval(Constants.runLoopStep))
+            window.layoutIfNeeded()
+            controller.view.setNeedsLayout()
+            controller.view.layoutIfNeeded()
+        }
+
         return PresentedSheet(window: window, host: host, controller: controller)
+    }
+
+    /**
+     Polls `findGrabberElement(in:)` on every run-loop step until it
+     returns a non-nil element or the timeout elapses. Covers iOS 26's
+     SwiftUI accessibility tree populating a few cycles after layout.
+     */
+    private func waitForGrabberElement(in root: UIView) -> NSObject? {
+        let deadline = Date().addingTimeInterval(Constants.presentationTimeout)
+        while Date() < deadline {
+            if let found = findGrabberElement(in: root) {
+                return found
+            }
+            RunLoop.main.run(until: Date().addingTimeInterval(Constants.runLoopStep))
+        }
+        return findGrabberElement(in: root)
     }
 
     /**
