@@ -314,32 +314,38 @@ struct ViewGiniBottomSheetGrabberAccessibilityTests {
         static let grabberHint = "Double tap to close"
     }
 
-    @Test("Grabber is exposed as a VoiceOver element with label and hint when grabberAccessibility is supplied")
+    @Test("Grabber is exposed as a VoiceOver button that activates onTap when grabberAccessibility is supplied")
     func grabberExposedWhenOptedIn() throws {
+        var tapCount = 0
         let a11y = GrabberAccessibility(label: Constants.grabberLabel,
                                         hint: Constants.grabberHint,
-                                        onTap: { })
+                                        onTap: { tapCount += 1 })
         let presented = try presentSheet(grabberAccessibility: a11y)
         defer { presented.tearDown() }
 
-        let labels = collectAccessibilityLabels(from: presented.controller.view)
-        let hints = collectAccessibilityHints(from: presented.controller.view)
+        let element = try #require(findGrabberElement(in: presented.controller.view),
+                                   "One exposed accessibility element must carry the grabber label — a hidden descendant holding the string does not count")
 
-        #expect(labels.contains(Constants.grabberLabel),
-                "Expected the grabber to expose label '\(Constants.grabberLabel)' — VoiceOver would otherwise skip it")
-        #expect(hints.contains(Constants.grabberHint),
-                "Expected the grabber to expose hint '\(Constants.grabberHint)' — the double-tap affordance would otherwise be silent")
+        #expect(element.accessibilityLabel == Constants.grabberLabel)
+        #expect(element.accessibilityHint == Constants.grabberHint,
+                "The same element must carry both label and hint so VoiceOver reads them together")
+        #expect(element.accessibilityTraits.contains(.button),
+                "The element must carry the .button trait so VoiceOver announces the activation affordance")
+
+        let activated = element.accessibilityActivate()
+        #expect(activated,
+                "accessibilityActivate must succeed on a Button-backed element")
+        #expect(tapCount == 1,
+                "Activating the grabber element must invoke the supplied onTap closure exactly once")
     }
 
-    @Test("Grabber label is absent when grabberAccessibility is not supplied")
+    @Test("Grabber is absent from the accessibility tree when grabberAccessibility is not supplied")
     func grabberHiddenByDefault() throws {
         let presented = try presentSheet(grabberAccessibility: nil)
         defer { presented.tearDown() }
 
-        let labels = collectAccessibilityLabels(from: presented.controller.view)
-
-        #expect(!labels.contains(Constants.grabberLabel),
-                "Control case: no caller opted in, so the grabber label must not appear in the accessibility tree")
+        #expect(findGrabberElement(in: presented.controller.view) == nil,
+                "Control case: no caller opted in, so no accessibility element should carry the grabber label")
     }
 
     private struct PresentedSheet {
@@ -375,30 +381,39 @@ struct ViewGiniBottomSheetGrabberAccessibilityTests {
         return PresentedSheet(window: window, host: host, controller: controller)
     }
 
-    private func collectAccessibilityLabels(from view: UIView) -> Set<String> {
-        var out: Set<String> = []
-        walkAccessibility(view) { element in
-            if let label = element.accessibilityLabel, !label.isEmpty {
-                out.insert(label)
-            }
+    /**
+     Returns the single exposed accessibility element whose
+     `accessibilityLabel` matches `Constants.grabberLabel`, or `nil` when
+     no such element exists. Non-accessibility nodes and hidden
+     descendants are filtered out so a string surviving on a background
+     view cannot satisfy an assertion that expects a VoiceOver-focusable
+     control.
+     */
+    private func findGrabberElement(in root: UIView) -> NSObject? {
+        var match: NSObject?
+        walkAccessibility(root) { element in
+            guard match == nil else { return }
+            guard element.isAccessibilityElement else { return }
+            guard element.accessibilityLabel == Constants.grabberLabel else { return }
+            match = element
         }
-        return out
+        return match
     }
 
-    private func collectAccessibilityHints(from view: UIView) -> Set<String> {
-        var out: Set<String> = []
-        walkAccessibility(view) { element in
-            if let hint = element.accessibilityHint, !hint.isEmpty {
-                out.insert(hint)
-            }
-        }
-        return out
-    }
+    /**
+     Depth-first visit of every accessibility node reachable from
+     `root`: `UIView` descendants, synthetic SwiftUI accessibility
+     children surfaced via `accessibilityElements`, and nested
+     `UIAccessibilityElement` instances. Deduplicates by object identity
+     so a container that both lists its subviews and exposes them as
+     `accessibilityElements` is not visited twice.
 
-    /// Recursively visits every `UIAccessibilityElement` and every `UIView`
-    /// descendant, including synthetic SwiftUI accessibility children surfaced
-    /// via `accessibilityElements`.
-    private func walkAccessibility(_ root: AnyObject, visit: (NSObject) -> Void) {
+     - Parameters:
+       - root: The object whose accessibility subtree to traverse.
+       - visit: Invoked once per unique node, in DFS order.
+     */
+    private func walkAccessibility(_ root: AnyObject,
+                                   visit: (NSObject) -> Void) {
         var stack: [AnyObject] = [root]
         var seen: Set<ObjectIdentifier> = []
         while let current = stack.popLast() {
