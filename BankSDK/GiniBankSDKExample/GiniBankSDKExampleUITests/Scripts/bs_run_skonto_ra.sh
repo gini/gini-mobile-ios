@@ -20,7 +20,8 @@ set -e
 # BrowserStack credentials can be overridden via environment variables:
 #   export BS_USER="your_username"
 #   export BS_KEY="your_access_key"
-# Optional: BS_DEVICE runs on a single device instead of the default pair.
+# Optional: BS_DEVICE runs on other devices — one, or a comma-separated list
+# (parsed in bs_shared.sh).
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=bs_shared.sh
@@ -60,15 +61,8 @@ echo "  ra_skonto_valid_2028.pdf: $RA_SKONTO_2028_URL"
 echo "  test_image.pdf:           $TEST_IMAGE_PDF_URL"
 
 # ── Trigger test run ───────────────────────────────────────────────────────────
-# Latest iPhone on each iOS major BS can run today (18 / 26); see
-# bs_run_payment_hint.sh for why iOS 17 is excluded.
-DEVICE_IPHONE_17_IOS_26="iPhone 17-26"
-DEVICE_IPHONE_16_IOS_18="iPhone 16-18"
-if [ -n "${BS_DEVICE:-}" ]; then
-    DEVICES_JSON="[\"$BS_DEVICE\"]"
-else
-    DEVICES_JSON="[\"$DEVICE_IPHONE_17_IOS_26\", \"$DEVICE_IPHONE_16_IOS_18\"]"
-fi
+# Devices: $DEVICES_JSON from bs_shared.sh — the default pair, or BS_DEVICE
+# (one device or a comma-separated list).
 
 echo ""
 echo "Triggering BrowserStack test run..."

@@ -143,11 +143,11 @@ class GiniSkontoReturnAssistantUITests: GiniBankSDKExampleUITests {
             transactionDocsScreen.onlyForThisTransaction.tap()
         }
 
-        transactionSummaryScreen.assertExtractionsAreDisplayed()
+        assertTransactionSummaryScreen(orientation: "portrait")
         assertNeitherReturnAssistantNorSkontoScreen(orientation: "portrait")
 
         XCUIDevice.shared.orientation = .landscapeLeft
-        transactionSummaryScreen.assertExtractionsAreDisplayed()
+        assertTransactionSummaryScreen(orientation: "landscape")
         assertNeitherReturnAssistantNorSkontoScreen(orientation: "landscape")
     }
 
@@ -221,6 +221,17 @@ class GiniSkontoReturnAssistantUITests: GiniBankSDKExampleUITests {
                        "No footer Skonto badge expected in \(orientation).")
         XCTAssertFalse(raSkontoScreen.anyFooterSavings.exists,
                        "No footer savings text expected in \(orientation).")
+    }
+
+    /**
+     Asserts that the transaction summary screen is shown: its "Done" button and the
+     `amountToPay` extraction row. Any table cell alone could also come from another screen.
+     */
+    private func assertTransactionSummaryScreen(orientation: String) {
+        XCTAssertTrue(transactionSummaryScreen.doneButton.waitForExistence(timeout: 30),
+                      "Transaction summary 'Done' button expected in \(orientation).")
+        XCTAssertTrue(transactionSummaryScreen.extractionRow(named: "amountToPay").exists,
+                      "Transaction summary 'amountToPay' row expected in \(orientation).")
     }
 
     private func assertNeitherReturnAssistantNorSkontoScreen(orientation: String) {
