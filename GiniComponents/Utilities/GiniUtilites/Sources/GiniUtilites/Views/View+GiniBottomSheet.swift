@@ -128,21 +128,12 @@ private struct GiniBottomSheetModifier<SheetContent: View>: ViewModifier {
         if let grabberAccessibility {
             Button(action: grabberAccessibility.onTap) {
                 grabberCapsule
-                    .frame(width: GiniBottomSheetConstants.grabberHitAreaWidth,
-                           height: GiniBottomSheetConstants.grabberHitAreaHeight)
             }
             .buttonStyle(.plain)
-            .contentShape(Rectangle())
-            .padding(.top, GiniBottomSheetConstants.grabberTopPadding)
-            .padding(.bottom, GiniBottomSheetConstants.grabberBottomPadding)
-            .frame(maxWidth: .infinity)
             .accessibilityLabel(grabberAccessibility.label)
             .accessibilityHint(grabberAccessibility.hint)
         } else {
             grabberCapsule
-                .padding(.top, GiniBottomSheetConstants.grabberTopPadding)
-                .padding(.bottom, GiniBottomSheetConstants.grabberBottomPadding)
-                .frame(maxWidth: .infinity)
                 .accessibility(hidden: true)
         }
     }
@@ -152,6 +143,9 @@ private struct GiniBottomSheetModifier<SheetContent: View>: ViewModifier {
             .fill(grabberColor.swiftUIColor())
             .frame(width: GiniBottomSheetConstants.grabberWidth,
                    height: GiniBottomSheetConstants.grabberHeight)
+            .padding(.top, GiniBottomSheetConstants.grabberTopPadding)
+            .padding(.bottom, GiniBottomSheetConstants.grabberBottomPadding)
+            .frame(maxWidth: .infinity)
     }
 }
 
@@ -241,13 +235,6 @@ enum GiniBottomSheetDetents {
 private enum GiniBottomSheetConstants {
     static let grabberWidth: CGFloat = 36
     static let grabberHeight: CGFloat = 5
-    /// Hit / accessibility frame around the visible 36×5 capsule when the
-    /// grabber is rendered as an interactive Button (opt-in path). Matches
-    /// `PaymentReviewContentView.landscapeGrabberCapsule` — 60pt wide × 44pt
-    /// tall covers Apple's 44pt minimum touch target with comfortable
-    /// horizontal padding.
-    static let grabberHitAreaWidth: CGFloat = 60
-    static let grabberHitAreaHeight: CGFloat = 44
     static let grabberTopPadding: CGFloat = 5
     static let grabberBottomPadding: CGFloat = 8
 }
