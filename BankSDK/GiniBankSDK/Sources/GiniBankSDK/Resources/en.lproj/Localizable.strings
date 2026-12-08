@@ -170,8 +170,6 @@
 
 // MARK: - Fraud prevention — IBAN selection sheet
 "ginibank.fraud.iban.selection.title" = "To continue, select one of the IBANs";
-"ginibank.fraud.iban.selection.row.qr.label" = "In the QR code";
-"ginibank.fraud.iban.selection.row.printed.label" = "Printed on the document";
 "ginibank.fraud.iban.selection.footer.hint" = "You can still check the IBAN on the next screen.";
 "ginibank.fraud.iban.selection.cta.continue" = "Continue";
 "ginibank.fraud.iban.selection.validation.select.iban" = "Select an IBAN to continue";

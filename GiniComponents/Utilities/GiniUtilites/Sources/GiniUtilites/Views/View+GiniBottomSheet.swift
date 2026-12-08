@@ -39,11 +39,9 @@ public extension View {
     /**
      Presents `content` as a bottom sheet with a custom grabber and a
      caller-supplied surface color. The detent adapts to the user's current
-     `dynamicTypeSize` — half height on non-accessibility sizes, `.large` on
-     accessibility sizes. A same-height collapse guard sits below the real
-     detent so VoiceOver's "collapse sheet" action never makes UIKit index
-     past a single-element `detents` array
-     (see `UISheetPresentationController.setSingleDetent(_:)`).
+     `dynamicTypeSize` — `.medium` on non-accessibility sizes, `.large` on
+     accessibility sizes. On iOS 16 a same-height collapse guard sits below
+     the real detent (see `UISheetPresentationController.needsCollapseGuard`).
 
      The caller owns `isPresented`. Programmatic dismissal is a plain
      `isPresented.wrappedValue = false`; user drag-down flips the binding
@@ -104,10 +102,7 @@ private struct GiniBottomSheetModifier<SheetContent: View>: ViewModifier {
             .presentationDetents(GiniBottomSheetDetents.detents(isAccessibilitySize: dynamicTypeSize.isAccessibilitySize))
             .presentationDragIndicator(.hidden)
             .modifier(SheetBackgroundModifier(color: backgroundColor.swiftUIColor()))
-            // `.contain` keeps every child element and guarantees a
-            // container node that owns the scroll action on iOS 16.
-            .accessibilityElement(children: .contain)
-            .accessibilityScrollAction(GiniBottomSheetDetents.consumeVoiceOverPageScroll)
+            .modifier(VoiceOverPageScrollGuardModifier())
         }
     }
 
@@ -159,45 +154,64 @@ private struct GiniBottomSheetModifier<SheetContent: View>: ViewModifier {
 }
 
 /**
+ Consumes VoiceOver's three-finger page scroll at the sheet root on iOS 16 and leaves the content
+ untouched on later releases.
+ The branch depends on the OS version only, which never changes while the sheet is open, so the
+ content keeps its structural identity and its `@State`.
+ */
+private struct VoiceOverPageScrollGuardModifier: ViewModifier {
+
+    func body(content: Content) -> some View {
+        if #available(iOS 17, *) {
+            content
+        } else {
+            /// `.contain` keeps every child element and guarantees a
+            /// container node that owns the scroll action on iOS 16.
+            content
+                .accessibilityElement(children: .contain)
+                .accessibilityScrollAction(GiniBottomSheetDetents.consumeVoiceOverPageScroll)
+        }
+    }
+}
+
+/**
  Provides the detent sets installed by `giniBottomSheet`.
- Each set pairs the real detent with a `CustomPresentationDetent` that resolves to the identical
- height, for the same reason `UISheetPresentationController.setSingleDetent(_:)` exists: a
- single-detent sheet traps when VoiceOver collapses it.
+ With the collapse guard (iOS 16) the real detent is paired with a `CustomPresentationDetent` of the
+ identical height, mirroring `UISheetPresentationController.setSingleDetent(_:installsCollapseGuard:)`;
+ without it the set holds the real detent alone.
  */
 enum GiniBottomSheetDetents {
 
     /**
-     Fraction of the available height used by the sheet at non-accessibility Dynamic Type sizes.
+     Fraction of the available height used by the guarded sheet at non-accessibility sizes.
      */
     static let halfFraction: CGFloat = 0.5
 
     /**
-     Returns the real detent paired with its collapse guard.
-     `.fraction(halfFraction)` stands in for `.medium` because SwiftUI exposes no way to resolve
-     `.medium`'s height, and the guard must match the real detent exactly.
+     Returns the real detent, paired with its collapse guard when `installsCollapseGuard` is `true`.
+     With the guard, `.fraction(halfFraction)` stands in for `.medium` because SwiftUI cannot resolve
+     `.medium`'s height and the guard must match the real detent exactly.
      - Parameters:
-       - isAccessibilitySize: Indicates whether the current `dynamicTypeSize` is an accessibility size.
-     - Returns: `[LargeCollapseGuardDetent, .large]` for accessibility sizes, otherwise
-       `[HalfCollapseGuardDetent, .fraction(halfFraction)]`.
+       - isAccessibilitySize: Whether the current `dynamicTypeSize` is an accessibility size.
+       - installsCollapseGuard: Whether to pair the real detent with its guard. Defaults to
+         `UISheetPresentationController.needsCollapseGuard`.
+     - Returns: `[.large]` or `[.medium]` without the guard; `[LargeCollapseGuardDetent, .large]` or
+       `[HalfCollapseGuardDetent, .fraction(halfFraction)]` with it.
      */
-    static func detents(isAccessibilitySize: Bool) -> Set<PresentationDetent> {
-        isAccessibilitySize
+    static func detents(isAccessibilitySize: Bool,
+                        installsCollapseGuard: Bool = UISheetPresentationController.needsCollapseGuard) -> Set<PresentationDetent> {
+        guard installsCollapseGuard else {
+            return [isAccessibilitySize ? .large : .medium]
+        }
+        return isAccessibilitySize
             ? [.custom(LargeCollapseGuardDetent.self), .large]
             : [.custom(HalfCollapseGuardDetent.self), .fraction(halfFraction)]
     }
 
     /**
-     Consumes VoiceOver's three-finger page scroll at the sheet root.
-
-     The sheet has one real detent (plus a same-height collapse guard), so
-     there is nothing to resize to.
-     Without this handler the gesture bubbles past the content to UIKit's
-     `UISheetPresentationController` accessibility layer, which on iOS 16
-     resolves the "collapse sheet" request to a detent index outside the
-     single-element `detents` array and traps with
-     `Fatal error: Array index out of range` (Crashlytics cbc456e2).
-     Inner `ScrollView`s sit closer to the focused element and still
-     receive the gesture first, so content scrolling is unaffected.
+     Consumes VoiceOver's three-finger page scroll at the sheet root so it never reaches UIKit's sheet
+     collapse handling, which traps on iOS 16 for a single-detent sheet.
+     Inner `ScrollView`s sit closer to the focused element and still receive the gesture first.
      - Parameters:
        - edge: The edge VoiceOver scrolled towards. Ignored on purpose.
      */
@@ -209,12 +223,6 @@ enum GiniBottomSheetDetents {
      Collapse guard that resolves to the same height as `.large`.
      */
     struct LargeCollapseGuardDetent: CustomPresentationDetent {
-        /**
-         Returns the height of the `.large` detent.
-         - Parameters:
-           - context: The resolution context supplied by SwiftUI.
-         - Returns: `context.maxDetentValue`.
-         */
         static func height(in context: Context) -> CGFloat? {
             context.maxDetentValue
         }
@@ -224,12 +232,6 @@ enum GiniBottomSheetDetents {
      Collapse guard that resolves to the same height as `.fraction(halfFraction)`.
      */
     struct HalfCollapseGuardDetent: CustomPresentationDetent {
-        /**
-         Returns the height of the `.fraction(halfFraction)` detent.
-         - Parameters:
-           - context: The resolution context supplied by SwiftUI.
-         - Returns: `context.maxDetentValue` multiplied by `halfFraction`.
-         */
         static func height(in context: Context) -> CGFloat? {
             context.maxDetentValue * halfFraction
         }

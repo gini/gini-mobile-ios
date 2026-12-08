@@ -164,8 +164,6 @@
 
 // MARK: - Fraud prevention — IBAN selection sheet
 "ginibank.fraud.iban.selection.title" = "Wählen Sie eine IBAN aus, um fortzufahren";
-"ginibank.fraud.iban.selection.row.qr.label" = "Im QR-Code";
-"ginibank.fraud.iban.selection.row.printed.label" = "Auf dem Dokument gedruckt";
 "ginibank.fraud.iban.selection.footer.hint" = "Sie können die IBAN im nächsten Schritt noch prüfen.";
 "ginibank.fraud.iban.selection.cta.continue" = "Weiter";
 "ginibank.fraud.iban.selection.validation.select.iban" = "Wählen Sie eine IBAN, um fortzufahren";
@@ -175,7 +173,7 @@
 "ginibank.fraud.warning.body.qr.printed" = "Die IBAN im QR-Code stimmt nicht mit der gedruckten IBAN überein.";
 "ginibank.fraud.warning.ibans.header" = "Folgende IBANs wurden erkannt";
 "ginibank.fraud.warning.row.qr.label" = "Im QR-Code";
-"ginibank.fraud.warning.row.printed.label" = "Gedruckt auf dem Dokument";
+"ginibank.fraud.warning.row.printed.label" = "Auf dem Dokument gedruckt";
 "ginibank.fraud.warning.cta.cancel" = "Überweisung abbrechen";
 "ginibank.fraud.warning.cta.proceed" = "Trotzdem fortfahren";
 

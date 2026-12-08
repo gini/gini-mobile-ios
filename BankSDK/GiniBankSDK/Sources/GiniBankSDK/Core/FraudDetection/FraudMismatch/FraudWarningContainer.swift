@@ -101,8 +101,8 @@ struct FraudWarningContainer: View {
             }
         }
         return IBANSelectionSheetViewModel(title: localized("ginibank.fraud.iban.selection.title"),
-                                           qrRowTitle: localized("ginibank.fraud.iban.selection.row.qr.label"),
-                                           printedRowTitle: localized("ginibank.fraud.iban.selection.row.printed.label"),
+                                           qrRowTitle: localized("ginibank.fraud.warning.row.qr.label"),
+                                           printedRowTitle: localized("ginibank.fraud.warning.row.printed.label"),
                                            footerHint: localized("ginibank.fraud.iban.selection.footer.hint"),
                                            continueCTA: localized("ginibank.fraud.iban.selection.cta.continue"),
                                            validationErrorMessage: localized("ginibank.fraud.iban.selection.validation.select.iban"),
