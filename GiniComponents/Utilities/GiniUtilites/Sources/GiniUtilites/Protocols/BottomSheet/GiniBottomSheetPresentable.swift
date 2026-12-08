@@ -131,6 +131,7 @@ public extension GiniBottomSheetPresentable where Self: UIViewController {
 
             presentationController.prefersGrabberVisible = shouldShowDragIndicator
             presentationController.setSingleDetent(customDetent)
+            presentationController.selectedDetentIdentifier = identifier
         }
     }
 

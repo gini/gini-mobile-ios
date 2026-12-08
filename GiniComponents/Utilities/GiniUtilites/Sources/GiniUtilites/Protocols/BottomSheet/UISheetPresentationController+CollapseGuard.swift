@@ -9,23 +9,40 @@ import UIKit
 extension UISheetPresentationController {
 
     /**
-     Identifier of the collapse-guard detent that `setSingleDetent(_:)` installs below the real detent.
+     Identifier of the collapse-guard detent that `setSingleDetent(_:installsCollapseGuard:)` installs on iOS 16.
      */
     static let collapseGuardDetentIdentifier = Detent.Identifier("giniCollapseGuard")
 
     /**
-     Installs `detent` as the sheet's only reachable height while keeping `detents` at two elements.
-     VoiceOver's "collapse sheet" action (three-finger swipe up) reaches UIKit's private
-     `-[UISheetPresentationControllerAccessibility _accessibilityCollapseSheet]`, which reads
-     `detents[currentIndex - 1]` without a bounds check. A single-element array therefore traps with
-     "Array index out of range". A guard detent that resolves to the same height as `detent` is placed
-     first, so collapsing lands on it and the sheet does not move. `selectedDetentIdentifier` is set to
-     `detent` so the sheet opens on the real detent.
-     - Parameters:
-       - detent: The detent the sheet should rest on. Its resolved height drives the guard; when it is
-         inactive in the resolution context the guard falls back to `maximumDetentValue`.
+     Whether a single-detent sheet needs the collapse guard: `true` on iOS 16 only.
+     On iOS 16 VoiceOver's "collapse sheet" action indexes past a single-element `detents` array; on
+     later releases a sheet with two equal-height detents is shrunk to its child sheet's height, so
+     the guard must not be installed there. The gate ignores the live VoiceOver state on purpose, so a
+     sheet stays guarded when VoiceOver is switched on after presentation.
      */
-    func setSingleDetent(_ detent: Detent) {
+    static var needsCollapseGuard: Bool {
+        if #available(iOS 17, *) {
+            return false
+        }
+        return true
+    }
+
+    /**
+     Installs `detent` as the sheet's only reachable height.
+     With the guard, a custom detent resolving to the same height is placed in front of `detent` and
+     `detent` is selected, so VoiceOver's collapse action lands on the guard and the sheet does not
+     move. Without it, `detents` holds just `detent` and `selectedDetentIdentifier` is left untouched.
+     - Parameters:
+       - detent: The detent the sheet rests on. Drives the guard's height; an inactive detent falls
+         back to `maximumDetentValue`.
+       - installsCollapseGuard: Whether to pair `detent` with the guard. Defaults to `needsCollapseGuard`.
+     */
+    func setSingleDetent(_ detent: Detent,
+                         installsCollapseGuard: Bool = UISheetPresentationController.needsCollapseGuard) {
+        guard installsCollapseGuard else {
+            detents = [detent]
+            return
+        }
         let collapseGuard = Detent.custom(identifier: Self.collapseGuardDetentIdentifier) { context in
             detent.resolvedValue(in: context) ?? context.maximumDetentValue
         }
