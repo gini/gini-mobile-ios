@@ -53,70 +53,121 @@ struct ViewGiniBottomSheetTests {
 }
 
 /**
- Renders a host view with `.giniBottomSheet` applied in a window so
- SwiftUI evaluates the modifier's body and the `detent` computed
- property. Exercises both the non-accessibility and the accessibility
- `dynamicTypeSize` branches.
+ Pins the detent sets `giniBottomSheet` installs: the real detent alone
+ without the collapse guard (iOS 17+), paired with a same-height guard
+ with it (iOS 16).
  */
-@Suite("View+GiniBottomSheet — rendering branches")
+@Suite("View+GiniBottomSheet — detent sets")
+struct GiniBottomSheetDetentsTests {
+
+    @Test("Without the guard, non-accessibility sizes install .medium alone")
+    func nonAccessibilitySetWithoutGuardIsMedium() {
+        let detents = GiniBottomSheetDetents.detents(isAccessibilitySize: false,
+                                                     installsCollapseGuard: false)
+
+        #expect(detents == [.medium])
+    }
+
+    @Test("Without the guard, accessibility sizes install .large alone")
+    func accessibilitySetWithoutGuardIsLarge() {
+        let detents = GiniBottomSheetDetents.detents(isAccessibilitySize: true,
+                                                     installsCollapseGuard: false)
+
+        #expect(detents == [.large])
+    }
+
+    @Test("With the guard, non-accessibility sizes pair the half-height detent with its collapse guard")
+    func nonAccessibilitySetWithGuardPairsHalfWithGuard() {
+        let detents = GiniBottomSheetDetents.detents(isAccessibilitySize: false,
+                                                     installsCollapseGuard: true)
+
+        #expect(detents.count == 2)
+        #expect(detents.contains(.fraction(GiniBottomSheetDetents.halfFraction)))
+        #expect(detents.contains(.custom(GiniBottomSheetDetents.HalfCollapseGuardDetent.self)))
+    }
+
+    @Test("With the guard, accessibility sizes pair .large with its collapse guard")
+    func accessibilitySetWithGuardPairsLargeWithGuard() {
+        let detents = GiniBottomSheetDetents.detents(isAccessibilitySize: true,
+                                                     installsCollapseGuard: true)
+
+        #expect(detents.count == 2)
+        #expect(detents.contains(.large))
+        #expect(detents.contains(.custom(GiniBottomSheetDetents.LargeCollapseGuardDetent.self)))
+    }
+
+}
+
+/**
+ Presents a real sheet in a window so SwiftUI bridges the detent set to
+ `UISheetPresentationController`. Pins the runtime layout: the single real
+ detent on iOS 17+, the collapse guard at the real height on iOS 16.
+ */
+@Suite("View+GiniBottomSheet — presented detents")
 @MainActor
-struct ViewGiniBottomSheetRenderingTests {
+struct ViewGiniBottomSheetPresentedDetentsTests {
 
-    @Test("Host renders with isPresented false (detent set but sheet not shown)")
-    func rendersIsPresentedFalse() {
-        renderAndLayout(
-            Color.clear.giniBottomSheet(isPresented: .constant(false),
-                                        backgroundColor: testBackgroundColor,
-                                        grabberColor: testGrabberColor) {
-                Text("sheet")
-            }
-        )
+    private enum Constants {
+        static let maximumDetentValue: CGFloat = 800
+        static let presentationTimeout: TimeInterval = 2
+        static let runLoopStep: TimeInterval = 0.05
     }
 
-    @Test("Host renders at an accessibility Dynamic Type size (.large detent branch)")
-    func rendersAtAccessibilitySize() {
-        renderAndLayout(
-            Color.clear
-                .giniBottomSheet(isPresented: .constant(false),
-                                 backgroundColor: testBackgroundColor,
-                                 grabberColor: testGrabberColor) {
-                    Text("sheet")
-                }
-                .environment(\.dynamicTypeSize, .accessibility3)
-        )
+    @Test("Bridged detents match the size class: .medium or .large alone on iOS 17+, guarded on iOS 16",
+          arguments: [(DynamicTypeSize.large, UISheetPresentationController.Detent.Identifier.medium, 0.5),
+                      (DynamicTypeSize.accessibility3, UISheetPresentationController.Detent.Identifier.large, 1.0)])
+    func bridgedDetentsMatchSizeClass(dynamicTypeSize: DynamicTypeSize,
+                                     realIdentifier: UISheetPresentationController.Detent.Identifier,
+                                     heightFraction: CGFloat) throws {
+        let presented = try presentSheet(dynamicTypeSize: dynamicTypeSize)
+        defer { presented.tearDown() }
+        let detents = try #require(presented.controller.sheetPresentationController?.detents)
+
+        guard UISheetPresentationController.needsCollapseGuard else {
+            #expect(detents.count == 1)
+            #expect(detents.first?.identifier == realIdentifier)
+            return
+        }
+        let context = FixedDetentResolutionContext(maximumDetentValue: Constants.maximumDetentValue)
+        #expect(detents.count == 2)
+        let collapseGuard = try #require(detents.first?.resolvedValue(in: context))
+        #expect(collapseGuard == detents.last?.resolvedValue(in: context))
+        #expect(collapseGuard == Constants.maximumDetentValue * heightFraction)
     }
 
-    @Test("Host renders with isPresented true so SwiftUI executes the sheet content closure")
-    func rendersIsPresentedTrue() {
-        renderAndLayout(
-            Color.clear.giniBottomSheet(isPresented: .constant(true),
-                                        backgroundColor: testBackgroundColor,
-                                        grabberColor: testGrabberColor,
-                                        onDismiss: { }) {
+    /// Keeps the window and host alive for the duration of a test and dismisses on tear-down.
+    private struct PresentedSheet {
+        let window: UIWindow
+        let host: UIHostingController<AnyView>
+        let controller: UIViewController
+
+        func tearDown() {
+            host.dismiss(animated: false)
+            window.isHidden = true
+        }
+    }
+
+    /// Hosts `.giniBottomSheet(isPresented: true)` in a key window and pumps the
+    /// main run loop until UIKit has presented the sheet.
+    private func presentSheet(dynamicTypeSize: DynamicTypeSize) throws -> PresentedSheet {
+        let root = Color.clear
+            .giniBottomSheet(isPresented: .constant(true),
+                             backgroundColor: testBackgroundColor,
+                             grabberColor: testGrabberColor) {
                 Text("sheet content")
             }
-        )
-    }
+            .environment(\.dynamicTypeSize, dynamicTypeSize)
+        let host = UIHostingController(rootView: AnyView(root))
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        host.view.layoutIfNeeded()
 
-    @Test("Host renders with isPresented true at an accessibility size so both branches execute")
-    func rendersIsPresentedTrueAtAccessibilitySize() {
-        renderAndLayout(
-            Color.clear
-                .giniBottomSheet(isPresented: .constant(true),
-                                 backgroundColor: testBackgroundColor,
-                                 grabberColor: testGrabberColor) {
-                    Text("sheet content")
-                }
-                .environment(\.dynamicTypeSize, .accessibility3)
-        )
-    }
-
-    private func renderAndLayout(_ view: some View) {
-        let hosting = UIHostingController(rootView: view)
-        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 200))
-        window.rootViewController = hosting
-        window.isHidden = false
-        hosting.view.setNeedsLayout()
-        hosting.view.layoutIfNeeded()
+        let deadline = Date().addingTimeInterval(Constants.presentationTimeout)
+        while host.presentedViewController == nil && Date() < deadline {
+            RunLoop.main.run(until: Date().addingTimeInterval(Constants.runLoopStep))
+        }
+        let controller = try #require(host.presentedViewController)
+        return PresentedSheet(window: window, host: host, controller: controller)
     }
 }
