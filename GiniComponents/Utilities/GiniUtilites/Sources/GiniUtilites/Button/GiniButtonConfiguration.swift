@@ -49,31 +49,31 @@ public struct GiniButtonConfiguration {
        - backgroundColor: the button's background color
        - borderColor: the button's border color
        - titleColor: the button's title color
+       - titleFont: optional title font; see property doc
        - shadowColor: the button's color of the shadow
        - cornerRadius: the button's corner radius
        - borderWidth: the button's border width
        - shadowRadius: the button's shadow radius
        - withBlurEffect: adds a blur effect on the button ignoring the background color and making it translucent
-       - titleFont: optional title font; see property doc
      */
     public init(backgroundColor: UIColor,
                 borderColor: UIColor,
                 titleColor: UIColor,
+                titleFont: UIFont? = nil,
                 shadowColor: UIColor,
                 cornerRadius: CGFloat,
                 borderWidth: CGFloat,
                 shadowRadius: CGFloat,
-                withBlurEffect: Bool,
-                titleFont: UIFont? = nil) {
+                withBlurEffect: Bool) {
         self.backgroundColor = backgroundColor
         self.borderColor = borderColor
         self.titleColor = titleColor
+        self.titleFont = titleFont
         self.shadowColor = shadowColor
         self.cornerRadius = cornerRadius
         self.borderWidth = borderWidth
         self.shadowRadius = shadowRadius
         self.withBlurEffect = withBlurEffect
-        self.titleFont = titleFont
     }
 }
 
