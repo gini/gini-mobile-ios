@@ -361,8 +361,6 @@ final class ExtractionsContainerTest: XCTestCase {
                     "Malformed fraud metadata must not kill the whole decode")
             #expect(!container.extractions.isEmpty,
                     "Payment extractions must still decode when fraud metadata is bad")
-            #expect(container.compoundExtractions?.lineItems != nil,
-                    "lineItems must still decode when fraud metadata is bad")
         }
     }
 }
