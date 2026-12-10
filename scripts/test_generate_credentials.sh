@@ -231,8 +231,12 @@ else
 fi
 teardown_case
 
-# ───── Case 7: empty FIREBASE_API_KEY succeeds and leaves plist untouched ─────
-setup_case "Case 7: empty FIREBASE_API_KEY leaves plist untouched"
+# ───── Case 7: empty FIREBASE_API_KEY clears any prior API_KEY in the built plist ─────
+# Guards against the incremental-build hazard: after a keyed build the .app's
+# plist holds a real key; clearing FIREBASE_API_KEY and rebuilding must reset
+# the plist to empty so Firebase stays disabled (the Swift guard treats empty
+# API_KEY as "Firebase disabled").
+setup_case "Case 7: empty FIREBASE_API_KEY clears stale API_KEY in built plist"
 cat > "$SRCROOT/.env.local" <<ENV
 GINI_CLIENT_ID=x
 GINI_CLIENT_PASSWORD=x
@@ -243,19 +247,20 @@ GINI_STAGE_CLIENT_ID=
 GINI_STAGE_CLIENT_PASSWORD=
 FIREBASE_API_KEY=
 ENV
+# Seed the built .app's plist with a non-empty "prior build" value.
 write_fixture_plist "$BUILT_PRODUCTS_DIR/$TARGET_NAME.app/GoogleService-Info.plist"
-original_api_key=$(plutil -extract API_KEY raw "$BUILT_PRODUCTS_DIR/$TARGET_NAME.app/GoogleService-Info.plist" 2>/dev/null)
+plutil -replace API_KEY -string "AIzaStaleKeyFromPriorBuild000000000000" "$BUILT_PRODUCTS_DIR/$TARGET_NAME.app/GoogleService-Info.plist"
 stderr_file="$tmp_root/stderr.txt"
 "$GENERATOR" 2>"$stderr_file"
 rc=$?
 assert_exit_code $rc 0 "generator exits 0 with empty FIREBASE_API_KEY"
 after_api_key=$(plutil -extract API_KEY raw "$BUILT_PRODUCTS_DIR/$TARGET_NAME.app/GoogleService-Info.plist" 2>/dev/null)
-if [ "$after_api_key" = "$original_api_key" ]; then
+if [ -z "$after_api_key" ]; then
     pass=$((pass + 1))
-    echo "  ✓ plist API_KEY unchanged (committed placeholder preserved)"
+    echo "  ✓ stale API_KEY cleared to empty"
 else
     fail=$((fail + 1))
-    echo "  ✗ plist API_KEY changed — expected '$original_api_key', got '$after_api_key'"
+    echo "  ✗ stale API_KEY still present — got '$after_api_key'"
 fi
 teardown_case
 

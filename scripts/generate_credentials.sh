@@ -106,11 +106,13 @@ enum Credentials {
 }
 SWIFT
 
-# Inject the Firebase API_KEY into the built .app bundle's plist. Running
-# post-copy means the source-tree plist stays with its empty placeholder.
-# Skipped when FIREBASE_API_KEY is empty so integrators without their own
-# Firebase project aren't forced to invent a placeholder value.
-if [ -n "${BUILT_PRODUCTS_DIR:-}" ] && [ -n "${TARGET_NAME:-}" ] && [ -n "$FIREBASE_API_KEY_VALUE" ]; then
+# Write the Firebase API_KEY into the built .app bundle's plist on every
+# build. When FIREBASE_API_KEY is empty we deliberately overwrite with an
+# empty string so clearing the key in .env.local actually clears it from
+# the incremental-build .app (skipping the write would leave a previous
+# build's key behind). The Swift guard on FirebaseApp.configure() reads
+# this plist and treats empty API_KEY as "Firebase disabled".
+if [ -n "${BUILT_PRODUCTS_DIR:-}" ] && [ -n "${TARGET_NAME:-}" ]; then
     plist="$BUILT_PRODUCTS_DIR/$TARGET_NAME.app/GoogleService-Info.plist"
     if [ -f "$plist" ]; then
         plutil -replace API_KEY -string "$FIREBASE_API_KEY_VALUE" "$plist"
