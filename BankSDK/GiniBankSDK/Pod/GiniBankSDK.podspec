@@ -29,5 +29,5 @@ Pod::Spec.new do |spec|
   spec.ios.deployment_target  = "16.0"
 
   # Published binaries
-  spec.vendored_frameworks = "GiniBankSDK.xcframework", "GiniCaptureSDK.xcframework", "GiniBankAPILibrary.xcframework"
+  spec.vendored_frameworks = "GiniBankSDK.xcframework", "GiniCaptureSDK.xcframework", "GiniBankAPILibrary.xcframework", "GiniUtilites.xcframework"
 end
