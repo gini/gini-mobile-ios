@@ -94,6 +94,7 @@ struct IBANSelectionSheet: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier(FraudWarningAccessibilityIdentifier.ibanSelectionTitle.rawValue)
 
             VStack(alignment: .leading, spacing: Constants.innerContentSpacing) {
                 VStack(alignment: .leading, spacing: Constants.rowsToErrorSpacing) {
@@ -107,6 +108,7 @@ struct IBANSelectionSheet: View {
                             .padding(.horizontal, Constants.errorLineHorizontalPadding)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityFocused($validationErrorFocused)
+                            .accessibilityIdentifier(FraudWarningAccessibilityIdentifier.ibanSelectionValidation.rawValue)
                     }
                 }
 
@@ -140,6 +142,7 @@ struct IBANSelectionSheet: View {
                           fonts: viewModel.rowFonts,
                           accessibilityValueWhenError: viewModel.validationErrorMessage,
                           onTap: { select(.qr(iban: viewModel.qrIBAN)) })
+                .accessibilityIdentifier(FraudWarningAccessibilityIdentifier.ibanSelectionRowQR.rawValue)
 
             ForEach(Array(viewModel.printedIBANs.enumerated()), id: \.offset) { index, printedIBAN in
                 Divider()
@@ -152,6 +155,7 @@ struct IBANSelectionSheet: View {
                               fonts: viewModel.rowFonts,
                               accessibilityValueWhenError: viewModel.validationErrorMessage,
                               onTap: { select(.printed(iban: printedIBAN)) })
+                    .accessibilityIdentifier("\(FraudWarningAccessibilityIdentifier.ibanSelectionRowPrinted.rawValue).\(index)")
             }
         }
     }
@@ -165,6 +169,7 @@ struct IBANSelectionSheet: View {
         }
         .buttonStyle(GiniButtonStyle(GiniBankConfiguration.shared.primaryButtonConfiguration))
         .accessibilityHint(selection == nil ? viewModel.continueHintWhenNoSelection : "")
+        .accessibilityIdentifier(FraudWarningAccessibilityIdentifier.ibanSelectionContinueButton.rawValue)
     }
 
     // MARK: - State transitions

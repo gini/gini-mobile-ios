@@ -102,6 +102,26 @@ enum TestFixtures {
          */
         static let returnAssistant = "return_asistant"
 
+        // MARK: Fraud prevention warnings
+
+        /**
+         Invoice whose QR-code IBAN differs from the IBAN printed on the document.
+         Triggers the fraud warning's `.qrPrinted` variant.
+         */
+        static let fraudQRIBANMismatch = "fraud_qr_iban_mismatch"
+
+        /**
+         Invoice whose IBAN country differs from the payment recipient's country.
+         Triggers the fraud warning's `.country` variant.
+         */
+        static let fraudCountryMismatch = "fraud_country_mismatch"
+
+        /**
+         Invoice with both signals present — QR-vs-printed IBAN mismatch and a
+         country-mismatched IBAN. Triggers the fraud warning's `.combined` variant.
+         */
+        static let fraudCombinedMismatch = "fraud_combined_mismatch"
+
         // MARK: General
 
         /**

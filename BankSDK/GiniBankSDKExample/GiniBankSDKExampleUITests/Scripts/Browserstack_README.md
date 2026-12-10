@@ -18,6 +18,7 @@ The original monolithic script has been split into scenario-focused scripts that
 | `bs_run_credit_note.sh` | `GiniCreditNoteScreenUITests`, `GiniCreditNoteDynamicTypeUITests`, `GiniCreditNoteMockBackendFlagOnUITests`, `GiniCreditNoteMockBackendFlagOffUITests` | `credit_note.pdf`, `credit_note.png`, `skonto_past.pdf`, `test_image.pdf` |
 | `bs_run_payment_hint.sh` | `PaymentHintFlowUITests` — Due Date Hint + Schedule Payment bottom sheet | `invoice_no_due_date.pdf`, `invoice_future_due.pdf` |
 | `bs_run_ingredient_brand.sh` | `IngredientBrandFlowUITests` — Analysis-screen Powered-by-Gini badge + branded loading indicator flag matrix (mock backend) | `test_image.pdf` |
+| `bs_run_fraud.sh` | `GiniFraudWarningFlowUITests` — IBAN mismatch, country mismatch, combined warning; Cancel / Proceed anyway; IBAN selection sheet; flag-off regression | `fraud_qr_iban_mismatch.pdf`, `fraud_country_mismatch.pdf`, `fraud_combined_mismatch.pdf` |
 | `bs_run_smoke_journeys.sh` | curated journey smoke methods: onboarding walk, `GiniSmokeUITests` (SEPA PDF/picture extractions, No-Results), RA full flow + edit name, Skonto flow + toggle | `sepa_invoice.pdf`, `sepa_invoice.png`, `no_results_invoice.pdf`, `return_asistant.pdf`, `skonto_past.pdf` |
 | `bs_run_smoke_screens.sh` | per-screen smoke checks: `GiniMainScreenUITests`, `GiniErrorScreenUITests`, `GiniCaptureScreenUITests`, `GiniCameraAccessScreenUITests`, `GiniReviewScreenUITests` | `test_image.png`, `test_image.pdf` |
 | `bs_run_onboarding.sh` | `GiniOnboardingScreenUITest` — the Xray "Onboarding Screens" folder (PP-3410…PP-3414): page walk, swipe back and forth, Skip on pages 1–3 | — (none) |
@@ -83,12 +84,24 @@ Run from the `Scripts/` directory:
 
 # Onboarding — Xray "Onboarding Screens" folder; add BS_LANGUAGE="de" for the German titles
 ./bs_run_onboarding.sh
+
+# Fraud prevention warnings — IBAN mismatch, country mismatch, combined; Cancel / Proceed
+./bs_run_fraud.sh
 ```
 
 > ⚠️ `bs_run_credit_note.sh` needs `credit_note.pdf` and `credit_note.png` in
 > `TestSamples/TestSamplesForBS/` — documents the Gini backend classifies as
 > `businessDocType == "creditnote"`. The backend client-configuration flag
 > `creditNoteHintEnabled` must also be enabled for the test client.
+
+> ⚠️ `bs_run_fraud.sh` needs `fraud_qr_iban_mismatch.pdf`, `fraud_country_mismatch.pdf`,
+> and `fraud_combined_mismatch.pdf` in `TestSamples/TestSamplesForBS/` —
+> documents the Gini backend tags with `QR_PRINTED_IBAN_MISMATCH` and
+> `IBAN_COUNTRY_MISMATCH` fraud signals. The backend client-configuration
+> flag `fraudSignalsEnabled` must also be enabled for the test client.
+> The flag-off negative test toggles the integrator-facing
+> `GiniBankConfiguration.fraudWarningEnabled` via the example app's Settings
+> and needs no backend change.
 
 ---
 
