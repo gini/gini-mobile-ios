@@ -32,17 +32,22 @@ fi
 # local Stage toggle is a dev-only switch. Empty values for optional keys
 # produce empty-string Credentials.* members, which the app handles by
 # falling through to its existing empty-Client auth-failure path.
+# FIREBASE_API_KEY is optional so external integrators without a Firebase
+# project of their own can leave it blank — the plutil-replace step below
+# is skipped when empty, so the committed GoogleService-Info.plist ships
+# as-is; Firebase simply fails to initialize at runtime, which doesn't
+# affect SDK integration testing.
 required_keys=(
     GINI_CLIENT_ID
     GINI_CLIENT_PASSWORD
     GINI_CLIENT_DOMAIN
-    FIREBASE_API_KEY
 )
 optional_keys=(
     GINI_CX_CLIENT_ID
     GINI_CX_CLIENT_PASSWORD
     GINI_STAGE_CLIENT_ID
     GINI_STAGE_CLIENT_PASSWORD
+    FIREBASE_API_KEY
 )
 
 read_env_value() {
@@ -103,7 +108,9 @@ SWIFT
 
 # Inject the Firebase API_KEY into the built .app bundle's plist. Running
 # post-copy means the source-tree plist stays with its empty placeholder.
-if [ -n "${BUILT_PRODUCTS_DIR:-}" ] && [ -n "${TARGET_NAME:-}" ]; then
+# Skipped when FIREBASE_API_KEY is empty so integrators without their own
+# Firebase project aren't forced to invent a placeholder value.
+if [ -n "${BUILT_PRODUCTS_DIR:-}" ] && [ -n "${TARGET_NAME:-}" ] && [ -n "$FIREBASE_API_KEY_VALUE" ]; then
     plist="$BUILT_PRODUCTS_DIR/$TARGET_NAME.app/GoogleService-Info.plist"
     if [ -f "$plist" ]; then
         plutil -replace API_KEY -string "$FIREBASE_API_KEY_VALUE" "$plist"

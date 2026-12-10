@@ -132,12 +132,12 @@ assert_exit_code $rc 1 "generator exits 1"
 assert_stderr_contains "$stderr_file" ".env.local not found" "stderr names missing env file"
 teardown_case
 
-# ───── Case 3: missing required key (FIREBASE_API_KEY) ─────
-setup_case "Case 3: missing required key (FIREBASE_API_KEY)"
+# ───── Case 3: missing required key (GINI_CLIENT_DOMAIN) ─────
+setup_case "Case 3: missing required key (GINI_CLIENT_DOMAIN)"
 cat > "$SRCROOT/.env.local" <<ENV
 GINI_CLIENT_ID=x
 GINI_CLIENT_PASSWORD=x
-GINI_CLIENT_DOMAIN=x
+GINI_CLIENT_DOMAIN=
 GINI_CX_CLIENT_ID=
 GINI_CX_CLIENT_PASSWORD=
 GINI_STAGE_CLIENT_ID=
@@ -148,7 +148,7 @@ stderr_file="$tmp_root/stderr.txt"
 "$GENERATOR" 2>"$stderr_file"
 rc=$?
 assert_exit_code $rc 1 "generator exits 1"
-assert_stderr_contains "$stderr_file" "FIREBASE_API_KEY" "stderr names missing FIREBASE_API_KEY"
+assert_stderr_contains "$stderr_file" "GINI_CLIENT_DOMAIN" "stderr names missing GINI_CLIENT_DOMAIN"
 teardown_case
 
 # ───── Case 4: multiple missing required keys ─────
@@ -228,6 +228,34 @@ if [ "$google_app_id" = "1:111222333:ios:aaaaaaaaa" ]; then
 else
     fail=$((fail + 1))
     echo "  ✗ GOOGLE_APP_ID changed — got: $google_app_id"
+fi
+teardown_case
+
+# ───── Case 7: empty FIREBASE_API_KEY succeeds and leaves plist untouched ─────
+setup_case "Case 7: empty FIREBASE_API_KEY leaves plist untouched"
+cat > "$SRCROOT/.env.local" <<ENV
+GINI_CLIENT_ID=x
+GINI_CLIENT_PASSWORD=x
+GINI_CLIENT_DOMAIN=x
+GINI_CX_CLIENT_ID=
+GINI_CX_CLIENT_PASSWORD=
+GINI_STAGE_CLIENT_ID=
+GINI_STAGE_CLIENT_PASSWORD=
+FIREBASE_API_KEY=
+ENV
+write_fixture_plist "$BUILT_PRODUCTS_DIR/$TARGET_NAME.app/GoogleService-Info.plist"
+original_api_key=$(plutil -extract API_KEY raw "$BUILT_PRODUCTS_DIR/$TARGET_NAME.app/GoogleService-Info.plist" 2>/dev/null)
+stderr_file="$tmp_root/stderr.txt"
+"$GENERATOR" 2>"$stderr_file"
+rc=$?
+assert_exit_code $rc 0 "generator exits 0 with empty FIREBASE_API_KEY"
+after_api_key=$(plutil -extract API_KEY raw "$BUILT_PRODUCTS_DIR/$TARGET_NAME.app/GoogleService-Info.plist" 2>/dev/null)
+if [ "$after_api_key" = "$original_api_key" ]; then
+    pass=$((pass + 1))
+    echo "  ✓ plist API_KEY unchanged (committed placeholder preserved)"
+else
+    fail=$((fail + 1))
+    echo "  ✗ plist API_KEY changed — expected '$original_api_key', got '$after_api_key'"
 fi
 teardown_case
 
