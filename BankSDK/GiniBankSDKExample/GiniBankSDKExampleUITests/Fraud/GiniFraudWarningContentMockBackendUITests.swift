@@ -89,37 +89,37 @@ class GiniFraudWarningContentMockBackendUITests: GiniBankSDKExampleUITests {
     // MARK: - Protection drop-down surface
 
     /**
-     "How do I protect myself?" expandable is rendered as part of the warning.
-     Asserts the warning sheet includes the protection surface regardless of
-     expand/collapse state — the Proceed button must be hittable with the
-     protection row above it rendered.
+     Asserts the "How do I protect myself?" expandable is on the warning sheet and
+     that the Proceed button stays reachable with it rendered above.
+     - Parameters:
+       - scenario: Mock backend scenario name (one per fraud variant).
      */
-    func testProtectionSurfaceRenderedOnQRVariant() {
-        launchFraudMock(scenario: "fraudQRPrintedIBANMismatch")
+    private func assertProtectionSurfaceRendered(scenario: String) {
+        launchFraudMock(scenario: scenario)
         runFraudMockFlow()
         XCTAssertTrue(fraudWarningScreen.waitForWarning(),
-                      "Fraud warning did not appear.")
+                      "Fraud warning did not appear for scenario \(scenario).")
+        XCTAssertTrue(fraudWarningScreen.protectMyselfExpandable.waitForExistence(timeout: 5),
+                      "'How do I protect myself?' expandable must appear on the warning " +
+                      "(scenario \(scenario)).")
         XCTAssertTrue(fraudWarningScreen.proceedAnywayButton.isHittable,
                       "Proceed button must be hittable with the protection surface rendered.")
+    }
+
+    /**
+     "How do I protect myself?" expandable is rendered on the QR-vs-printed variant.
+     */
+    func testProtectionSurfaceRenderedOnQRVariant() {
+        assertProtectionSurfaceRendered(scenario: "fraudQRPrintedIBANMismatch")
     }
 
     /** Country variant renders the protection surface the same way. */
     func testProtectionSurfaceRenderedOnCountryVariant() {
-        launchFraudMock(scenario: "fraudCountryMismatch")
-        runFraudMockFlow()
-        XCTAssertTrue(fraudWarningScreen.waitForWarning(),
-                      "Fraud warning did not appear.")
-        XCTAssertTrue(fraudWarningScreen.proceedAnywayButton.isHittable,
-                      "Proceed button must be hittable with the protection surface rendered.")
+        assertProtectionSurfaceRendered(scenario: "fraudCountryMismatch")
     }
 
     /** Combined variant renders the protection surface the same way. */
     func testProtectionSurfaceRenderedOnCombinedVariant() {
-        launchFraudMock(scenario: "fraudCombinedMismatch")
-        runFraudMockFlow()
-        XCTAssertTrue(fraudWarningScreen.waitForWarning(),
-                      "Fraud warning did not appear.")
-        XCTAssertTrue(fraudWarningScreen.proceedAnywayButton.isHittable,
-                      "Proceed button must be hittable with the protection surface rendered.")
+        assertProtectionSurfaceRendered(scenario: "fraudCombinedMismatch")
     }
 }

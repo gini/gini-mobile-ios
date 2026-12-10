@@ -44,7 +44,7 @@ class GiniFraudWarningFlowUITests: GiniBankSDKExampleUITests {
         captureScreen.filesButton.tap()
         captureScreen.uploadFilesButton.tap()
         mainScreen.tapFileFromBestAvailableSource(fileName: fileName)
-        // Open button appears on some iOS versions/flows; safe to skip if absent.
+        /// Open button appears on some iOS versions/flows; safe to skip if absent.
         if captureScreen.openGalleryButton.waitForExistence(timeout: 3) {
             captureScreen.openGalleryButton.tap()
         }
@@ -221,12 +221,11 @@ class GiniFraudWarningFlowUITests: GiniBankSDKExampleUITests {
     /**
      With the integrator-facing `fraudWarningEnabled` SDK flag turned off in
      the example app's Settings, uploading a fraud invoice must NOT show the
-     warning. Asserted by waiting for the warning title not to appear within
-     a generous window — the flow after analysis can land on several feature
-     surfaces (Return Assistant, Transfer Summary, Transaction Docs, …), so
-     this test anchors on the absence of the warning rather than requiring
-     one specific terminal screen. Covers the AC "no warning when the flag
-     is off" without needing a mock backend seam.
+     warning. Waits for any of the post-analysis success surfaces (Return
+     Assistant, Transfer Summary, Transaction Docs) before asserting warning
+     absence — without this the test also passes when backend auth or
+     analysis itself fails, which is not what the acceptance criterion
+     covers.
      */
     func testFraudWarningNotShownWhenSdkFlagDisabled() {
         mainScreen.configurationButton.tap()
@@ -239,7 +238,26 @@ class GiniFraudWarningFlowUITests: GiniBankSDKExampleUITests {
 
         openFraudInvoice(fileName: TestFixtures.Files.fraudQRIBANMismatch)
 
-        XCTAssertFalse(fraudWarningScreen.title.waitForExistence(timeout: 20),
+        /// The fixture's extracted fields can land on any of RA, Transfer Summary,
+        /// or Transaction Docs — wait for any one of them before asserting the
+        /// warning is absent. An analysis error or auth failure doesn't match any
+        /// of these, so a silent backend failure now fails loudly here instead of
+        /// slipping through the "no warning" assertion below.
+        let successSurfaces: [XCUIElement] = [
+            transactionSummaryScreen.doneButton,
+            returnAssistantScreen.digitalInvoiceTitleText,
+            transactionDocsScreen.onlyForThisTransaction
+        ]
+        let existsPredicate = NSPredicate(format: "exists == true")
+        let expectations = successSurfaces.map {
+            XCTNSPredicateExpectation(predicate: existsPredicate, object: $0)
+        }
+        let result = XCTWaiter().wait(for: expectations, timeout: 60)
+        XCTAssertNotEqual(result, .timedOut,
+                          "Analysis did not reach a post-analysis success surface — " +
+                          "cannot distinguish 'no warning' from 'analysis failed'.")
+
+        XCTAssertFalse(fraudWarningScreen.title.exists,
                        "Fraud warning must not appear when the SDK flag is disabled.")
     }
 }

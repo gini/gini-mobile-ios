@@ -147,6 +147,7 @@
 		28DAF4A92CD293140035A1FF /* GiniErrorScreenUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28DAF4902CD293140035A1FF /* GiniErrorScreenUITests.swift */; };
 		28DAF4AA2CD293140035A1FF /* MainScreenAccessibilityIdentifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28DAF4912CD293140035A1FF /* MainScreenAccessibilityIdentifiers.swift */; };
 		28DAF4AB2CD293140035A1FF /* SettingScreenAccessibilityIdentifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28DAF4922CD293140035A1FF /* SettingScreenAccessibilityIdentifiers.swift */; };
+		28CF3A1000000000000000A1 /* TransactionSummaryAccessibilityIdentifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28CF3A1000000000000000B1 /* TransactionSummaryAccessibilityIdentifiers.swift */; };
 		28DAF4AC2CD293140035A1FF /* GiniReturnAssistantScreenUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28DAF4942CD293140035A1FF /* GiniReturnAssistantScreenUITests.swift */; };
 		28DAF4AD2CD293140035A1FF /* GiniOnboardingScreenUITest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28DAF4952CD293140035A1FF /* GiniOnboardingScreenUITest.swift */; };
 		28DAF4AE2CD293140035A1FF /* GiniMainScreenUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28DAF4962CD293140035A1FF /* GiniMainScreenUITests.swift */; };
@@ -185,6 +186,7 @@
 		5DCC9EA12C769A0800C1B76A /* CredentialsSet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DCC9EA02C769A0800C1B76A /* CredentialsSet.swift */; };
 		5DCC9FA12C769A0900C1B76A /* APIEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DCC9FA02C769A0900C1B76A /* APIEnvironment.swift */; };
 		736C98AF2D687EBE000115B0 /* SettingScreenAccessibilityIdentifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28DAF4922CD293140035A1FF /* SettingScreenAccessibilityIdentifiers.swift */; };
+		28CF3A1000000000000000A2 /* TransactionSummaryAccessibilityIdentifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28CF3A1000000000000000B1 /* TransactionSummaryAccessibilityIdentifiers.swift */; };
 		736C98B02D687EBE000115B0 /* MainScreenAccessibilityIdentifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28DAF4912CD293140035A1FF /* MainScreenAccessibilityIdentifiers.swift */; };
 		764E0AD228CF274A00F96503 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 764E0AD428CF274A00F96503 /* InfoPlist.strings */; };
 		768B017E28D1E54E009A2124 /* CustomLoadingIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 768B017D28D1E54E009A2124 /* CustomLoadingIndicator.swift */; };
@@ -485,6 +487,7 @@
 		28DAF4902CD293140035A1FF /* GiniErrorScreenUITests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GiniErrorScreenUITests.swift; sourceTree = "<group>"; };
 		28DAF4912CD293140035A1FF /* MainScreenAccessibilityIdentifiers.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MainScreenAccessibilityIdentifiers.swift; sourceTree = "<group>"; };
 		28DAF4922CD293140035A1FF /* SettingScreenAccessibilityIdentifiers.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingScreenAccessibilityIdentifiers.swift; sourceTree = "<group>"; };
+		28CF3A1000000000000000B1 /* TransactionSummaryAccessibilityIdentifiers.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TransactionSummaryAccessibilityIdentifiers.swift; sourceTree = "<group>"; };
 		28DAF4942CD293140035A1FF /* GiniReturnAssistantScreenUITests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GiniReturnAssistantScreenUITests.swift; sourceTree = "<group>"; };
 		28DAF4952CD293140035A1FF /* GiniOnboardingScreenUITest.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GiniOnboardingScreenUITest.swift; sourceTree = "<group>"; };
 		28DAF4962CD293140035A1FF /* GiniMainScreenUITests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GiniMainScreenUITests.swift; sourceTree = "<group>"; };
@@ -1132,6 +1135,7 @@
 				28C0330200000000000000B0 /* PaymentHintScreenAccessibilityIdentifiers.swift */,
 				28C0330300000000000000B0 /* IngredientBrandScreenAccessibilityIdentifiers.swift */,
 				28DAF4922CD293140035A1FF /* SettingScreenAccessibilityIdentifiers.swift */,
+				28CF3A1000000000000000B1 /* TransactionSummaryAccessibilityIdentifiers.swift */,
 			);
 			path = AccessibilityIdentifiers;
 			sourceTree = "<group>";
@@ -2125,6 +2129,7 @@
 				28DAF4D22CD3A8FF0035A1FF /* ReturnAssistantScreen.swift in Sources */,
 				28DAF4AC2CD293140035A1FF /* GiniReturnAssistantScreenUITests.swift in Sources */,
 				28DAF4AB2CD293140035A1FF /* SettingScreenAccessibilityIdentifiers.swift in Sources */,
+				28CF3A1000000000000000A1 /* TransactionSummaryAccessibilityIdentifiers.swift in Sources */,
 				28DAF4CD2CD3A8EE0035A1FF /* OnboardingScreen.swift in Sources */,
 				28DAF4D02CD3A8F90035A1FF /* HelpScreen.swift in Sources */,
 				28DAF4A72CD293140035A1FF /* GiniSkontoScreenUITests.swift in Sources */,
@@ -2241,6 +2246,7 @@
 				28A4112F2A6EB9E500421033 /* SettingsViewController+SettingsButtonStates.swift in Sources */,
 				736C98AF2D687EBE000115B0 /* SettingScreenAccessibilityIdentifiers.swift in Sources */,
 				736C98B02D687EBE000115B0 /* MainScreenAccessibilityIdentifiers.swift in Sources */,
+				28CF3A1000000000000000A2 /* TransactionSummaryAccessibilityIdentifiers.swift in Sources */,
 				289570932A30CD7600CC2C56 /* SettingsViewController.swift in Sources */,
 				2883DE062AB89F4000AE3A9C /* GiniCaptureSDKColors.swift in Sources */,
 				284F52082BD954B200CF70AD /* GiniBankCustomResourceProvider.swift in Sources */,

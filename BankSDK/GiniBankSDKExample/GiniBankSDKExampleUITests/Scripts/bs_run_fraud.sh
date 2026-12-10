@@ -52,12 +52,20 @@ FRAUD_COMBINED_FILE="$SAMPLES_DIR/fraud_combined_mismatch.pdf" # → Custom_File
 
 # ── Test suites ────────────────────────────────────────────────────────────────
 # BS_TEST overrides the run with a single test/class ("Bundle/Class[/testMethod]").
+# BrowserStack silently promotes method-level filters to class-level when
+# `singleRunnerInvocation` is "true", so flip it off for method-level BS_TEST.
 if [ -n "${BS_TEST:-}" ]; then
     ONLY_TESTING="[\"$BS_TEST\"]"
+    if [[ "$BS_TEST" == */*/* ]]; then
+        SINGLE_RUNNER="false"
+    else
+        SINGLE_RUNNER="true"
+    fi
 else
     ONLY_TESTING='[
   "GiniBankSDKExampleUITests/GiniFraudWarningFlowUITests"
 ]'
+    SINGLE_RUNNER="true"
 fi
 
 # ── Optional device language ───────────────────────────────────────────────────
@@ -102,7 +110,7 @@ BUILD_RESPONSE=$(bs_curl -u "$BS_USER:$BS_KEY" \
     \"project\": \"$BS_PROJECT\",
     \"buildName\": \"bs_run_fraud\",
     \"timeout\": 7200,
-    \"singleRunnerInvocation\": \"true\",
+    \"singleRunnerInvocation\": \"$SINGLE_RUNNER\",
     $LANGUAGE_FIELD
     \"uploadMedia\": [\"$FRAUD_QR_URL\", \"$FRAUD_COUNTRY_URL\", \"$FRAUD_COMBINED_URL\"],
     \"resignApp\": \"true\"

@@ -24,6 +24,7 @@ class FraudWarningScreen {
     let body: XCUIElement
     let cancelTransferButton: XCUIElement
     let proceedAnywayButton: XCUIElement
+    let protectMyselfExpandable: XCUIElement
 
     init(app: XCUIApplication) {
         self.app = app
@@ -31,6 +32,12 @@ class FraudWarningScreen {
         body = app.staticTexts[FraudWarningAccessibilityIdentifiers.body.rawValue]
         cancelTransferButton = app.buttons[FraudWarningAccessibilityIdentifiers.cancelButton.rawValue]
         proceedAnywayButton = app.buttons[FraudWarningAccessibilityIdentifiers.proceedButton.rawValue]
+        /// `GiniExpandableInfoView` surfaces as a generic element whose accessibility
+        /// type depends on the containing stack and iOS version — resolve through
+        /// `descendants(matching: .any)` instead of pinning a single query type.
+        protectMyselfExpandable = app.descendants(matching: .any)
+            .matching(identifier: FraudWarningAccessibilityIdentifiers.protectMyselfExpandable.rawValue)
+            .firstMatch
     }
 
     /**

@@ -20,6 +20,7 @@ enum FraudWarningAccessibilityIdentifiers: String {
     case body = "fraudWarning.body"
     case cancelButton = "fraudWarning.cancelButton"
     case proceedButton = "fraudWarning.proceedButton"
+    case protectMyselfExpandable = "fraudWarning.protectMyselfExpandable"
 
     case ibanSelectionTitle = "fraudWarning.ibanSelection.title"
     case ibanSelectionRowQR = "fraudWarning.ibanSelection.row.qr"

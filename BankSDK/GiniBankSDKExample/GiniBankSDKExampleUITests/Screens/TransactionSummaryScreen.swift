@@ -24,12 +24,15 @@ class TransactionSummaryScreen {
     init(app: XCUIApplication, locale: String) {
         self.app = app
 
+        /// Done button is addressed by a stable identifier the host app sets on the
+        /// `UIBarButtonItem` (`TransactionSummaryTableViewController.setupNavigationButtons`),
+        /// so the lookup works in any locale — the host hardcodes the English title.
+        doneButton = app.navigationBars.buttons[TransactionSummaryAccessibilityIdentifiers.doneButton.rawValue]
+
         switch locale {
         case "en":
-            doneButton = app.navigationBars.buttons["Done"]
             testNewDocumentButton = app.buttons["Test a new document"]
         case "de":
-            doneButton = app.navigationBars.buttons["Fertig"]
             testNewDocumentButton = app.buttons["Anderes Dokument testen"]
         default:
             fatalError("Locale \(locale) is not supported")

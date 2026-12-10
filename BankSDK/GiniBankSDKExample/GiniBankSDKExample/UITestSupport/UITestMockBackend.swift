@@ -9,7 +9,7 @@ import UIKit
 import GiniBankAPILibrary
 import GiniCaptureSDK
 
-/// UI-test scaffolding — never compiled into Release builds.
+// UI-test scaffolding — never compiled into Release builds.
 #if DEBUG
 
 /**

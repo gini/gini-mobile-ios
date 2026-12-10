@@ -28,6 +28,30 @@ class GiniFraudSignalsFlagMockBackendUITests: GiniBankSDKExampleUITests {
                        "Fraud warning must not appear in this scenario.")
     }
 
+    /**
+     Post-analysis success surface marker — fails the test if analysis
+     did not land on one of the expected destinations. Without this, a
+     silent analysis failure makes a "no warning appears" assertion pass
+     for the wrong reason.
+     - Returns: Immediately once any of the post-analysis success surfaces is on screen.
+     */
+    private func assertAnalysisReachedSuccessSurface() {
+        let successSurfaces: [XCUIElement] = [
+            transactionSummaryScreen.doneButton,
+            returnAssistantScreen.digitalInvoiceTitleText,
+            transactionDocsScreen.onlyForThisTransaction
+        ]
+        let predicate = NSPredicate(format: "exists == true")
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: successSurfaces[0])
+        let secondary = successSurfaces.dropFirst().map {
+            XCTNSPredicateExpectation(predicate: predicate, object: $0)
+        }
+        let result = XCTWaiter().wait(for: [expectation] + secondary, timeout: 30)
+        XCTAssertNotEqual(result, .timedOut,
+                          "Analysis did not reach any post-analysis success surface " +
+                          "(Transfer Summary, Return Assistant, or Transaction Docs).")
+    }
+
     // MARK: - Scenarios
 
     /**
@@ -39,6 +63,7 @@ class GiniFraudSignalsFlagMockBackendUITests: GiniBankSDKExampleUITests {
         launchFraudMock(scenario: "fraudQRPrintedIBANMismatch",
                         clientConfig: "fraudSignalsEnabled=false")
         runFraudMockFlow()
+        assertAnalysisReachedSuccessSurface()
         assertFraudWarningDoesNotAppear()
     }
 
@@ -49,6 +74,7 @@ class GiniFraudSignalsFlagMockBackendUITests: GiniBankSDKExampleUITests {
     func testNoWarningForUnknownSignalCode() {
         launchFraudMock(scenario: "fraudUnknownSignalCode")
         runFraudMockFlow()
+        assertAnalysisReachedSuccessSurface()
         assertFraudWarningDoesNotAppear()
     }
 
@@ -59,6 +85,7 @@ class GiniFraudSignalsFlagMockBackendUITests: GiniBankSDKExampleUITests {
     func testNoWarningWhenFraudSignalsAreMissing() {
         launchFraudMock(scenario: "fraudMissingSignals")
         runFraudMockFlow()
+        assertAnalysisReachedSuccessSurface()
         assertFraudWarningDoesNotAppear()
     }
 
@@ -70,6 +97,7 @@ class GiniFraudSignalsFlagMockBackendUITests: GiniBankSDKExampleUITests {
     func testNoWarningForOrdinaryInvoiceWithFlagOn() {
         launchFraudMock(scenario: "invoice")
         runFraudMockFlow()
+        assertAnalysisReachedSuccessSurface()
         assertFraudWarningDoesNotAppear()
     }
 
@@ -81,6 +109,7 @@ class GiniFraudSignalsFlagMockBackendUITests: GiniBankSDKExampleUITests {
     func testNoWarningWhenQRSignalWithoutOtherPrintedIBAN() {
         launchFraudMock(scenario: "fraudQRWithoutPrinted")
         runFraudMockFlow()
+        assertAnalysisReachedSuccessSurface()
         assertFraudWarningDoesNotAppear()
     }
 
@@ -91,6 +120,8 @@ class GiniFraudSignalsFlagMockBackendUITests: GiniBankSDKExampleUITests {
     func testErrorScreenAndNoWarningWhenAnalysisFails() {
         launchFraudMock(scenario: "analysisError")
         runFraudMockFlow()
+        XCTAssertTrue(errorScreen.enterManuallyButton.waitForExistence(timeout: 20),
+                      "SDK error screen must appear when analysis fails.")
         assertFraudWarningDoesNotAppear()
     }
 }

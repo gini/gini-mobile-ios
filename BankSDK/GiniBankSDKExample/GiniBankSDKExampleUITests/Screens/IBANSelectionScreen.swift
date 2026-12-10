@@ -29,13 +29,11 @@ class IBANSelectionScreen {
     init(app: XCUIApplication) {
         self.app = app
         title = app.staticTexts[FraudWarningAccessibilityIdentifiers.ibanSelectionTitle.rawValue]
-        /**
-         `GiniOptionRow` is a composite SwiftUI view with an `onTap:` closure. XCUITest
-         surfaces such rows as a tappable element whose exact query type
-         (`buttons`, `otherElements`, or `cells`) depends on the surrounding
-         accessibility wrapping — resolving through `descendants(matching: .any)` is
-         what reliably matches in every iOS version instead of hard-coding one.
-         */
+        /// `GiniOptionRow` is a composite SwiftUI view with an `onTap:` closure. XCUITest
+        /// surfaces such rows as a tappable element whose exact query type
+        /// (`buttons`, `otherElements`, or `cells`) depends on the surrounding
+        /// accessibility wrapping — resolving through `descendants(matching: .any)` is
+        /// what reliably matches in every iOS version instead of hard-coding one.
         qrRow = app.descendants(matching: .any)
             .matching(identifier: FraudWarningAccessibilityIdentifiers.ibanSelectionRowQR.rawValue)
             .firstMatch

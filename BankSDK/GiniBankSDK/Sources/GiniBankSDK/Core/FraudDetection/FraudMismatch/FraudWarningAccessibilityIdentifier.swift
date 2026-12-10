@@ -30,6 +30,9 @@ enum FraudWarningAccessibilityIdentifier: String {
     /** Proceed anyway button — the secondary, outlined button. */
     case proceedButton = "fraudWarning.proceedButton"
 
+    /** "How do I protect myself?" expandable section (`GiniExpandableInfoView`). */
+    case protectMyselfExpandable = "fraudWarning.protectMyselfExpandable"
+
     /** Title of the IBAN selection bottom sheet. */
     case ibanSelectionTitle = "fraudWarning.ibanSelection.title"
 

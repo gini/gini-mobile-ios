@@ -35,8 +35,15 @@ source "$SCRIPT_DIR/bs_shared.sh"
 TEST_IMAGE_FILE="$SAMPLES_DIR/test_image.pdf"  # → Custom_Files (stand-in for Files picker)
 
 # ── Test suites ────────────────────────────────────────────────────────────────
+# BrowserStack silently promotes method-level filters to class-level when
+# `singleRunnerInvocation` is "true", so flip it off for method-level BS_TEST.
 if [ -n "${BS_TEST:-}" ]; then
     ONLY_TESTING="[\"$BS_TEST\"]"
+    if [[ "$BS_TEST" == */*/* ]]; then
+        SINGLE_RUNNER="false"
+    else
+        SINGLE_RUNNER="true"
+    fi
 else
     ONLY_TESTING='[
   "GiniBankSDKExampleUITests/GiniFraudSignalsFlagMockBackendUITests",
@@ -47,6 +54,7 @@ else
   "GiniBankSDKExampleUITests/GiniFraudSkontoMockBackendUITests",
   "GiniBankSDKExampleUITests/GiniFraudWarningLandscapeMockBackendUITests"
 ]'
+    SINGLE_RUNNER="true"
 fi
 
 # ── Optional device language ───────────────────────────────────────────────────
@@ -86,7 +94,7 @@ BUILD_RESPONSE=$(bs_curl -u "$BS_USER:$BS_KEY" \
     \"project\": \"$BS_PROJECT\",
     \"buildName\": \"bs_run_fraud_prevention\",
     \"timeout\": 7200,
-    \"singleRunnerInvocation\": \"true\",
+    \"singleRunnerInvocation\": \"$SINGLE_RUNNER\",
     $LANGUAGE_FIELD
     \"uploadMedia\": [\"$TEST_IMAGE_URL\"],
     \"resignApp\": \"true\"

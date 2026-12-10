@@ -117,6 +117,7 @@ struct FraudWarningView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .accessibilityIdentifier(FraudWarningAccessibilityIdentifier.protectMyselfExpandable.rawValue)
         .clipShape(RoundedRectangle(cornerRadius: Constants.expandableCornerRadius, style: .continuous))
     }
 
