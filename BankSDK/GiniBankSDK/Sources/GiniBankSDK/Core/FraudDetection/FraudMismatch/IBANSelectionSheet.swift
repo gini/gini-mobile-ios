@@ -22,6 +22,8 @@ import UIKit
 
  ```swift
  parent.giniBottomSheet(isPresented: $show,
+                        backgroundColor: scheme.background.secondary,
+                        grabberColor: scheme.placeholder.background,
                         onDismiss: { selection = nil }) {
      IBANSelectionSheet(viewModel: vm,
                         selection: $selection,
@@ -58,15 +60,30 @@ struct IBANSelectionSheet: View {
     @AccessibilityFocusState private var validationErrorFocused: Bool
 
     var body: some View {
-        // Non-accessibility Dynamic Type: render naturally inside the
-        // `.medium` detent. Accessibility sizes can grow row heights past
-        // the `.large` detent that `giniBottomSheet` switches to, so wrap
-        // in a `ScrollView` as a safety net.
-        if dynamicTypeSize.isAccessibilitySize {
+        if Self.shouldWrapContentInScrollView(dynamicTypeSize: dynamicTypeSize) {
             ScrollView { naturalLayout }
         } else {
             naturalLayout
         }
+    }
+
+    /**
+     Whether `body` wraps `naturalLayout` in a `ScrollView`. The shared
+     `giniBottomSheet` modifier exposes only one detent per Dynamic Type
+     bucket (`.medium` default, `.large` at accessibility sizes), so
+     content taller than that frame cannot spill into a second detent —
+     a scroll container is the only way to keep overflowing rows reachable.
+
+     Returning `true` unconditionally because the IBAN selection sheet
+     renders a variable-length printed-IBAN list (PP-4137 enabled N ≥ 2,
+     PP-4142 surfaced the `.medium` overflow at N ≥ 4). Signature kept on
+     `dynamicTypeSize` so regression tests can pin the invariant against
+     the default (non-accessibility) size — the previous implementation
+     gated on `dynamicTypeSize.isAccessibilitySize`, which clipped the
+     sheet title on iPhone 15 / iOS 17.2.
+     */
+    static func shouldWrapContentInScrollView(dynamicTypeSize _: DynamicTypeSize) -> Bool {
+        true
     }
 
     private var naturalLayout: some View {
@@ -146,16 +163,11 @@ struct IBANSelectionSheet: View {
     private var continueButton: some View {
         Button(action: handleContinueTap) {
             Text(viewModel.continueCTA)
-                .font(continueCTAFont)
-                .foregroundStyle(continueCTAContentColor)
+                .font(Font(giniFont: FraudWarningFonts.font(.bodyBold)))
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, minHeight: Constants.buttonMinHeight)
-                .background(
-                    RoundedRectangle(cornerRadius: Constants.buttonCornerRadius)
-                        .fill(continueCTABackgroundColor)
-                )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(GiniButtonStyle(GiniBankConfiguration.shared.primaryButtonConfiguration))
         .accessibilityHint(selection == nil ? viewModel.continueHintWhenNoSelection : "")
         .accessibilityIdentifier(FraudWarningAccessibilityIdentifier.ibanSelectionContinueButton.rawValue)
     }
@@ -218,10 +230,6 @@ struct IBANSelectionSheet: View {
         viewModel.sheetFonts.footerHint.map { Font(giniFont: $0) } ?? .footnote
     }
 
-    private var continueCTAFont: Font {
-        viewModel.sheetFonts.continueCTA.map { Font(giniFont: $0) } ?? .body.weight(.semibold)
-    }
-
     private var titleColor: Color {
         viewModel.giniColorScheme.text.primary.swiftUIColor()
     }
@@ -232,14 +240,6 @@ struct IBANSelectionSheet: View {
 
     private var footerHintColor: Color {
         viewModel.giniColorScheme.text.secondary.swiftUIColor()
-    }
-
-    private var continueCTAContentColor: Color {
-        viewModel.giniColorScheme.button.content.swiftUIColor()
-    }
-
-    private var continueCTABackgroundColor: Color {
-        viewModel.giniColorScheme.button.background.swiftUIColor()
     }
 
     private enum Constants {
@@ -253,7 +253,6 @@ struct IBANSelectionSheet: View {
         static let horizontalPadding: CGFloat = 24
         static let bottomPadding: CGFloat = 24
         static let buttonMinHeight: CGFloat = 50
-        static let buttonCornerRadius: CGFloat = 14
         static let animationDuration: Double = 0.2
     }
 }

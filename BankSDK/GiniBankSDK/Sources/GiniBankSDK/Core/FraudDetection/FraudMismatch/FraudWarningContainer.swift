@@ -21,13 +21,28 @@ struct FraudWarningContainer: View {
     @State private var pickerSelection: IBANChoice?
 
     var body: some View {
+        let scheme = UIColor.giniBankColorScheme()
         FraudWarningView(viewModel: viewModel,
                          onCancel: viewModel.didTapCancel,
                          onProceed: handleProceedTap)
             .giniBottomSheet(isPresented: $isShowingPicker,
-                             onDismiss: resetPickerSelection) {
+                             backgroundColor: scheme.background.secondary,
+                             grabberColor: scheme.placeholder.background,
+                             onDismiss: resetPickerSelection,
+                             grabberAccessibility: pickerGrabberAccessibility) {
                 pickerSheet
             }
+    }
+
+    /**
+     VoiceOver affordance for the IBAN picker sheet's grabber. Label
+     and hint come from the shared Bank SDK strings; `onTap` collapses
+     the sheet, mirroring what drag-to-dismiss does for sighted users.
+     */
+    private var pickerGrabberAccessibility: GrabberAccessibility {
+        GrabberAccessibility(label: Self.localized("ginibank.fraud.sheet.grabber.label"),
+                             hint: Self.localized("ginibank.fraud.sheet.grabber.hint"),
+                             onTap: { isShowingPicker = false })
     }
 
     @ViewBuilder
@@ -80,21 +95,23 @@ struct FraudWarningContainer: View {
         let qrFooter = senderCountry.flatMap {
             FraudWarningContent.countryHint(for: ibans.qrIBAN, senderCountry: $0)
         }
-        let printedFooter = senderCountry.flatMap {
-            FraudWarningContent.countryHint(for: ibans.printedIBAN, senderCountry: $0)
+        let printedFooters: [String?] = ibans.printedIBANs.map { iban in
+            senderCountry.flatMap {
+                FraudWarningContent.countryHint(for: iban, senderCountry: $0)
+            }
         }
         return IBANSelectionSheetViewModel(title: localized("ginibank.fraud.iban.selection.title"),
-                                           qrRowTitle: localized("ginibank.fraud.iban.selection.row.qr.label"),
-                                           printedRowTitle: localized("ginibank.fraud.iban.selection.row.printed.label"),
+                                           qrRowTitle: localized("ginibank.fraud.warning.row.qr.label"),
+                                           printedRowTitle: localized("ginibank.fraud.warning.row.printed.label"),
                                            footerHint: localized("ginibank.fraud.iban.selection.footer.hint"),
                                            continueCTA: localized("ginibank.fraud.iban.selection.cta.continue"),
                                            validationErrorMessage: localized("ginibank.fraud.iban.selection.validation.select.iban"),
                                            continueHintWhenNoSelection: localized("ginibank.fraud.iban.selection.validation.select.iban"),
                                            qrIBAN: ibans.qrIBAN,
-                                           printedIBANs: [ibans.printedIBAN],
+                                           printedIBANs: ibans.printedIBANs,
                                            giniColorScheme: UIColor.giniBankColorScheme(),
                                            qrIBANFooter: qrFooter,
-                                           printedIBANFooters: [printedFooter],
+                                           printedIBANFooters: printedFooters,
                                            rowFonts: FraudWarningFonts.rowConfiguration,
                                            sheetFonts: FraudWarningFonts.sheetConfiguration)
     }

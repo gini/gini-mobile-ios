@@ -20,7 +20,7 @@ struct FraudWarningViewRenderingTests {
 
     @Test("FraudWarningContainer renders qrPrinted variant without crashing")
     func containerRendersQrPrinted() {
-        renderContainer(for: .qrPrinted(qrIBAN: Self.qrIBAN, printedIBAN: Self.printedIBAN))
+        renderContainer(for: .qrPrinted(qrIBAN: Self.qrIBAN, printedIBANs: [Self.printedIBAN]))
     }
 
     @Test("FraudWarningContainer renders country variant without crashing")
@@ -35,7 +35,7 @@ struct FraudWarningViewRenderingTests {
         renderContainer(for: .combined(senderName: "Elektro Brandt GmbH",
                                        senderCountry: "DE",
                                        qrIBAN: Self.qrIBAN,
-                                       printedIBAN: Self.printedIBAN))
+                                       printedIBANs: [Self.printedIBAN]))
     }
 
     private func renderContainer(for content: FraudWarningContent) {

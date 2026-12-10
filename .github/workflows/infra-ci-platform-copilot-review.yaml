@@ -1,0 +1,47 @@
+name: infra-ci-platform Copilot review
+on:
+  pull_request:
+    types: [opened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  request:
+    name: Request Copilot review
+    # Renovate, Dependabot: a Copilot comment blocks their auto-merge. Forks: their token is read-only.
+    if: >-
+      github.event.pull_request.user.login != 'renovate-gini[bot]' &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      !github.event.pull_request.draft &&
+      github.event.pull_request.base.ref == github.event.repository.default_branch &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Check the repo usage tag
+        id: usage
+        run: |
+          usage="$(gh api "repos/${REPO}/properties/values" --jq '.[] | select(.property_name == "tag") | .value')"
+          case "${usage}" in
+            prod|prod-deps|prod-out-of-band|shipped-sdk) echo "review=true" >> "${GITHUB_OUTPUT}" ;;
+            *) echo "::notice::usage tag '${usage}' is out of scope, no Copilot review requested" ;;
+          esac
+
+      - name: Request Copilot review
+        if: steps.usage.outputs.review == 'true'
+        run: |
+          gh api -X POST "repos/${REPO}/pulls/${PR}/requested_reviewers" \
+            -f 'reviewers[]=copilot-pull-request-reviewer[bot]' --silent
+          # The response lists no reviewers even when the request lands, so read the timeline.
+          sleep 10
+          requested="$(gh api --paginate "repos/${REPO}/issues/${PR}/timeline?per_page=100" \
+            --jq '.[] | select(.event == "review_requested" and .requested_reviewer.login == "Copilot") | .event' | wc -l)"
+          if [ "${requested}" -eq 0 ]; then
+            echo "::error::Copilot review was not requested"
+            exit 1
+          fi

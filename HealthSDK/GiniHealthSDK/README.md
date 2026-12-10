@@ -23,7 +23,7 @@ We are providing example app for Swift. This app demonstrates how to integrate t
 
 An example banking app is available in the [Gini Mobile iOS Monorepo](https://github.com/gini/gini-mobile-ios/tree/main/BankSDK/GiniBankSDKExample) repository.
 To check the redirection to the Banking app please run Bank example before the Health example. You can use the same Gini Health API client credentials in the example banking app as in your app, if not otherwise specified.
-To inject your API credentials into the Health and Bank example apps you need to fill in your credentials in [Credentials.plist](https://github.com/gini/gini-mobile-ios/blob/main/BankSDK/GiniBankSDKExample/GiniBankSDKExampleBank/Credentials.plist) and [CredentialsManager.swift](https://github.com/gini/gini-mobile-ios/blob/main/HealthSDK/GiniHealthSDKExample/GiniHealthSDKExample/CredentialsManager.swift), respectively.
+To inject your API credentials into the Health and Bank example apps, copy [`HealthSDK/GiniHealthSDKExample/.env.example`](https://github.com/gini/gini-mobile-ios/blob/main/HealthSDK/GiniHealthSDKExample/.env.example) and [`BankSDK/GiniBankSDKExample/.env.example`](https://github.com/gini/gini-mobile-ios/blob/main/BankSDK/GiniBankSDKExample/.env.example) each to `.env.local` in the same folder and fill in your values. The build phase on each example target reads `.env.local` and generates `Credentials.swift` on every build. `.env.local` is gitignored; activate the pre-commit hook once per clone with `git config core.hooksPath .githooks` to keep secrets out of commits.
 
 ## Requirements
 

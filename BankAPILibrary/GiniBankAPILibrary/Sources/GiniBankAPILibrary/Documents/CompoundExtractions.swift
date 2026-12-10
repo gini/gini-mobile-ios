@@ -59,7 +59,7 @@ struct CompoundExtractions: Decodable {
      struct's `init(from:)` and by `ExtractionsContainer`'s nested-container
      decode of `fraudSignals`.
      */
-    internal static func mapExtractions(input: [[String: Extraction]]) -> [[Extraction]] {
+    static func mapExtractions(input: [[String: Extraction]]) -> [[Extraction]] {
         return input.map { dictionary in
             dictionary.map { key, extraction in
                 let modifiedExtraction = extraction

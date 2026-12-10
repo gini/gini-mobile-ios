@@ -37,8 +37,8 @@ extension ExtractionsContainer: Decodable {
 
         if let compoundContainer = try? container.nestedContainer(keyedBy: FraudSignalsKey.self,
                                                                   forKey: .compoundExtractions),
-           let rawFraudSignals = try compoundContainer.decodeIfPresent([[String: Extraction]].self,
-                                                                       forKey: .fraudSignals) {
+           let rawFraudSignals = try? compoundContainer.decodeIfPresent([[String: Extraction]].self,
+                                                                        forKey: .fraudSignals) {
             fraudSignals = CompoundExtractions.mapExtractions(input: rawFraudSignals)
         } else {
             fraudSignals = nil

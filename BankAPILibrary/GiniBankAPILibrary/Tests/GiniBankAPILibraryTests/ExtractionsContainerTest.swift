@@ -348,6 +348,21 @@ final class ExtractionsContainerTest: XCTestCase {
             #expect(result.fraudSignals?.count == 0)
         }
 
+        @Test("Malformed fraudSignals metadata is suppressed; payment extractions still decode")
+        func malformedSignalsIsSuppressed() throws {
+            var json = try baseFraudSignalsJSON()
+            var compound = try #require(json["compoundExtractions"] as? [String: Any])
+            compound["fraudSignals"] = 42
+            json["compoundExtractions"] = compound
+
+            let container = try decode(json: json)
+
+            #expect(container.fraudSignals == nil,
+                    "Malformed fraud metadata must not kill the whole decode")
+            #expect(!container.extractions.isEmpty,
+                    "Payment extractions must still decode when fraud metadata is bad")
+        }
+
 #if DEBUG
         @Test("DEBUG convenience init stores the provided fraudSignals + required fields")
         func debugInitStoresValues() {

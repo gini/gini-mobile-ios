@@ -17,7 +17,7 @@ struct FraudWarningViewModelTests {
     private static let qrIBAN = "PL12 1000 0111 0100 1000"
     private static let printedIBAN = "DE89 3704 0044 0532 0130 00"
     private static let content: FraudWarningContent = .qrPrinted(qrIBAN: qrIBAN,
-                                                                 printedIBAN: printedIBAN)
+                                                                 printedIBANs: [printedIBAN])
 
     private let delegate: Mock
     private let viewModel: FraudWarningViewModel

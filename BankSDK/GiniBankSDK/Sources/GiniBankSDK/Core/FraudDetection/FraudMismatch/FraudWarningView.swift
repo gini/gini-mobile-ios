@@ -73,7 +73,7 @@ struct FraudWarningView: View {
         VStack(spacing: Constants.majorSectionSpacing) {
             VStack(spacing: Constants.topBlockSpacing) {
                 warningIcon
-                titleAndSubtitle
+                titleAndSubtitle(scheme: scheme)
                 protectMyselfExpandable(scheme: scheme, expandableVM: expandableVM)
             }
             middleSection(scheme: scheme)
@@ -90,18 +90,18 @@ struct FraudWarningView: View {
                    height: Constants.iconBackgroundSize)
     }
 
-    private var titleAndSubtitle: some View {
+    private func titleAndSubtitle(scheme: GiniColorScheme) -> some View {
         VStack(spacing: Constants.titleToSubtitleSpacing) {
             Text(viewModel.title)
-                .font(.title2.weight(.bold))
+                .font(Font(giniFont: FraudWarningFonts.font(.title2Bold)))
                 .multilineTextAlignment(.center)
-                .foregroundStyle(.primary)
+                .foregroundStyle(scheme.text.primary.swiftUIColor())
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier(FraudWarningAccessibilityIdentifier.title.rawValue)
 
             Text(viewModel.body)
-                .font(.callout)
-                .foregroundStyle(.secondary)
+                .font(Font(giniFont: FraudWarningFonts.font(.callout)))
+                .foregroundStyle(scheme.text.secondary.swiftUIColor())
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier(FraudWarningAccessibilityIdentifier.body.rawValue)
         }
@@ -129,50 +129,36 @@ struct FraudWarningView: View {
                                                  ?? UIImage(systemName: "chevron.down")
                                                  ?? UIImage(),
                                     title: viewModel.protectTitle,
-                                    backgroundColor: Self.expandableBackground(from: scheme),
+                                    backgroundColor: scheme.message.backgroundInfo,
                                     colorScheme: scheme,
                                     titleFont: FraudWarningFonts.font(.subheadline),
                                     expandedAccessibilityValue: viewModel.protectExpandedA11yValue,
                                     collapsedAccessibilityValue: viewModel.protectCollapsedA11yValue)
     }
 
-    /**
-     Derives the expandable card surface from `scheme.text.accent`, applying the
-     tint alpha through a dynamic provider so iOS resolves the base color per
-     trait collection before compositing — dark mode gets a translucent accent
-     over the dark background instead of inheriting a baked light-mode tint.
-     */
-    private static func expandableBackground(from scheme: GiniColorScheme) -> GiniColor {
-        let base = scheme.text.accent.uiColor()
-        let tinted = UIColor { trait in
-            base.resolvedColor(with: trait).withAlphaComponent(Constants.expandableCardTintAlpha)
-        }
-        return GiniColor(lightModeColor: tinted, darkModeColor: tinted)
-    }
-
     @ViewBuilder
     private func middleSection(scheme: GiniColorScheme) -> some View {
         switch viewModel.content {
-        case let .qrPrinted(qrIBAN, printedIBAN):
-            qrPrintedSection(qrIBAN: qrIBAN, printedIBAN: printedIBAN, scheme: scheme)
+        case let .qrPrinted(qrIBAN, printedIBANs):
+            qrPrintedSection(qrIBAN: qrIBAN, printedIBANs: printedIBANs, scheme: scheme)
         case let .country(senderName, senderCountry, iban):
             countrySection(senderName: senderName,
                            senderCountry: senderCountry,
                            iban: iban,
                            scheme: scheme)
-        case let .combined(senderName, senderCountry, qrIBAN, printedIBAN):
+        case let .combined(senderName, senderCountry, qrIBAN, printedIBANs):
             combinedSection(senderName: senderName,
                             senderCountry: senderCountry,
-                            qrIBAN: qrIBAN, printedIBAN: printedIBAN,
+                            qrIBAN: qrIBAN, printedIBANs: printedIBANs,
                             scheme: scheme)
         }
     }
 
     private func qrPrintedSection(qrIBAN: String,
-                                  printedIBAN: String,
+                                  printedIBANs: [String],
                                   scheme: GiniColorScheme) -> some View {
         VStack(alignment: .leading, spacing: Constants.headerToRowsCardSpacing) {
-            detectedIBANsHeader
+            detectedIBANsHeader(scheme: scheme)
 
             VStack(alignment: .leading, spacing: 0) {
                 GiniOptionRow(title: viewModel.qrRowLabel,
@@ -181,13 +167,15 @@ struct FraudWarningView: View {
                               variant: .informational,
                               giniColorScheme: scheme,
                               contentPadding: Constants.flushRowPadding)
-                Divider()
-                GiniOptionRow(title: viewModel.printedRowLabel,
-                              content: printedIBAN,
-                              spellsOutContent: true,
-                              variant: .informational,
-                              giniColorScheme: scheme,
-                              contentPadding: Constants.flushRowPadding)
+                ForEach(Array(printedIBANs.enumerated()), id: \.offset) { _, printedIBAN in
+                    Divider()
+                    GiniOptionRow(title: viewModel.printedRowLabel,
+                                  content: printedIBAN,
+                                  spellsOutContent: true,
+                                  variant: .informational,
+                                  giniColorScheme: scheme,
+                                  contentPadding: Constants.flushRowPadding)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -217,7 +205,7 @@ struct FraudWarningView: View {
     private func combinedSection(senderName: String?,
                                  senderCountry: String,
                                  qrIBAN: String,
-                                 printedIBAN: String,
+                                 printedIBANs: [String],
                                  scheme: GiniColorScheme) -> some View {
         VStack(alignment: .leading, spacing: Constants.senderToSectionHeaderSpacing) {
             senderCard(senderName: senderName,
@@ -225,7 +213,7 @@ struct FraudWarningView: View {
                        scheme: scheme)
 
             VStack(alignment: .leading, spacing: Constants.sectionHeaderToRowsSpacing) {
-                detectedIBANsHeader
+                detectedIBANsHeader(scheme: scheme)
 
                 VStack(alignment: .leading, spacing: 0) {
                     GiniOptionRow(title: viewModel.qrRowLabel,
@@ -235,24 +223,26 @@ struct FraudWarningView: View {
                                   variant: .informational,
                                   giniColorScheme: scheme,
                                   contentPadding: Constants.firstFlushRowPadding)
-                    Divider()
-                    GiniOptionRow(title: viewModel.printedRowLabel,
-                                  content: printedIBAN,
-                                  spellsOutContent: true,
-                                  footer: viewModel.countryHint(for: printedIBAN, senderCountry: senderCountry),
-                                  variant: .informational,
-                                  giniColorScheme: scheme,
-                                  contentPadding: Constants.flushRowPadding)
+                    ForEach(Array(printedIBANs.enumerated()), id: \.offset) { _, printedIBAN in
+                        Divider()
+                        GiniOptionRow(title: viewModel.printedRowLabel,
+                                      content: printedIBAN,
+                                      spellsOutContent: true,
+                                      footer: viewModel.countryHint(for: printedIBAN, senderCountry: senderCountry),
+                                      variant: .informational,
+                                      giniColorScheme: scheme,
+                                      contentPadding: Constants.flushRowPadding)
+                    }
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var detectedIBANsHeader: some View {
+    private func detectedIBANsHeader(scheme: GiniColorScheme) -> some View {
         Text(viewModel.ibansHeader)
-            .font(.body.weight(.bold))
-            .foregroundStyle(.primary)
+            .font(Font(giniFont: FraudWarningFonts.font(.body)).weight(.bold))
+            .foregroundStyle(scheme.text.primary.swiftUIColor())
             .accessibilityAddTraits(.isHeader)
     }
 
@@ -292,10 +282,15 @@ struct FraudWarningView: View {
         let layout: AnyLayout = useHorizontal
             ? AnyLayout(HStackLayout(spacing: Constants.buttonSpacing))
             : AnyLayout(VStackLayout(spacing: Constants.buttonSpacing))
+        /// `fixedSize(vertical:)` sizes the row to its tallest label, and
+        /// `ctaLabel`'s `maxHeight: .infinity` lets the shorter button fill
+        /// that height, so a wrapped Cancel next to a one-line Proceed keeps
+        /// both buttons equally tall at accessibility sizes.
         return layout {
             cancelButton
             proceedButton
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     /**
@@ -320,9 +315,7 @@ struct FraudWarningView: View {
      */
     private var cancelButton: some View {
         Button(action: onCancel) {
-            Text(viewModel.cancelCTA)
-                .font(.body.weight(.semibold))
-                .frame(maxWidth: .infinity, minHeight: Constants.buttonMinHeight)
+            ctaLabel(viewModel.cancelCTA)
         }
         .buttonStyle(GiniButtonStyle(GiniBankConfiguration.shared.primaryButtonConfiguration))
         .accessibilityIdentifier(FraudWarningAccessibilityIdentifier.cancelButton.rawValue)
@@ -330,12 +323,30 @@ struct FraudWarningView: View {
 
     private var proceedButton: some View {
         Button(action: onProceed) {
-            Text(viewModel.proceedCTA)
-                .font(.body.weight(.semibold))
-                .frame(maxWidth: .infinity, minHeight: Constants.buttonMinHeight)
+            ctaLabel(viewModel.proceedCTA)
         }
         .buttonStyle(GiniButtonStyle(GiniBankConfiguration.shared.secondaryButtonConfiguration))
         .accessibilityIdentifier(FraudWarningAccessibilityIdentifier.proceedButton.rawValue)
+    }
+
+    /**
+     Shared CTA label. `GiniButtonStyle` paints the background on the label's
+     bounds, so the inner margin has to live here: horizontal padding keeps
+     wrapped text off the button edges, vertical padding keeps ascenders
+     (the "Ü" in "Überweisung") clear of the top edge once the label is taller
+     than `buttonMinHeight`. `fixedSize(vertical:)` guarantees multi-line
+     wrapping instead of truncation at accessibility sizes.
+     */
+    private func ctaLabel(_ title: String) -> some View {
+        Text(title)
+            .font(Font(giniFont: FraudWarningFonts.font(.bodyBold)))
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, Constants.buttonHorizontalPadding)
+            .padding(.vertical, Constants.buttonVerticalPadding)
+            .frame(maxWidth: .infinity,
+                   minHeight: Constants.buttonMinHeight,
+                   maxHeight: .infinity)
     }
 
     private enum Constants {
@@ -363,12 +374,14 @@ struct FraudWarningView: View {
         static let titleToSubtitleSpacing: CGFloat = 12
         static let buttonSpacing: CGFloat = 12
         static let buttonMinHeight: CGFloat = 50
+        /** Inner margin between the CTA text and the button's leading/trailing edge. */
+        static let buttonHorizontalPadding: CGFloat = 16
+        /** Inner margin above/below the CTA text; only visible once the label outgrows `buttonMinHeight`. */
+        static let buttonVerticalPadding: CGFloat = 8
 
         static let iconBackgroundSize: CGFloat = 50
 
         static let expandableCornerRadius: CGFloat = 12
-
-        static let expandableCardTintAlpha: CGFloat = 0.1
     }
 }
 
