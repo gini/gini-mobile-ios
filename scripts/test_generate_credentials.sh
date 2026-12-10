@@ -254,13 +254,20 @@ stderr_file="$tmp_root/stderr.txt"
 "$GENERATOR" 2>"$stderr_file"
 rc=$?
 assert_exit_code $rc 0 "generator exits 0 with empty FIREBASE_API_KEY"
-after_api_key=$(plutil -extract API_KEY raw "$BUILT_PRODUCTS_DIR/$TARGET_NAME.app/GoogleService-Info.plist" 2>/dev/null)
-if [ -z "$after_api_key" ]; then
+# Require plutil -extract to succeed AND return empty, so a deleted API_KEY
+# key or a corrupted plist doesn't pass this test by returning empty stdout.
+extract_stderr="$tmp_root/extract_stderr.txt"
+if after_api_key=$(plutil -extract API_KEY raw "$BUILT_PRODUCTS_DIR/$TARGET_NAME.app/GoogleService-Info.plist" 2>"$extract_stderr") && [ -z "$after_api_key" ]; then
     pass=$((pass + 1))
     echo "  ✓ stale API_KEY cleared to empty"
 else
     fail=$((fail + 1))
-    echo "  ✗ stale API_KEY still present — got '$after_api_key'"
+    if [ -s "$extract_stderr" ]; then
+        echo "  ✗ plutil -extract failed — stderr:"
+        sed 's/^/      /' "$extract_stderr"
+    else
+        echo "  ✗ stale API_KEY still present — got '$after_api_key'"
+    fi
 fi
 teardown_case
 
