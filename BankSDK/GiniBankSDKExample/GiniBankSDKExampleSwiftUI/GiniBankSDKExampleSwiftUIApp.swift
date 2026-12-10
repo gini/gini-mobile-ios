@@ -22,7 +22,7 @@ struct GiniBankSDKExampleSwiftUIApp: App {
     }
 
     private func configureFirebase() {
-        // Skip when API_KEY is empty — FirebaseApp.configure() crashes otherwise.
+        /// Skip when API_KEY is empty — FirebaseApp.configure() crashes otherwise.
         guard let path = Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist"),
               let plist = NSDictionary(contentsOfFile: path),
               let apiKey = plist["API_KEY"] as? String,
