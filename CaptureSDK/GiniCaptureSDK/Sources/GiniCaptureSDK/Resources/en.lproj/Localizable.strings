@@ -242,11 +242,11 @@
 // MARK: - Due date and scheduled payment hints
 "ginicapture.payment.hint.title" = "Your invoice is due on %@.";
 "ginicapture.payment.hint.duedate.description" = "You could set it up as a scheduled transfer.";
-"ginicapture.payment.hint.duedate.proceedButtonTitle" = "Proceed Anyway";
-"ginicapture.payment.hint.duedate.cancelButtonTitle" = "Cancel Transfer";
+"ginicapture.payment.hint.duedate.proceedButtonTitle" = "Proceed anyway";
+"ginicapture.payment.hint.duedate.cancelButtonTitle" = "Cancel transfer";
 "ginicapture.payment.hint.schedule.description" = "You can proceed with this Transaction now or schedule it for a future execution.";
-"ginicapture.payment.hint.schedule.scheduleButtonTitle" = "Schedule Payment";
-"ginicapture.payment.hint.schedule.proceedButtonTitle" = "Proceed Anyway";
+"ginicapture.payment.hint.schedule.scheduleButtonTitle" = "Schedule payment";
+"ginicapture.payment.hint.schedule.proceedButtonTitle" = "Proceed anyway";
 
 // DEPRECATED — do not use in new integrations.
 // These legacy keys are kept only so existing customer overrides keep

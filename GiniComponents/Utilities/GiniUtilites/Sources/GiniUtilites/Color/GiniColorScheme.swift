@@ -93,19 +93,29 @@ public struct GiniColorScheme {
         public var primary: GiniColor
         public var secondary: GiniColor
         public var tertiary: GiniColor
+        /**
+         Semantic token for low-emphasis UI labels — captions over
+         informational values (e.g. the "Sender" / "In the QR code" row
+         labels on the fraud warning). Sits between `primary` and
+         `secondary` on the contrast scale; maps to Figma's
+         `iOS/text/label` (#48484a).
+         */
+        public var label: GiniColor
         public var accent: GiniColor
         public var success: GiniColor
         public var error: GiniColor
-        
+
         public init(primary: GiniColor,
                     secondary: GiniColor,
                     tertiary: GiniColor,
+                    label: GiniColor,
                     accent: GiniColor,
                     success: GiniColor,
                     error: GiniColor) {
             self.primary = primary
             self.secondary = secondary
             self.tertiary = tertiary
+            self.label = label
             self.accent = accent
             self.success = success
             self.error = error
@@ -149,19 +159,52 @@ public struct GiniColorScheme {
         public var contentWarning: GiniColor
         public var backgroundError: GiniColor
         public var contentError: GiniColor
-        
+        /**
+         Semantic tokens for informational message surfaces — tinted accent
+         background paired with a primary-text foreground. Used for callouts
+         like the fraud warning's "How do I protect myself?" expandable card.
+         */
+        public var backgroundInfo: GiniColor
+        public var contentInfo: GiniColor
+
         public init(backgroundSuccess: GiniColor,
                     contentSuccess: GiniColor,
                     backgroundWarning: GiniColor,
                     contentWarning: GiniColor,
                     backgroundError: GiniColor,
-                    contentError: GiniColor) {
+                    contentError: GiniColor,
+                    backgroundInfo: GiniColor,
+                    contentInfo: GiniColor) {
             self.backgroundSuccess = backgroundSuccess
             self.contentSuccess = contentSuccess
             self.backgroundWarning = backgroundWarning
             self.contentWarning = contentWarning
             self.backgroundError = backgroundError
             self.contentError = contentError
+            self.backgroundInfo = backgroundInfo
+            self.contentInfo = contentInfo
+        }
+
+        /**
+         Source-compatibility init for callers that pre-date the `info`
+         semantic pair. Forwards `backgroundInfo`/`contentInfo` to the
+         warning tokens so existing schemes keep compiling unchanged;
+         migrate to the full init to supply a dedicated info palette.
+         */
+        public init(backgroundSuccess: GiniColor,
+                    contentSuccess: GiniColor,
+                    backgroundWarning: GiniColor,
+                    contentWarning: GiniColor,
+                    backgroundError: GiniColor,
+                    contentError: GiniColor) {
+            self.init(backgroundSuccess: backgroundSuccess,
+                      contentSuccess: contentSuccess,
+                      backgroundWarning: backgroundWarning,
+                      contentWarning: contentWarning,
+                      backgroundError: backgroundError,
+                      contentError: contentError,
+                      backgroundInfo: backgroundWarning,
+                      contentInfo: contentWarning)
         }
     }
 
