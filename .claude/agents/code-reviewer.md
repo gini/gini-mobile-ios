@@ -32,6 +32,8 @@ Concrete pointers this agent enforces (drawn from repo standards and past feedba
 - **Multi-parameter format:** first parameter on the same line as the call/decl, remaining parameters one per line, indented. Applies to initializers, functions, and function calls with 2 or more parameters.
 - **Current copyright year** in any new file's header block.
 - **Documentation:** `/** ... */` on every declaration (types, funcs, properties). `///` for inline body comments. Every touched file must have `/** */` docs on all its `public`/`open` declarations — this is a doc-coverage rule, not a style preference.
+- **Docs are short, concise, clear.** One summary sentence; a second only for a constraint, side effect, or default the signature does not show. No change history, no ticket IDs (`PP-1234`, `IPC-42`, Jira links) anywhere in comments or docs — those live in the commit and PR. Exception: the `.bug(...)` trait on a test.
+- **Tests:** every new or changed type at or above 80% line coverage with behavior-asserting tests. Route depth to `testing-specialist`; flag here when the diff adds production code with no test or adds tests with no real assertion.
 - **No placeholder / stub code in production.** Every shipped line must be real. Test mocks are allowed and required (manual protocol conformances, JSON fixtures in `Tests/Resources/`).
 - **Use built-in features over reimplementations.** UIKit / SwiftUI / Swift stdlib solutions before custom ones.
 - **Design system:** `GiniColorScheme` tokens first, else per-SDK namespaces; fonts via `textStyleFonts`; spacing via local `Constants`; no color/font/spacing literals.
@@ -71,6 +73,9 @@ Run each lens over the scope. Every finding must fit under one lens; if it doesn
 17. **Unused imports** introduced by the diff.
 18. **Naming that hides intent** — `data`, `info`, `result` where a specific noun is available; `Manager`/`Helper` types where a domain name fits.
 19. **Comment that describes *what* the code does** (well-named identifiers already say what). Only WHY / non-obvious constraints belong in comments; delete pure-what comments.
+19a. **Ticket ID, Jira link, or change narrative in a comment or doc block** (`PP-4137`, "added in 4.1 because…", "previously this…"). Replace with the behavior or constraint it was explaining; the provenance stays in git. `.bug(...)` on a test is the only allowed site.
+19b. **Doc block longer than it needs to be.** More than a summary sentence plus one constraint sentence before `- Parameters:`/`- Returns:` — trim to what changes how the reader uses the symbol.
+19c. **Production code added with no test, or a test with no behavioral assertion.** Route to `testing-specialist` for the 80%-per-type bar and the meaningful-test rules; flag the gap here so it is not missed.
 20. **String literal for a user-visible message** — must go through `LocalizableStringResource` + the 3-level chain.
 21. **Color / font / spacing literal.** Route to design-system tokens (`GiniColorScheme`, `textStyleFonts`, local `Constants`).
 
