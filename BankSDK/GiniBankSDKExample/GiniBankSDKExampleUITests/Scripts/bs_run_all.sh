@@ -21,7 +21,8 @@ set -e
 #   cx_no_results_<v> — CX no-results screen
 #   ra_<v>            — Return Assistant
 #   skonto_<v>        — Skonto (past + valid invoices)
-#   credit_note_<v>   — Credit Note warning (real backend + mock-backend matrix)
+#   credit_note_<v>   — Credit Note warning (real backend + mock-backend matrix;
+#                       camera injection enabled)
 #
 # BrowserStack credentials can be overridden via environment variables:
 #   export BS_USER="your_username"
@@ -74,6 +75,8 @@ upload_media NO_RESULTS_URL    "$SAMPLES_DIR/no_results_invoice.pdf"       "NoRe
 # upload_media CX_PAGE1_URL         "$SAMPLES_DIR/multi_page_invoice_CX_page1.png" "CXMultiPageInvoicePage1" "multi_page_invoice_CX_page1.png (gallery, first)"
 # upload_media CX_PAGE2_URL         "$SAMPLES_DIR/multi_page_invoice_CX_page2.png" "CXMultiPageInvoicePage2" "multi_page_invoice_CX_page2.png (gallery, last)"
 upload_media SKONTO_PAST_URL      "$SAMPLES_DIR/skonto_past.pdf"                 "SkontoPastInvoice"       "skonto_past.pdf (Custom_Files)"
+upload_media SKONTO_PAST_CAMERA_URL "$SAMPLES_DIR/skonto_past_camera.png"        "SkontoPastCameraInjection" "skonto_past_camera.png (camera injection)"
+upload_media CREDIT_NOTE_CAMERA_URL "$SAMPLES_DIR/credit_note.png"               "CreditNoteCameraInjection" "credit_note.png (camera injection)"
 upload_media SKONTO_VALID_URL     "$SAMPLES_DIR/skonto_valid.pdf"                "SkontoValidInvoice"      "skonto_valid.pdf (Custom_Files)"
 upload_media SKONTO_GALLERY_URL   "$SAMPLES_DIR/skonto_valid.png"                "SkontoGalleryImage"      "skonto_valid.png (gallery)"
 upload_media RA_URL               "$SAMPLES_DIR/return_asistant.pdf"             "ReturnAssistantInvoice"  "return_asistant.pdf (Custom_Files)"
@@ -347,8 +350,12 @@ trigger_scenario "credit_note_${RELEASE_VERSION}" '[
   "GiniBankSDKExampleUITests/GiniCreditNoteDynamicTypeUITests",
   "GiniBankSDKExampleUITests/GiniCreditNoteMaxDynamicTypeUITests",
   "GiniBankSDKExampleUITests/GiniCreditNoteMockBackendFlagOnUITests",
-  "GiniBankSDKExampleUITests/GiniCreditNoteMockBackendFlagOffUITests"
-]' "[\"$CREDIT_NOTE_PDF_URL\", \"$CREDIT_NOTE_PNG_URL\", \"$SKONTO_PAST_URL\", \"$TEST_IMAGE_PDF_URL\"]"
+  "GiniBankSDKExampleUITests/GiniCreditNoteMockBackendFlagOffUITests",
+  "GiniBankSDKExampleUITests/GiniCreditNoteScanFlagOffUITests",
+  "GiniBankSDKExampleUITests/GiniCreditNoteScanFlagOnUITests",
+  "GiniBankSDKExampleUITests/GiniCreditNoteLandscapeDarkUITests"
+]' "[\"$CREDIT_NOTE_PDF_URL\", \"$CREDIT_NOTE_PNG_URL\", \"$SKONTO_PAST_URL\", \"$TEST_IMAGE_PDF_URL\"]" \
+   "\"enableCameraImageInjection\": \"true\", \"cameraInjectionMedia\": [\"$SKONTO_PAST_CAMERA_URL\", \"$CREDIT_NOTE_CAMERA_URL\"],"
 
 # ── Cleanup ────────────────────────────────────────────────────────────────────
 bs_cleanup

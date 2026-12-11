@@ -29,11 +29,7 @@ class GiniCreditNoteMockBackendFlagOnUITests: GiniBankSDKExampleUITests {
                       "Credit Note Warning must appear when both flags are ON.")
         // Proceed and assert the amount was stripped from the delivered result
         creditNoteWarningScreen.proceedAnywayButton.tap()
-        // Transaction docs screen is optional — shown on BrowserStack, may be skipped locally.
-        if transactionDocsScreen.onlyForThisTransaction.waitForExistence(timeout: 5) {
-            transactionDocsScreen.onlyForThisTransaction.tap()
-        }
-        transactionSummaryScreen.assertExtractionsAreDisplayed()
+        passTransactionDocsAlertAndAssertSummary(alertTimeout: 5)
         XCTAssertTrue(transactionSummaryScreen.extractionValue(named: "amountToPay").isEmpty,
                       "Expected amountToPay to be stripped after proceeding on a credit note.")
     }
