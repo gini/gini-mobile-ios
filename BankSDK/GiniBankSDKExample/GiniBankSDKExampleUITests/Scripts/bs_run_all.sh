@@ -21,7 +21,7 @@ set -e
 #   ra_<v>            — Return Assistant
 #   skonto_<v>        — Skonto (past + valid invoices)
 #   credit_note_<v>   — Credit Note warning (real backend + mock-backend matrix)
-#   skonto_ra_<v>     — Skonto + RA Xray cases PP-2807 – PP-2815 (real backend + mock backend)
+#   skonto_ra_<v>     — Skonto + RA Xray cases (real backend + mock backend)
 #
 # BrowserStack credentials can be overridden via environment variables:
 #   export BS_USER="your_username"

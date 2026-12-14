@@ -9,15 +9,13 @@ import XCTest
 
 /**
  Xray "QAlity imported test cases / Skonto + RA" — the cases that run against the real
- Gini API (PP-2807, 2808, 2809, 2814, 2815). The date edge cases PP-2810 – 2813 need a
- Skonto due date relative to today and live in `GiniSkontoReturnAssistantMockBackendUITests`.
+ Gini API. The date edge cases need a Skonto due date relative to today and live in
+ `GiniSkontoReturnAssistantMockBackendUITests`.
 
  Fixture: `ra_skonto_valid_2028.pdf` — an OTTO invoice with its date moved to 15.08.2028.
  The API drops a Skonto whose deadline has passed, so the date must stay in the future:
- refresh the fixture before mid-2028 (the same PDF is used by Android, PP-3916).
+ refresh the fixture before mid-2028 (the same PDF is used by Android).
  It extracts 2 line items and a 3 % Skonto: 105.20 EUR, 102.04 EUR after Skonto.
-
- Mapping and iOS-vs-Xray differences: `specs/PP-3917-feature.md`.
  */
 class GiniSkontoReturnAssistantUITests: GiniBankSDKExampleUITests {
 
@@ -43,10 +41,10 @@ class GiniSkontoReturnAssistantUITests: GiniBankSDKExampleUITests {
     // MARK: - Tests
 
     /**
-     PP-2807 — RA screen with an active Skonto: switch on, saved amount, Edit enabled,
+     RA screen with an active Skonto: switch on, saved amount, Edit enabled,
      footer with percentage badge, savings and the total after Skonto.
      */
-    func testPP2807ActiveSkontoRowOnReturnAssistantScreen() {
+    func testActiveSkontoRowOnReturnAssistantScreen() {
         openReturnAssistantScreen(returnAssistant: true, skonto: true)
 
         XCTAssertTrue(raSkontoScreen.isSkontoSwitchOn, "Skonto switch should start on.")
@@ -62,10 +60,10 @@ class GiniSkontoReturnAssistantUITests: GiniBankSDKExampleUITests {
     }
 
     /**
-     PP-2808 — after switching Skonto off: amount hidden, normal info text, Edit disabled,
+     After switching Skonto off: amount hidden, normal info text, Edit disabled,
      footer Skonto texts gone and the total back to the full amount.
      */
-    func testPP2808SkontoRowAfterSwitchingOff() {
+    func testSkontoRowAfterSwitchingOff() {
         openReturnAssistantScreen(returnAssistant: true, skonto: true)
 
         raSkontoScreen.skontoSwitch.tap()
@@ -86,11 +84,11 @@ class GiniSkontoReturnAssistantUITests: GiniBankSDKExampleUITests {
     }
 
     /**
-     PP-2809 — Edit in the Skonto row opens the Skonto screen with the RA back button,
+     Edit in the Skonto row opens the Skonto screen with the RA back button,
      Help, the invoice preview row, the active discount section, the info text and the
      final amount.
      */
-    func testPP2809SkontoScreenOpenedFromReturnAssistant() {
+    func testSkontoScreenOpenedFromReturnAssistant() {
         openReturnAssistantScreen(returnAssistant: true, skonto: true)
 
         raSkontoScreen.skontoEditButton.tap()
@@ -115,10 +113,10 @@ class GiniSkontoReturnAssistantUITests: GiniBankSDKExampleUITests {
     }
 
     /**
-     PP-2814 — Skonto off in the configuration: the RA screen has no Skonto row and no
+     Skonto off in the configuration: the RA screen has no Skonto row and no
      footer Skonto texts, in portrait and landscape.
      */
-    func testPP2814SkontoOffHidesSkontoOnReturnAssistantScreen() {
+    func testSkontoOffHidesSkontoOnReturnAssistantScreen() {
         openReturnAssistantScreen(returnAssistant: true, skonto: false, expectSkontoRow: false)
 
         assertNoSkontoOnReturnAssistantScreen(orientation: "portrait")
@@ -130,12 +128,12 @@ class GiniSkontoReturnAssistantUITests: GiniBankSDKExampleUITests {
     }
 
     /**
-     PP-2815 — RA and Skonto off in the configuration: the flow ends on the extraction
+     RA and Skonto off in the configuration: the flow ends on the extraction
      (transaction summary) screen, never on the RA or Skonto screen, in portrait and
      landscape. The payment due / schedule hints are off too: with RA and Skonto off the
      fixture's due date would show their bottom sheet, which blocks the flow.
      */
-    func testPP2815SkontoAndReturnAssistantOffOpensExtractionScreen() {
+    func testSkontoAndReturnAssistantOffOpensExtractionScreen() {
         configureFeatures(returnAssistant: false, skonto: false, paymentHints: false)
         importFixture()
         waitForAnalysisIfNeeded()

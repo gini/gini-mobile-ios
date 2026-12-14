@@ -8,15 +8,16 @@ import Foundation
 import XCTest
 
 /**
- Xray "QAlity imported test cases / Skonto + RA" — the date edge cases PP-2810 – 2813.
+ Xray "QAlity imported test cases / Skonto + RA" — the date edge cases: cash only, expires
+ today, expired, and cash only expiring today.
 
  They need a Skonto due date of today or yesterday on every run. No committed document can
  hold that, and the real API drops an expired Skonto, so these tests run against
  `UITestMockBackend` with the `skontoReturnAssistant*` scenarios: two line items
  (30.00 + 12.00 EUR) and a 3 % Skonto. Any PDF works as the uploaded document.
 
- The tests assert what iOS does today. Where that differs from Xray (PP-2810, 2812, 2813 —
- the switch starts off and Edit is disabled), see `specs/PP-3917-feature.md`.
+ The tests assert what iOS does today. Where that differs from Xray (cash only, expired, and
+ cash only expiring today: the switch starts off and Edit is disabled), each test says so.
  */
 class GiniSkontoReturnAssistantMockBackendUITests: GiniBankSDKExampleUITests {
 
@@ -38,10 +39,10 @@ class GiniSkontoReturnAssistantMockBackendUITests: GiniBankSDKExampleUITests {
     // MARK: - Tests
 
     /**
-     PP-2810 — cash-only Skonto, still valid: switch starts off, cash info text with the
+     Cash-only Skonto, still valid: switch starts off, cash info text with the
      remaining days, Edit disabled. Xray expects switch and Edit enabled.
      */
-    func testPP2810CashOnlySkonto() {
+    func testCashOnlySkontoStillValid() {
         openReturnAssistantScreen(scenario: "skontoReturnAssistantCashOnly")
 
         XCTAssertFalse(raSkontoScreen.isSkontoSwitchOn, "iOS starts a cash-only Skonto switched off.")
@@ -51,9 +52,9 @@ class GiniSkontoReturnAssistantMockBackendUITests: GiniBankSDKExampleUITests {
     }
 
     /**
-     PP-2811 — Skonto expires today: switch on, "Pay today" info text, Edit enabled.
+     Skonto expires today: switch on, "Pay today" info text, Edit enabled.
      */
-    func testPP2811SkontoExpiresToday() {
+    func testSkontoExpiresToday() {
         openReturnAssistantScreen(scenario: "skontoReturnAssistantExpiresToday")
 
         XCTAssertTrue(raSkontoScreen.isSkontoSwitchOn, "Skonto switch should be on.")
@@ -62,10 +63,10 @@ class GiniSkontoReturnAssistantMockBackendUITests: GiniBankSDKExampleUITests {
     }
 
     /**
-     PP-2812 — expired Skonto: switch off, "expired" info text, Edit disabled. Xray expects
+     Expired Skonto: switch off, "expired" info text, Edit disabled. Xray expects
      a disabled switch; on iOS it stays tappable and turns the Skonto on.
      */
-    func testPP2812ExpiredSkonto() {
+    func testExpiredSkonto() {
         openReturnAssistantScreen(scenario: "skontoReturnAssistantExpired")
 
         XCTAssertFalse(raSkontoScreen.isSkontoSwitchOn, "Expired Skonto should start switched off.")
@@ -76,11 +77,11 @@ class GiniSkontoReturnAssistantMockBackendUITests: GiniBankSDKExampleUITests {
     }
 
     /**
-     PP-2813 — cash-only Skonto that expires today: switch off, "pay in cash today" info text,
+     Cash-only Skonto that expires today: switch off, "pay in cash today" info text,
      Edit disabled. The text matches Xray (Android shows the normal text instead); the switch
      and Edit states do not.
      */
-    func testPP2813CashOnlySkontoExpiringToday() {
+    func testCashOnlySkontoExpiringToday() {
         openReturnAssistantScreen(scenario: "skontoReturnAssistantCashToday")
 
         XCTAssertFalse(raSkontoScreen.isSkontoSwitchOn, "iOS starts a cash-only Skonto switched off.")

@@ -4,13 +4,12 @@ set -e
 # ── Usage ─────────────────────────────────────────────────────────────────────
 # ./bs_run_skonto_ra.sh
 #
-# Builds, uploads, and runs the Xray "Skonto + RA" cases (PP-2807 – PP-2815,
-# ticket PP-3917) on BrowserStack:
+# Builds, uploads, and runs the Xray "Skonto + RA" cases on BrowserStack:
 #
 #   GiniBankSDKExampleUITests/GiniSkontoReturnAssistantUITests
-#     — real backend: PP-2807, 2808, 2809, 2814, 2815
+#     — real backend: active Skonto, switched off, Skonto screen, configuration
 #   GiniBankSDKExampleUITests/GiniSkontoReturnAssistantMockBackendUITests
-#     — mock backend (`-UITestMockScenario skontoReturnAssistant*`): PP-2810 – 2813
+#     — mock backend (`-UITestMockScenario skontoReturnAssistant*`): date edge cases
 #
 # Fixtures uploaded to the device's Files.app "Custom_Files" folder; tests pick
 # them by file name via `tapFileFromBestAvailableSource(fileName:)`:
@@ -76,7 +75,7 @@ BUILD_RESPONSE=$(curl --fail-with-body -sS -u "$BS_USER:$BS_KEY" \
     \"testSuite\": \"$TEST_URL\",
     \"only-testing\": $ONLY_TESTING,
     \"project\": \"$BS_PROJECT\",
-    \"buildName\": \"Skonto + RA PP-3917\",
+    \"buildName\": \"Skonto + RA\",
     \"uploadMedia\": [\"$RA_SKONTO_2028_URL\", \"$TEST_IMAGE_PDF_URL\"],
     \"resignApp\": \"true\",
     \"singleRunnerInvocation\": \"true\"

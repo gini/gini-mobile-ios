@@ -90,7 +90,7 @@ enum TestFixtures {
         /**
          OTTO invoice with its date moved to 15.08.2028: 2 line items plus a 3 % Skonto
          (105.20 EUR, 102.04 EUR after Skonto), so the Return Assistant opens with a Skonto row.
-         The API drops an expired Skonto — refresh the date before mid-2028. Shared with Android (PP-3916).
+         The API drops an expired Skonto — refresh the date before mid-2028. Shared with Android.
          */
         static let raSkontoValid2028 = "ra_skonto_valid_2028"
 
