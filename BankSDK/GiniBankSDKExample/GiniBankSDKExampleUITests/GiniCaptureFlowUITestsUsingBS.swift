@@ -38,12 +38,10 @@ class GiniCaptureFlowUITestsUsingBS: GiniBankSDKExampleUITests {
         XCTAssertTrue(transactionDocsScreen.onlyForThisTransaction.waitForExistence(timeout: 5), "Transaction docs option should appear")
         transactionDocsScreen.onlyForThisTransaction.tap()
 
-        let doneButton = app.navigationBars.buttons["Done"]
+        let doneButton = app.buttons[TransactionSummaryAccessibilityIdentifiers.transferNowButton.rawValue]
         XCTAssertTrue(doneButton.waitForExistence(timeout: 10), "Done button should exist on the extraction screen")
 
-        let ibanContainer = app.otherElements.containing(.staticText, identifier: "iban").firstMatch
-        XCTAssertTrue(ibanContainer.waitForExistence(timeout: 5), "IBAN field container should exist on the extraction screen")
-        let ibanField = ibanContainer.textFields.firstMatch
+        let ibanField = app.textFields["iban"]
         XCTAssertTrue(ibanField.exists, "IBAN text field should exist")
         XCTAssertFalse((ibanField.value as? String)?.isEmpty ?? true, "IBAN field should not be empty")
 
@@ -82,7 +80,7 @@ class GiniCaptureFlowUITestsUsingBS: GiniBankSDKExampleUITests {
         XCTAssertTrue(transactionDocsScreen.onlyForThisTransaction.waitForExistence(timeout: 5), "Transaction docs option should appear")
         transactionDocsScreen.onlyForThisTransaction.tap()
 
-        let doneButton = app.navigationBars.buttons["Done"]
+        let doneButton = app.buttons[TransactionSummaryAccessibilityIdentifiers.transferNowButton.rawValue]
         XCTAssertTrue(doneButton.waitForExistence(timeout: 10), "Done button should exist on extraction screen")
 
         verifyCXExtractionFields()
@@ -144,7 +142,7 @@ class GiniCaptureFlowUITestsUsingBS: GiniBankSDKExampleUITests {
             transactionDocsScreen.onlyForThisTransaction.tap()
         }
 
-        let doneButton = app.navigationBars.buttons["Done"]
+        let doneButton = app.buttons[TransactionSummaryAccessibilityIdentifiers.transferNowButton.rawValue]
         XCTAssertTrue(doneButton.waitForExistence(timeout: 10), "Done button should exist on extraction screen")
 
         verifyCXExtractionFields()

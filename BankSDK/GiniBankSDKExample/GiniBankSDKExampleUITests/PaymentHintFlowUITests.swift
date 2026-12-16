@@ -137,7 +137,9 @@ final class PaymentHintFlowUITests: GiniBankSDKExampleUITests {
         reviewScreen.processButton.tap()
     }
 
-    private var extractionDoneButton: XCUIElement { app.navigationBars.buttons["Done"] }
+    private var extractionDoneButton: XCUIElement {
+        app.buttons[TransactionSummaryAccessibilityIdentifiers.transferNowButton.rawValue]
+    }
 
     /**
      Confirms the SDK reached the results screen and closes back to the host's main screen.

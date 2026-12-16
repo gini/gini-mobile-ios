@@ -35,3 +35,16 @@
 "features.see.all.hint" = "Starts Photo Payment to try all Gini features";
 "transactions.see.all.hint" = "Opens the full transaction list";
 "transactions.attachments.accessibility.prefix" = "Attachments:";
+
+/* Review transfer screen */
+"transaction.summary.title" = "Review transfer";
+"transaction.summary.cancel" = "Cancel";
+"transaction.summary.transfer.now" = "Transfer now";
+"transaction.summary.field.amount" = "Amount";
+"transaction.summary.field.iban" = "IBAN";
+"transaction.summary.field.bic" = "SWIFT / BIC";
+"transaction.summary.field.reference" = "Reference";
+"transaction.summary.field.recipient" = "Recipient";
+"transaction.summary.field.purpose" = "Purpose";
+"transaction.summary.field.instant.payment" = "Instant payment";
+"transaction.summary.cancel.hint" = "Discards this result and scans a new document";

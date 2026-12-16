@@ -35,3 +35,16 @@
 "features.see.all.hint" = "Startet die Fotoüberweisung, um alle Gini-Funktionen zu testen";
 "transactions.see.all.hint" = "Öffnet die vollständige Umsatzliste";
 "transactions.attachments.accessibility.prefix" = "Anhänge:";
+
+/* Review transfer screen */
+"transaction.summary.title" = "Überweisung prüfen";
+"transaction.summary.cancel" = "Abbrechen";
+"transaction.summary.transfer.now" = "Jetzt überweisen";
+"transaction.summary.field.amount" = "Betrag";
+"transaction.summary.field.iban" = "IBAN";
+"transaction.summary.field.bic" = "SWIFT / BIC";
+"transaction.summary.field.reference" = "Verwendungszweck";
+"transaction.summary.field.recipient" = "Empfänger";
+"transaction.summary.field.purpose" = "Zweck";
+"transaction.summary.field.instant.payment" = "Echtzeitüberweisung";
+"transaction.summary.cancel.hint" = "Verwirft dieses Ergebnis und scannt ein neues Dokument";

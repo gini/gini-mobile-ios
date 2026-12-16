@@ -180,15 +180,14 @@ final class ScreenAPICoordinator: NSObject, Coordinator, UINavigationControllerD
             print("❓ Showing results for unknown Gini Bank API document")
         }
         
-        let customResultsScreen = TransactionSummaryTableViewController()
-
+        let editableFields = isCrossBorderPayment ? [:] : editableSpecificExtractions
+        let viewModel = DefaultTransactionSummaryViewModel(extractions: results,
+                                                           editableFields: editableFields,
+                                                           isCrossBorderPayment: isCrossBorderPayment)
+        let customResultsScreen = TransactionSummaryTableViewController(viewModel: viewModel)
         customResultsScreen.delegate = self
 
         configuration.transactionDocsDataCoordinator.presentingViewController = customResultsScreen
-        let editableFields = isCrossBorderPayment ? [:] : editableSpecificExtractions
-        customResultsScreen.viewModel = DefaultTransactionSummaryViewModel(extractions: results,
-                                                                           editableFields: editableFields,
-                                                                           isCrossBorderPayment: isCrossBorderPayment)
 
         DispatchQueue.main.async { [weak self] in
             if let config = self?.configuration.captureConfiguration(),

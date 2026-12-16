@@ -15,4 +15,5 @@ public enum MainScreenAccessibilityIdentifiers: String {
     case descriptionTextTitle = "descriptionTextTitleIdentifier"
     case metaInformationLabel = "metaInformationLabelIdentifier"
     case settingsButton = "settingButtonIdentifier"
+    case featuresSeeAllButton = "featuresSeeAllButtonIdentifier"
 }
