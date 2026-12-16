@@ -37,9 +37,10 @@ class ReturnAssistantScreen {
     private let editButtonTitle: String
 
     /**
-     Prefix of the footer savings text: "Save 3,16 EUR" in English, "3,16 EUR sparen" in German.
+     Format of the footer savings text (`ginibank.skonto.total.savings`): "Save 3,16 EUR"
+     in English, "3,16 EUR sparen" in German.
      */
-    private let footerSavingsPattern: String
+    private let footerSavingsFormat: String
 
 
     init(app: XCUIApplication, locale: String) {
@@ -58,7 +59,7 @@ class ReturnAssistantScreen {
             plusButton = app.buttons["Increase quantity"]
             doneKeyboard = app.buttons["Done"]
             skontoRowTitle = "Skonto discount"
-            footerSavingsPattern = "Save %AMOUNT%"
+            footerSavingsFormat = "Save %@"
 
         case "de":
             helpButton = app.buttons["Hilfe"]
@@ -73,7 +74,7 @@ class ReturnAssistantScreen {
             plusButton = app.buttons["Anzahl erhöhen"]
             doneKeyboard = app.buttons["Fertig"]
             skontoRowTitle = "Skonto"
-            footerSavingsPattern = "%AMOUNT% sparen"
+            footerSavingsFormat = "%@ sparen"
         default:
             fatalError("Locale \(locale) is not supported")
         }
@@ -133,8 +134,7 @@ class ReturnAssistantScreen {
      a stack view, which keeps the label in the tree with height 0, so the size is checked too.
      */
     func isSkontoSavedAmountVisible(_ amount: String) -> Bool {
-        let pattern = "-\\s?\(eurAmountPattern(amount))"
-        let label = skontoRow.staticTexts.matching(NSPredicate(format: "label MATCHES %@", pattern)).firstMatch
+        let label = skontoRow.staticTexts["-" + TestFixtures.displayedEUR(amount)]
         return label.exists && label.frame.height > 0 && label.frame.width > 0
     }
 
@@ -149,29 +149,23 @@ class ReturnAssistantScreen {
     }
 
     /**
-     The footer's savings text.
+     The footer's savings text, e.g. "Save 3,16 EUR".
      - Parameter amount: The expected saved amount, or `nil` for any amount.
      */
     func footerSavings(amount: String? = nil) -> XCUIElement {
-        let amountPart = amount.map(eurAmountPattern) ?? ".*"
-        let pattern = NSRegularExpression.escapedPattern(for: footerSavingsPattern)
-            .replacingOccurrences(of: "%AMOUNT%", with: amountPart)
-        return staticText(matching: pattern)
+        if let amount {
+            return app.staticTexts[String(format: footerSavingsFormat, TestFixtures.displayedEUR(amount))]
+        }
+        let parts = footerSavingsFormat.components(separatedBy: "%@")
+        let anyAmount = NSPredicate(format: "label BEGINSWITH %@ AND label ENDSWITH %@", parts[0], parts[1])
+        return app.staticTexts.matching(anyAmount).firstMatch
     }
 
     /**
      The footer total, e.g. "102,04 EUR".
      */
     func footerTotal(amount: String) -> XCUIElement {
-        staticText(matching: eurAmountPattern(amount))
-    }
-
-    /**
-     Regex of an amount in EUR in either decimal format, e.g. `"3.16"` → `3[.,]16 EUR`;
-     amounts follow the device region.
-     */
-    private func eurAmountPattern(_ amount: String) -> String {
-        "\(amount.replacingOccurrences(of: ".", with: "[.,]"))\\s?(EUR|€)"
+        app.staticTexts[TestFixtures.displayedEUR(amount)]
     }
 
     private func staticText(matching pattern: String) -> XCUIElement {

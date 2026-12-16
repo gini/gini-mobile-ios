@@ -41,7 +41,12 @@ class SkontoScreen {
      Assistant's Skonto row. `%PERCENT%` and `%DAYS%` are filled in by `infoMessagePattern`.
      */
     private let infoMessages: [InfoMessage: String]
-    private let finalAmountPrefix: String
+
+    /**
+     Title of the final amount field. The field has no text label of its own: the title and
+     the amount are only in its accessibility value, "Final amount: 40,74 EUR".
+     */
+    private let finalAmountTitle: String
 
     /**
      The kinds of Skonto info text.
@@ -83,7 +88,7 @@ class SkontoScreen {
                 .cashToday: "Pay in cash today and receive a %PERCENT% Skonto discount",
                 .expired: "The %PERCENT% Skonto discount has expired"
             ]
-            finalAmountPrefix = "Final amount"
+            finalAmountTitle = "Final amount"
             
         case "de":
             helpButton = app.buttons["Hilfe"]
@@ -105,7 +110,7 @@ class SkontoScreen {
                 .cashToday: "Zahlen Sie heute bar und erhalten Sie %PERCENT% Skonto",
                 .expired: "Die %PERCENT% Skonto sind abgelaufen"
             ]
-            finalAmountPrefix = "Betrag nach Abzug"
+            finalAmountTitle = "Betrag nach Abzug"
 
         default:
             fatalError("Locale \(locale) is not supported")
@@ -141,12 +146,11 @@ class SkontoScreen {
     }
 
     /**
-     The final amount summary; its accessibility value is "Final amount: <amount>".
-     Amounts follow the device region (`102,04` or `102.04`).
+     The final amount field, found by its exact accessibility value, e.g.
+     "Final amount: 40,74 EUR" (`SkontoWithDiscountPriceView`).
      */
     func finalAmountSummary(amount: String) -> XCUIElement {
-        let amountPart = amount.replacingOccurrences(of: ".", with: "[.,]")
-        let pattern = "\(NSRegularExpression.escapedPattern(for: finalAmountPrefix)).*\(amountPart).*"
-        return app.otherElements.matching(NSPredicate(format: "value MATCHES %@", pattern)).firstMatch
+        let value = "\(finalAmountTitle): \(TestFixtures.displayedEUR(amount))"
+        return app.otherElements.matching(NSPredicate(format: "value == %@", value)).firstMatch
     }
 }
