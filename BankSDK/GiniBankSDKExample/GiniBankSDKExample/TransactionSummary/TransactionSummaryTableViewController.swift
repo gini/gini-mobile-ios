@@ -11,8 +11,8 @@ import GiniBankSDK
 protocol TransactionSummaryTableViewControllerDelegate: AnyObject {
     /** "Transfer now": send the transfer summary and close the SDK. */
     func didTapDone()
-    /** "Cancel": discard this result and start a new capture. */
-    func didTapToScanAgain()
+    /** "Cancel": discard this result, close the SDK and return to the demo screen. */
+    func didTapCancel()
 }
 
 /**
@@ -218,7 +218,8 @@ final class TransactionSummaryTableViewController: UIViewController {
     // MARK: - Actions
 
     @objc private func cancelTapped() {
-        delegate?.didTapToScanAgain()
+        view.endEditing(true)
+        delegate?.didTapCancel()
     }
 
     @objc private func transferNowTapped() {

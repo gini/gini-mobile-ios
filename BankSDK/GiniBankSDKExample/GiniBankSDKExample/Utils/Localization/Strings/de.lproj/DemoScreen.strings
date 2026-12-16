@@ -47,4 +47,4 @@
 "transaction.summary.field.recipient" = "Empfänger";
 "transaction.summary.field.purpose" = "Zweck";
 "transaction.summary.field.instant.payment" = "Echtzeitüberweisung";
-"transaction.summary.cancel.hint" = "Verwirft dieses Ergebnis und scannt ein neues Dokument";
+"transaction.summary.cancel.hint" = "Schließt ohne Überweisung und kehrt zum Demo-Bildschirm zurück";

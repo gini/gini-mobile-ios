@@ -47,4 +47,4 @@
 "transaction.summary.field.recipient" = "Recipient";
 "transaction.summary.field.purpose" = "Purpose";
 "transaction.summary.field.instant.payment" = "Instant payment";
-"transaction.summary.cancel.hint" = "Discards this result and scans a new document";
+"transaction.summary.cancel.hint" = "Closes without transferring and returns to the demo screen";

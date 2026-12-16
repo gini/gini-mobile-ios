@@ -270,9 +270,9 @@ final class ScreenAPICoordinator: NSObject, Coordinator, UINavigationControllerD
 }
 // MARK: - TransactionSummaryTableViewControllerDelegate
 extension ScreenAPICoordinator: TransactionSummaryTableViewControllerDelegate {
-    func didTapToScanAgain() {
+    func didTapCancel() {
         configuration.cleanup()
-        delegate?.didRequestRescan(coordinator: self)
+        delegate?.screenAPI(coordinator: self, didFinish: ())
     }
     
     func didTapDone() {

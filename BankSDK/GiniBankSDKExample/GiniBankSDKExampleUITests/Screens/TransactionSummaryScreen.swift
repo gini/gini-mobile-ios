@@ -16,8 +16,8 @@ class TransactionSummaryScreen {
     let app: XCUIApplication
     /// Bottom "Transfer now" button that submits the transfer and closes the SDK.
     let doneButton: XCUIElement
-    /// Navigation bar "Cancel" button that discards the result and scans another document.
-    let testNewDocumentButton: XCUIElement
+    /// Navigation bar "Cancel" button that closes the SDK without transferring.
+    let cancelButton: XCUIElement
     /// The first extraction cell in the table view.
     let firstExtractionCell: XCUIElement
 
@@ -27,10 +27,10 @@ class TransactionSummaryScreen {
         doneButton = app.buttons[TransactionSummaryAccessibilityIdentifiers.transferNowButton.rawValue]
         switch locale {
         case "en":
-            testNewDocumentButton = app.navigationBars.buttons["Cancel"]
+            cancelButton = app.navigationBars.buttons["Cancel"]
 
         case "de":
-            testNewDocumentButton = app.navigationBars.buttons["Abbrechen"]
+            cancelButton = app.navigationBars.buttons["Abbrechen"]
 
         default:
             fatalError("Locale \(locale) is not supported")
