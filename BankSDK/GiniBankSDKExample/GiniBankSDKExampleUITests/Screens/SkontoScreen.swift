@@ -150,7 +150,7 @@ class SkontoScreen {
      "Final amount: 40,74 EUR" (`SkontoWithDiscountPriceView`).
      */
     func finalAmountSummary(amount: String) -> XCUIElement {
-        let value = "\(finalAmountTitle): \(UITestSkontoReturnAssistantFixture.displayedEUR(amount))"
+        let value = "\(finalAmountTitle): \(ReturnAssistantScreen.displayedEUR(amount))"
         return app.otherElements.matching(NSPredicate(format: "value == %@", value)).firstMatch
     }
 }

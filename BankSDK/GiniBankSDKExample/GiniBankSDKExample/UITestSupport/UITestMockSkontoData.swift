@@ -11,11 +11,22 @@ import Foundation
 #if DEBUG
 
 /**
- Amounts served by the `skontoReturnAssistant*` mock scenarios of `UITestMockBackend`.
- This file is compiled into both the example app and the UI test target, so the tests
- assert against the same values the mock serves.
+ Scenario names and amounts of the `skontoReturnAssistant*` mock scenarios of
+ `UITestMockBackend`. This file is compiled into both the example app and the UI test
+ target, so the tests use the same names and values the mock serves.
  */
 enum UITestMockSkontoData {
+
+    /**
+     `UITestMockScenario` names of the Skonto + Return Assistant date edge cases, for the
+     UI tests' `-UITestMockScenario` launch argument.
+     */
+    enum Scenario {
+        static let cashOnly = "skontoReturnAssistantCashOnly"
+        static let expiresToday = "skontoReturnAssistantExpiresToday"
+        static let expired = "skontoReturnAssistantExpired"
+        static let cashToday = "skontoReturnAssistantCashToday"
+    }
 
     /**
      Gross price of the first line item, `"30.00:EUR"`.

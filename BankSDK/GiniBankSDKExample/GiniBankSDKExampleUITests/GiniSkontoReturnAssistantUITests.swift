@@ -12,12 +12,19 @@ import XCTest
  Gini API. The date edge cases need a Skonto due date relative to today and live in
  `GiniSkontoReturnAssistantMockBackendUITests`.
 
- Fixture: `TestFixtures.Files.raSkontoValid2028`; the values it extracts are in
- `UITestSkontoReturnAssistantFixture.RealInvoice`.
+ Fixture: `TestFixtures.Files.raSkontoValid2028`; the values it extracts are in `Fixture`.
  */
 class GiniSkontoReturnAssistantUITests: GiniBankSDKExampleUITests {
 
-    private typealias Fixture = UITestSkontoReturnAssistantFixture.RealInvoice
+    /**
+     What the real API extracts from `TestFixtures.Files.raSkontoValid2028`.
+     */
+    private enum Fixture {
+        static let percent = 3
+        static let amountToPay = "105.20"
+        static let amountAfterSkonto = "102.04"
+        static let savedAmount = "3.16"
+    }
 
     override func tearDownWithError() throws {
         XCUIDevice.shared.orientation = .portrait

@@ -134,7 +134,7 @@ class ReturnAssistantScreen {
      a stack view, which keeps the label in the tree with height 0, so the size is checked too.
      */
     func isSkontoSavedAmountVisible(_ amount: String) -> Bool {
-        let label = skontoRow.staticTexts["-" + UITestSkontoReturnAssistantFixture.displayedEUR(amount)]
+        let label = skontoRow.staticTexts["-" + Self.displayedEUR(amount)]
         return label.exists && label.frame.height > 0 && label.frame.width > 0
     }
 
@@ -154,7 +154,7 @@ class ReturnAssistantScreen {
      */
     func footerSavings(amount: String? = nil) -> XCUIElement {
         if let amount {
-            return app.staticTexts[String(format: footerSavingsFormat, UITestSkontoReturnAssistantFixture.displayedEUR(amount))]
+            return app.staticTexts[String(format: footerSavingsFormat, Self.displayedEUR(amount))]
         }
         let parts = footerSavingsFormat.components(separatedBy: "%@")
         let anyAmount = NSPredicate(format: "label BEGINSWITH %@ AND label ENDSWITH %@", parts[0], parts[1])
@@ -165,7 +165,24 @@ class ReturnAssistantScreen {
      The footer total, e.g. "102,04 EUR".
      */
     func footerTotal(amount: String) -> XCUIElement {
-        app.staticTexts[UITestSkontoReturnAssistantFixture.displayedEUR(amount)]
+        app.staticTexts[Self.displayedEUR(amount)]
+    }
+
+    /**
+     An amount as the Bank SDK displays it: the device's number format with two decimals,
+     followed by "EUR" (`Price.localizedStringWithCurrencyCode`), e.g. `"1.26"` → `"1,26 EUR"`
+     on a German-region device and `"1.26 EUR"` on a US one. The UI test runs on the same
+     device as the app, so `Locale.current` matches.
+     - Parameter amount: The amount with a `.` decimal separator, e.g. `"102.04"`.
+     */
+    static func displayedEUR(_ amount: String) -> String {
+        let formatter = NumberFormatter()
+        formatter.locale = .current
+        formatter.numberStyle = .decimal
+        formatter.minimumFractionDigits = 2
+        formatter.maximumFractionDigits = 2
+        let value = NSDecimalNumber(string: amount, locale: Locale(identifier: "en_US_POSIX"))
+        return "\(formatter.string(from: value) ?? amount) EUR"
     }
 
     private func staticText(matching pattern: String) -> XCUIElement {

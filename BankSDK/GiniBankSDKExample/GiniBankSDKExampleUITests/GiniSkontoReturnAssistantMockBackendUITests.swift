@@ -21,7 +21,7 @@ import XCTest
  */
 class GiniSkontoReturnAssistantMockBackendUITests: GiniBankSDKExampleUITests {
 
-    private typealias Scenario = UITestSkontoReturnAssistantFixture.Scenario
+    private typealias Scenario = UITestMockSkontoData.Scenario
 
     // MARK: - Tests
 
