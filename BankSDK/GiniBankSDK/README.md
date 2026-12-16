@@ -28,13 +28,13 @@ You need to specify the NSCameraUsageDescription key in your Info.plist file. Th
 **Note: Photos library access**
 PhotoKit enforces user privacy controls with the limited Photos library, which lets users select specific assets and resources to share with an app. Add an entry to your Info.plist file with the appropriate key. If your app only adds to the library, use the NSPhotoLibraryAddUsageDescription key. For all other cases, use NSPhotoLibraryUsageDescription.
 
-In order to run [the example app](https://github.com/gini/gini-mobile-ios/tree/GiniBankSDK%3B3.3.0/BankSDK/GiniBankSDKExample/GiniBankSDKExample), clone the repo ,open the project file and Resolve Package Versions in Xcode `File->Packages->Resolve Package Versions`.
+In order to run [the example app](https://github.com/gini/gini-mobile-ios/tree/GiniBankSDK%3B4.8.0/BankSDK/GiniBankSDKExample/GiniBankSDKExample), clone the repo ,open the project file and Resolve Package Versions in Xcode `File->Packages->Resolve Package Versions`.
 
 ### Payment feature
 
 The banking example app demonstrates how to integrate the Gini Bank SDK. 
 To run the apps, clone the repo, open the project file and Resolve Package Versions in Xcode `File->Packages->Resolve Package Versions`.
-To inject your API credentials into the Health and Bank example apps you need to fill in your credentials in [`HealthSDK/GiniHealthSDKExample/GiniHealthSDKExample/Credentials.plist`](https://github.com/gini/gini-mobile-ios/blob/main/HealthSDK/GiniHealthSDKExample/GiniHealthSDKExample/Credentials.plist) and [`BankSDK/GiniBankSDKExample/GiniBankSDKExampleBank/Credentials.plist`](https://github.com/gini/gini-mobile-ios/blob/GiniBankSDK%3B3.3.0/BankSDK/GiniBankSDKExample/GiniBankSDKExampleBank/Credentials.plist/), respectively.
+To inject your API credentials into the Health and Bank example apps, copy [`BankSDK/GiniBankSDKExample/.env.example`](https://github.com/gini/gini-mobile-ios/blob/GiniBankSDK%3B4.8.0/BankSDK/GiniBankSDKExample/.env.example) and [`HealthSDK/GiniHealthSDKExample/.env.example`](https://github.com/gini/gini-mobile-ios/blob/main/HealthSDK/GiniHealthSDKExample/.env.example) each to `.env.local` in the same folder and fill in your values. The build phase on each example target reads `.env.local` and generates `Credentials.swift` on every build. `.env.local` is gitignored; activate the pre-commit hook once per clone with `git config core.hooksPath .githooks` to keep secrets out of commits.
 
 An example health app is available under the link [Gini Health SDK's example](https://github.com/gini/gini-mobile-ios/blob/main/HealthSDK/GiniHealthSDKExample).
 You can use the same Gini Bank API client credentials in the health example app as in your app, if not otherwise specified.
@@ -46,13 +46,13 @@ To check the redirection from the example health app please run your banking app
 
 ## Requirements
 
-- iOS 15+
+- iOS 16+
 - Xcode 26+
 
 **Note:**
 In order to have better analysis results it is highly recommended to enable only devices with 8MP camera and flash. These devices would be:
 
-* iPhones with iOS 15 or higher.
+* iPhones with iOS 16 or higher.
 * iPad Pro devices (iPad Air 2 and iPad Mini 4 have 8MP camera but no flash).
 
 ## Author
