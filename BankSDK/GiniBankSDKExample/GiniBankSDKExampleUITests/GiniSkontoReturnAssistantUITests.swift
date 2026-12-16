@@ -12,26 +12,12 @@ import XCTest
  Gini API. The date edge cases need a Skonto due date relative to today and live in
  `GiniSkontoReturnAssistantMockBackendUITests`.
 
- Fixture: `ra_skonto_valid_2028.pdf` — an OTTO invoice with its date moved to 15.08.2028.
- The API drops a Skonto whose deadline has passed, so the date must stay in the future:
- refresh the fixture before mid-2028 (the same PDF is used by Android).
- It extracts 2 line items and a 3 % Skonto: 105.20 EUR, 102.04 EUR after Skonto.
+ Fixture: `TestFixtures.Files.raSkontoValid2028`; the values it extracts are in
+ `TestFixtures.RaSkontoValid2028`.
  */
 class GiniSkontoReturnAssistantUITests: GiniBankSDKExampleUITests {
 
-    private enum Fixture {
-        static let percent = 3
-        static let amountToPay = "105.20"
-        static let amountAfterSkonto = "102.04"
-        static let savedAmount = "3.16"
-    }
-
-    private var raSkontoScreen: ReturnAssistantSkontoScreen!
-
-    override func setUpWithError() throws {
-        try super.setUpWithError()
-        raSkontoScreen = ReturnAssistantSkontoScreen(app: app, locale: Locale.current.languageCode ?? "en")
-    }
+    private typealias Fixture = TestFixtures.RaSkontoValid2028
 
     override func tearDownWithError() throws {
         XCUIDevice.shared.orientation = .portrait
@@ -47,16 +33,16 @@ class GiniSkontoReturnAssistantUITests: GiniBankSDKExampleUITests {
     func testActiveSkontoRowOnReturnAssistantScreen() {
         openReturnAssistantScreen(returnAssistant: true, skonto: true)
 
-        XCTAssertTrue(raSkontoScreen.isSkontoSwitchOn, "Skonto switch should start on.")
-        XCTAssertTrue(ReturnAssistantSkontoScreen.isVisible(raSkontoScreen.rowSavedAmount(Fixture.savedAmount)),
-                      "Row should show -\(Fixture.savedAmount) EUR. Visible: \(raSkontoScreen.visibleTexts())")
-        XCTAssertTrue(raSkontoScreen.skontoEditButton.isEnabled, "Edit should be enabled while Skonto is on.")
-        XCTAssertTrue(raSkontoScreen.footerPercentageBadge(percent: Fixture.percent).exists,
+        XCTAssertTrue(returnAssistantScreen.isSkontoRowSwitchOn, "Skonto switch should start on.")
+        XCTAssertTrue(returnAssistantScreen.isSkontoSavedAmountVisible(Fixture.savedAmount),
+                      "Row should show -\(Fixture.savedAmount) EUR.")
+        XCTAssertTrue(returnAssistantScreen.skontoRowEditButton.isEnabled, "Edit should be enabled while Skonto is on.")
+        XCTAssertTrue(returnAssistantScreen.footerSkontoBadge(percent: Fixture.percent).exists,
                       "Footer should show the \(Fixture.percent)% Skonto badge.")
-        XCTAssertTrue(raSkontoScreen.footerSavings(amount: Fixture.savedAmount).exists,
-                      "Footer should show the saved amount. Visible: \(raSkontoScreen.visibleTexts())")
-        XCTAssertTrue(raSkontoScreen.footerTotal(amount: Fixture.amountAfterSkonto).exists,
-                      "Footer total should be the amount after Skonto. Visible: \(raSkontoScreen.visibleTexts())")
+        XCTAssertTrue(returnAssistantScreen.footerSavings(amount: Fixture.savedAmount).exists,
+                      "Footer should show the saved amount.")
+        XCTAssertTrue(returnAssistantScreen.footerTotal(amount: Fixture.amountAfterSkonto).exists,
+                      "Footer total should be the amount after Skonto.")
     }
 
     /**
@@ -66,21 +52,21 @@ class GiniSkontoReturnAssistantUITests: GiniBankSDKExampleUITests {
     func testSkontoRowAfterSwitchingOff() {
         openReturnAssistantScreen(returnAssistant: true, skonto: true)
 
-        raSkontoScreen.skontoSwitch.tap()
+        returnAssistantScreen.skontoRowSwitch.tap()
 
-        XCTAssertFalse(raSkontoScreen.isSkontoSwitchOn, "Skonto switch should be off after tapping it.")
-        let infoText = raSkontoScreen.rowText(matching: raSkontoScreen.normalMessagePattern(percent: Fixture.percent,
-                                                                                            days: nil))
-        XCTAssertTrue(infoText.waitForExistence(timeout: 5),
-                      "Row should show the normal Skonto info text. Visible: \(raSkontoScreen.visibleTexts())")
-        XCTAssertFalse(ReturnAssistantSkontoScreen.isVisible(raSkontoScreen.rowSavedAmount(Fixture.savedAmount)),
+        XCTAssertFalse(returnAssistantScreen.isSkontoRowSwitchOn, "Skonto switch should be off after tapping it.")
+        let infoPattern = skontoScreen.infoMessagePattern(.normal, percent: Fixture.percent)
+        XCTAssertTrue(returnAssistantScreen.skontoRowText(matching: infoPattern).waitForExistence(timeout: 5),
+                      "Row should show the normal Skonto info text.")
+        XCTAssertFalse(returnAssistantScreen.isSkontoSavedAmountVisible(Fixture.savedAmount),
                        "Saved amount should be hidden while Skonto is off.")
-        XCTAssertFalse(raSkontoScreen.skontoEditButton.isEnabled, "Edit should be disabled while Skonto is off.")
-        XCTAssertTrue(raSkontoScreen.anyFooterPercentageBadge.waitForNonExistence(timeout: 5),
+        XCTAssertFalse(returnAssistantScreen.skontoRowEditButton.isEnabled,
+                       "Edit should be disabled while Skonto is off.")
+        XCTAssertTrue(returnAssistantScreen.footerSkontoBadge().waitForNonExistence(timeout: 5),
                       "Footer Skonto badge should disappear.")
-        XCTAssertFalse(raSkontoScreen.anyFooterSavings.exists, "Footer savings text should disappear.")
-        XCTAssertTrue(raSkontoScreen.footerTotal(amount: Fixture.amountToPay).exists,
-                      "Footer total should be the full amount. Visible: \(raSkontoScreen.visibleTexts())")
+        XCTAssertFalse(returnAssistantScreen.footerSavings().exists, "Footer savings text should disappear.")
+        XCTAssertTrue(returnAssistantScreen.footerTotal(amount: Fixture.amountToPay).exists,
+                      "Footer total should be the full amount.")
     }
 
     /**
@@ -91,23 +77,23 @@ class GiniSkontoReturnAssistantUITests: GiniBankSDKExampleUITests {
     func testSkontoScreenOpenedFromReturnAssistant() {
         openReturnAssistantScreen(returnAssistant: true, skonto: true)
 
-        raSkontoScreen.skontoEditButton.tap()
+        returnAssistantScreen.skontoRowEditButton.tap()
 
-        XCTAssertTrue(raSkontoScreen.navigationBar.waitForExistence(timeout: 10),
-                      "Skonto screen should open. Visible: \(raSkontoScreen.visibleTexts())")
-        XCTAssertTrue(raSkontoScreen.backButton.exists, "Back button to the Digital invoice screen expected.")
-        XCTAssertTrue(raSkontoScreen.helpButton.exists, "Help button expected.")
-        XCTAssertTrue(raSkontoScreen.invoicePreviewTitle.exists, "Invoice preview title expected.")
-        XCTAssertTrue(raSkontoScreen.invoicePreviewSubtitle.exists, "Invoice preview 'tap to view' expected.")
-        XCTAssertTrue(raSkontoScreen.withDiscountTitle.exists, "'With Skonto discount' section expected.")
-        XCTAssertTrue(raSkontoScreen.activeStatus.exists, "Discount should be marked active.")
-        let banner = raSkontoScreen.infoBanner(matching: raSkontoScreen.normalMessagePattern(percent: Fixture.percent,
-                                                                                             days: nil))
-        XCTAssertTrue(banner.exists, "Normal Skonto info text with \(Fixture.percent)% expected.")
-        XCTAssertTrue(raSkontoScreen.finalAmountField(amount: Fixture.amountAfterSkonto).exists,
+        XCTAssertTrue(skontoScreen.navigationBar.waitForExistence(timeout: 10), "Skonto screen should open.")
+        XCTAssertTrue(skontoScreen.backToDigitalInvoiceButton.exists,
+                      "Back button to the Digital invoice screen expected.")
+        XCTAssertTrue(skontoScreen.helpButton.exists, "Help button expected.")
+        XCTAssertTrue(skontoScreen.invoicePreviewTitle.exists, "Invoice preview title expected.")
+        XCTAssertTrue(skontoScreen.invoicePreviewSubtitle.exists, "Invoice preview 'tap to view' expected.")
+        XCTAssertTrue(skontoScreen.withDiscountTitle.exists, "'With Skonto discount' section expected.")
+        XCTAssertTrue(skontoScreen.activeStatus.exists, "Discount should be marked active.")
+        let infoPattern = skontoScreen.infoMessagePattern(.normal, percent: Fixture.percent)
+        XCTAssertTrue(skontoScreen.infoBanner(matching: infoPattern).exists,
+                      "Normal Skonto info text with \(Fixture.percent)% expected.")
+        XCTAssertTrue(skontoScreen.finalAmountSummary(amount: Fixture.amountAfterSkonto).exists,
                       "Final amount should be \(Fixture.amountAfterSkonto).")
 
-        raSkontoScreen.backButton.tap()
+        skontoScreen.backToDigitalInvoiceButton.tap()
         XCTAssertTrue(returnAssistantScreen.digitalInvoiceTitleText.waitForExistence(timeout: 5),
                       "Back should return to the Digital invoice screen.")
     }
@@ -135,8 +121,7 @@ class GiniSkontoReturnAssistantUITests: GiniBankSDKExampleUITests {
      */
     func testSkontoAndReturnAssistantOffOpensExtractionScreen() {
         configureFeatures(returnAssistant: false, skonto: false, paymentHints: false)
-        importFixture()
-        waitForAnalysisIfNeeded()
+        uploadDocumentViaFilesAndAwaitAnalysis(fileName: TestFixtures.Files.raSkontoValid2028)
         if transactionDocsScreen.onlyForThisTransaction.waitForExistence(timeout: 10) {
             transactionDocsScreen.onlyForThisTransaction.tap()
         }
@@ -169,55 +154,37 @@ class GiniSkontoReturnAssistantUITests: GiniBankSDKExampleUITests {
     }
 
     /**
-     Starts Photopayment and imports the Skonto + RA fixture through the Files picker.
-     */
-    private func importFixture() {
-        mainScreen.photoPaymentButton.tap()
-        mainScreen.handleCameraPermission(answer: true)
-        onboadingScreen.skipOnboardingScreens()
-        captureScreen.filesButton.tap()
-        captureScreen.uploadFilesButton.tap()
-        mainScreen.tapFileFromBestAvailableSource(fileName: TestFixtures.Files.raSkontoValid2028)
-        if captureScreen.openGalleryButton.waitForExistence(timeout: 3) {
-            captureScreen.openGalleryButton.tap()
-        }
-    }
-
-    /**
-     Imports the fixture, dismisses the RA onboarding and waits for the Digital invoice
+     Uploads the fixture, dismisses the RA onboarding and waits for the Digital invoice
      screen. Fails with the likely cause when the screen or the Skonto row is missing.
      */
     private func openReturnAssistantScreen(returnAssistant: Bool,
                                            skonto: Bool,
                                            expectSkontoRow: Bool = true) {
         configureFeatures(returnAssistant: returnAssistant, skonto: skonto)
-        importFixture()
+        uploadDocumentViaFilesAndAwaitAnalysis(fileName: TestFixtures.Files.raSkontoValid2028)
 
         guard returnAssistantScreen.getStartedButton.waitForExistence(timeout: 60) else {
-            let cause = raSkontoScreen.navigationBar.exists
-                ? "The Skonto screen opened instead — the API returned no line items."
-                : "The Return Assistant onboarding never appeared."
-            XCTFail("\(cause) Visible: \(raSkontoScreen.visibleTexts())")
+            XCTFail(skontoScreen.navigationBar.exists
+                    ? "The Skonto screen opened instead — the API returned no line items."
+                    : "The Return Assistant onboarding never appeared.")
             return
         }
         returnAssistantScreen.getStartedButton.tap()
         XCTAssertTrue(returnAssistantScreen.digitalInvoiceTitleText.waitForExistence(timeout: 10),
-                      "Digital invoice screen expected. Visible: \(raSkontoScreen.visibleTexts())")
+                      "Digital invoice screen expected.")
         if expectSkontoRow {
-            XCTAssertTrue(raSkontoScreen.skontoRow.waitForExistence(timeout: 5),
-                          "Digital invoice screen has no Skonto row — the API returned no skontoDiscounts. " +
-                          "Visible: \(raSkontoScreen.visibleTexts())")
+            XCTAssertTrue(returnAssistantScreen.skontoRow.waitForExistence(timeout: 5),
+                          "Digital invoice screen has no Skonto row — the API returned no skontoDiscounts.")
         }
     }
 
     // MARK: - Assertions
 
     private func assertNoSkontoOnReturnAssistantScreen(orientation: String) {
-        XCTAssertFalse(raSkontoScreen.skontoRow.exists,
-                       "No Skonto row expected in \(orientation). Visible: \(raSkontoScreen.visibleTexts())")
-        XCTAssertFalse(raSkontoScreen.anyFooterPercentageBadge.exists,
+        XCTAssertFalse(returnAssistantScreen.skontoRow.exists, "No Skonto row expected in \(orientation).")
+        XCTAssertFalse(returnAssistantScreen.footerSkontoBadge().exists,
                        "No footer Skonto badge expected in \(orientation).")
-        XCTAssertFalse(raSkontoScreen.anyFooterSavings.exists,
+        XCTAssertFalse(returnAssistantScreen.footerSavings().exists,
                        "No footer savings text expected in \(orientation).")
     }
 
@@ -228,14 +195,14 @@ class GiniSkontoReturnAssistantUITests: GiniBankSDKExampleUITests {
     private func assertTransactionSummaryScreen(orientation: String) {
         XCTAssertTrue(transactionSummaryScreen.doneButton.waitForExistence(timeout: 30),
                       "Transaction summary 'Done' button expected in \(orientation).")
-        XCTAssertTrue(transactionSummaryScreen.extractionRow(named: "amountToPay").exists,
+        XCTAssertTrue(transactionSummaryScreen.extractionRow(named: TestFixtures.Extractions.amountToPay).exists,
                       "Transaction summary 'amountToPay' row expected in \(orientation).")
     }
 
     private func assertNeitherReturnAssistantNorSkontoScreen(orientation: String) {
         XCTAssertFalse(returnAssistantScreen.digitalInvoiceTitleText.exists,
                        "Digital invoice screen must not appear in \(orientation).")
-        XCTAssertFalse(raSkontoScreen.navigationBar.exists,
+        XCTAssertFalse(skontoScreen.navigationBar.exists,
                        "Skonto screen must not appear in \(orientation).")
     }
 }

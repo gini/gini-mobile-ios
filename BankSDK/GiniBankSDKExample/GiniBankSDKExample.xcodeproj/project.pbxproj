@@ -92,7 +92,7 @@
 		28C0330200000000000000A0 /* PaymentHintScreenAccessibilityIdentifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28C0330200000000000000B0 /* PaymentHintScreenAccessibilityIdentifiers.swift */; };
 		28C0330200000000000000A1 /* PaymentHintScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28C0330200000000000000B1 /* PaymentHintScreen.swift */; };
 		28C0330200000000000000A2 /* PaymentHintFlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28C0330200000000000000B2 /* PaymentHintFlowUITests.swift */; };
-		28C0339170000000000000A1 /* ReturnAssistantSkontoScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28C0339170000000000000B1 /* ReturnAssistantSkontoScreen.swift */; };
+		28C0339170000000000000A4 /* UITestMockSkontoData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28C0339170000000000000B4 /* UITestMockSkontoData.swift */; };
 		28C0339170000000000000A2 /* GiniSkontoReturnAssistantUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28C0339170000000000000B2 /* GiniSkontoReturnAssistantUITests.swift */; };
 		28C0339170000000000000A3 /* GiniSkontoReturnAssistantMockBackendUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28C0339170000000000000B3 /* GiniSkontoReturnAssistantMockBackendUITests.swift */; };
 		28C0330200000000000000A3 /* invoice_future_due.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 28C0330200000000000000B3 /* invoice_future_due.pdf */; };
@@ -416,7 +416,7 @@
 		28C0330200000000000000B0 /* PaymentHintScreenAccessibilityIdentifiers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentHintScreenAccessibilityIdentifiers.swift; sourceTree = "<group>"; };
 		28C0330200000000000000B1 /* PaymentHintScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentHintScreen.swift; sourceTree = "<group>"; };
 		28C0330200000000000000B2 /* PaymentHintFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentHintFlowUITests.swift; sourceTree = "<group>"; };
-		28C0339170000000000000B1 /* ReturnAssistantSkontoScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReturnAssistantSkontoScreen.swift; sourceTree = "<group>"; };
+		28C0339170000000000000B4 /* UITestMockSkontoData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestMockSkontoData.swift; sourceTree = "<group>"; };
 		28C0339170000000000000B2 /* GiniSkontoReturnAssistantUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GiniSkontoReturnAssistantUITests.swift; sourceTree = "<group>"; };
 		28C0339170000000000000B3 /* GiniSkontoReturnAssistantMockBackendUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GiniSkontoReturnAssistantMockBackendUITests.swift; sourceTree = "<group>"; };
 		28C0330200000000000000B3 /* invoice_future_due.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = invoice_future_due.pdf; sourceTree = "<group>"; };
@@ -1089,7 +1089,6 @@
 				28DAF4852CD293140035A1FF /* MainScreen.swift */,
 				28DAF4862CD293140035A1FF /* OnboardingScreen.swift */,
 				28C0330200000000000000B1 /* PaymentHintScreen.swift */,
-				28C0339170000000000000B1 /* ReturnAssistantSkontoScreen.swift */,
 				28C0330300000000000000B1 /* IngredientBrandScreen.swift */,
 				28DAF4872CD293140035A1FF /* ReturnAssistantScreen.swift */,
 				28DAF4882CD293140035A1FF /* ReviewScreen.swift */,
@@ -1172,6 +1171,7 @@
 			isa = PBXGroup;
 			children = (
 				CE000000000000060000001A /* UITestMockBackend.swift */,
+				28C0339170000000000000B4 /* UITestMockSkontoData.swift */,
 			);
 			path = UITestSupport;
 			sourceTree = "<group>";
@@ -2110,7 +2110,6 @@
 				28C0330200000000000000A0 /* PaymentHintScreenAccessibilityIdentifiers.swift in Sources */,
 				28C0330200000000000000A1 /* PaymentHintScreen.swift in Sources */,
 				28C0330200000000000000A2 /* PaymentHintFlowUITests.swift in Sources */,
-				28C0339170000000000000A1 /* ReturnAssistantSkontoScreen.swift in Sources */,
 				28C0339170000000000000A2 /* GiniSkontoReturnAssistantUITests.swift in Sources */,
 				28C0339170000000000000A3 /* GiniSkontoReturnAssistantMockBackendUITests.swift in Sources */,
 				28C0330300000000000000A0 /* IngredientBrandScreenAccessibilityIdentifiers.swift in Sources */,
@@ -2171,6 +2170,7 @@
 				288E78BA2D317B40004ACB9B /* TransactionCell.swift in Sources */,
 				F4DF824F25EFA8ED00A8D755 /* ScreenAPICoordinator.swift in Sources */,
 				CE000000000000050000001A /* UITestMockBackend.swift in Sources */,
+				28C0339170000000000000A4 /* UITestMockSkontoData.swift in Sources */,
 				84F2FD142CD0FABC00DAE5B4 /* SettingsHeaderView.swift in Sources */,
 				28B5873E2A3727F8008CB210 /* ReusableView.swift in Sources */,
 				F4AD00C225DED43200C34E15 /* DemoViewController.swift in Sources */,

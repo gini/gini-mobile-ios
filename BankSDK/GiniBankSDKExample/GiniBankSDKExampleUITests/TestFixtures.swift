@@ -139,6 +139,67 @@ enum TestFixtures {
          */
         static let qrCodePayment = "QR_Code_Payment.png"
     }
+
+    // MARK: - Extraction names
+
+    enum Extractions {
+
+        /**
+         The amount to pay, as shown on the transaction summary screen.
+         */
+        static let amountToPay = "amountToPay"
+    }
+
+    // MARK: - Mock backend (`UITestMockBackend` in the example app)
+
+    enum MockBackend {
+
+        /**
+         Launch argument selecting a `UITestMockScenario`.
+         */
+        static let scenarioArgument = "-UITestMockScenario"
+
+        /**
+         Launch argument overriding client configuration flags, e.g. `"flagA=true,flagB=false"`.
+         */
+        static let clientConfigArgument = "-UITestMockClientConfig"
+
+        /**
+         Client configuration with Skonto and the Return Assistant on.
+         */
+        static let skontoAndReturnAssistantEnabled = "skontoEnabled=true,returnAssistantEnabled=true"
+    }
+
+    /**
+     `UITestMockScenario` names of the Skonto + Return Assistant date edge cases.
+     */
+    enum SkontoReturnAssistantScenario {
+        static let cashOnly = "skontoReturnAssistantCashOnly"
+        static let expiresToday = "skontoReturnAssistantExpiresToday"
+        static let expired = "skontoReturnAssistantExpired"
+        static let cashToday = "skontoReturnAssistantCashToday"
+    }
+
+    /**
+     Values served by the `skontoReturnAssistant*` scenarios. Mirrors `UITestMockSkontoData`
+     in the example app — keep both in sync.
+     */
+    enum SkontoReturnAssistantMock {
+        static let percent = 3
+        static let cashOnlyRemainingDays = 14
+    }
+
+    // MARK: - Expected values of document fixtures
+
+    /**
+     What the real API extracts from `Files.raSkontoValid2028`.
+     */
+    enum RaSkontoValid2028 {
+        static let percent = 3
+        static let amountToPay = "105.20"
+        static let amountAfterSkonto = "102.04"
+        static let savedAmount = "3.16"
+    }
 }
 
 
