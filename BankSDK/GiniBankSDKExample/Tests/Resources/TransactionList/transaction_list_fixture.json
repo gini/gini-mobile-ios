@@ -1,0 +1,64 @@
+[
+  {
+    "identifier" : "tx-city-utilities",
+    "date" : 819028800,
+    "paidAmount" : "84.20 EUR",
+    "paymentPurpose" : "Electricity December",
+    "paymentRecipient" : "City Utilities",
+    "iban" : "DE89370400440532013000",
+    "paymentReference" : "INV-2026-1201",
+    "attachments" : [
+      {
+        "documentId" : "doc-1",
+        "filename" : "IMG_20261215_333.jpg",
+        "type" : "image"
+      }
+    ]
+  },
+  {
+    "identifier" : "tx-online-shop",
+    "date" : 818942400,
+    "paidAmount" : "59.95 EUR",
+    "paymentPurpose" : "Order 4711",
+    "paymentRecipient" : "Online shop order",
+    "iban" : "DE89370400440532013000",
+    "paymentReference" : "ORDER-4711",
+    "attachments" : [ ]
+  },
+  {
+    "identifier" : "tx-pharmacy",
+    "date" : 817819200,
+    "paidAmount" : "12.49 EUR",
+    "paymentPurpose" : "Medication",
+    "paymentRecipient" : "Pharmacy",
+    "iban" : null,
+    "paymentReference" : "",
+    "attachments" : [
+      {
+        "documentId" : "doc-3",
+        "filename" : "receipt.pdf",
+        "type" : "document"
+      }
+    ]
+  },
+  {
+    "identifier" : "tx-4",
+    "date" : 817732800,
+    "paidAmount" : "unparseable",
+    "paymentPurpose" : "",
+    "paymentRecipient" : "Fourth Recipient",
+    "iban" : null,
+    "paymentReference" : "",
+    "attachments" : [ ]
+  },
+  {
+    "identifier" : "tx-5",
+    "date" : 817646400,
+    "paidAmount" : "1.00 EUR",
+    "paymentPurpose" : "",
+    "paymentRecipient" : "Fifth Recipient",
+    "iban" : null,
+    "paymentReference" : "",
+    "attachments" : [ ]
+  }
+]
