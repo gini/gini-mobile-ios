@@ -132,12 +132,12 @@ assert_exit_code $rc 1 "generator exits 1"
 assert_stderr_contains "$stderr_file" ".env.local not found" "stderr names missing env file"
 teardown_case
 
-# ───── Case 3: missing required key (FIREBASE_API_KEY) ─────
-setup_case "Case 3: missing required key (FIREBASE_API_KEY)"
+# ───── Case 3: missing required key (GINI_CLIENT_DOMAIN) ─────
+setup_case "Case 3: missing required key (GINI_CLIENT_DOMAIN)"
 cat > "$SRCROOT/.env.local" <<ENV
 GINI_CLIENT_ID=x
 GINI_CLIENT_PASSWORD=x
-GINI_CLIENT_DOMAIN=x
+GINI_CLIENT_DOMAIN=
 GINI_CX_CLIENT_ID=
 GINI_CX_CLIENT_PASSWORD=
 GINI_STAGE_CLIENT_ID=
@@ -148,7 +148,7 @@ stderr_file="$tmp_root/stderr.txt"
 "$GENERATOR" 2>"$stderr_file"
 rc=$?
 assert_exit_code $rc 1 "generator exits 1"
-assert_stderr_contains "$stderr_file" "FIREBASE_API_KEY" "stderr names missing FIREBASE_API_KEY"
+assert_stderr_contains "$stderr_file" "GINI_CLIENT_DOMAIN" "stderr names missing GINI_CLIENT_DOMAIN"
 teardown_case
 
 # ───── Case 4: multiple missing required keys ─────
@@ -228,6 +228,46 @@ if [ "$google_app_id" = "1:111222333:ios:aaaaaaaaa" ]; then
 else
     fail=$((fail + 1))
     echo "  ✗ GOOGLE_APP_ID changed — got: $google_app_id"
+fi
+teardown_case
+
+# ───── Case 7: empty FIREBASE_API_KEY clears any prior API_KEY in the built plist ─────
+# Guards against the incremental-build hazard: after a keyed build the .app's
+# plist holds a real key; clearing FIREBASE_API_KEY and rebuilding must reset
+# the plist to empty so Firebase stays disabled (the Swift guard treats empty
+# API_KEY as "Firebase disabled").
+setup_case "Case 7: empty FIREBASE_API_KEY clears stale API_KEY in built plist"
+cat > "$SRCROOT/.env.local" <<ENV
+GINI_CLIENT_ID=x
+GINI_CLIENT_PASSWORD=x
+GINI_CLIENT_DOMAIN=x
+GINI_CX_CLIENT_ID=
+GINI_CX_CLIENT_PASSWORD=
+GINI_STAGE_CLIENT_ID=
+GINI_STAGE_CLIENT_PASSWORD=
+FIREBASE_API_KEY=
+ENV
+# Seed the built .app's plist with a non-empty "prior build" value.
+write_fixture_plist "$BUILT_PRODUCTS_DIR/$TARGET_NAME.app/GoogleService-Info.plist"
+plutil -replace API_KEY -string "AIzaStaleKeyFromPriorBuild000000000000" "$BUILT_PRODUCTS_DIR/$TARGET_NAME.app/GoogleService-Info.plist"
+stderr_file="$tmp_root/stderr.txt"
+"$GENERATOR" 2>"$stderr_file"
+rc=$?
+assert_exit_code $rc 0 "generator exits 0 with empty FIREBASE_API_KEY"
+# Require plutil -extract to succeed AND return empty, so a deleted API_KEY
+# key or a corrupted plist doesn't pass this test by returning empty stdout.
+extract_stderr="$tmp_root/extract_stderr.txt"
+if after_api_key=$(plutil -extract API_KEY raw "$BUILT_PRODUCTS_DIR/$TARGET_NAME.app/GoogleService-Info.plist" 2>"$extract_stderr") && [ -z "$after_api_key" ]; then
+    pass=$((pass + 1))
+    echo "  ✓ stale API_KEY cleared to empty"
+else
+    fail=$((fail + 1))
+    if [ -s "$extract_stderr" ]; then
+        echo "  ✗ plutil -extract failed — stderr:"
+        sed 's/^/      /' "$extract_stderr"
+    else
+        echo "  ✗ stale API_KEY still present — got '$after_api_key'"
+    fi
 fi
 teardown_case
 

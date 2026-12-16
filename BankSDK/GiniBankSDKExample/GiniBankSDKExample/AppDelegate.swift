@@ -17,7 +17,13 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         applyUITestCleanStateLaunchArguments()
         if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return true }
 #endif
-        FirebaseApp.configure()
+        /// Skip when API_KEY is empty — FirebaseApp.configure() crashes otherwise.
+        if let path = Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist"),
+           let plist = NSDictionary(contentsOfFile: path),
+           let apiKey = plist["API_KEY"] as? String,
+           !apiKey.isEmpty {
+            FirebaseApp.configure()
+        }
         return true
     }
 
