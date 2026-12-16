@@ -93,6 +93,7 @@
 		28C0330200000000000000A1 /* PaymentHintScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28C0330200000000000000B1 /* PaymentHintScreen.swift */; };
 		28C0330200000000000000A2 /* PaymentHintFlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28C0330200000000000000B2 /* PaymentHintFlowUITests.swift */; };
 		28C0339170000000000000A4 /* UITestMockSkontoData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28C0339170000000000000B4 /* UITestMockSkontoData.swift */; };
+		28C0339170000000000000A6 /* UITestMockSkontoData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28C0339170000000000000B4 /* UITestMockSkontoData.swift */; };
 		28C0339170000000000000A2 /* GiniSkontoReturnAssistantUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28C0339170000000000000B2 /* GiniSkontoReturnAssistantUITests.swift */; };
 		28C0339170000000000000A3 /* GiniSkontoReturnAssistantMockBackendUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28C0339170000000000000B3 /* GiniSkontoReturnAssistantMockBackendUITests.swift */; };
 		28C0339170000000000000A5 /* UITestSkontoReturnAssistantFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28C0339170000000000000B5 /* UITestSkontoReturnAssistantFixture.swift */; };
@@ -2181,6 +2182,7 @@
 				28C0339170000000000000A2 /* GiniSkontoReturnAssistantUITests.swift in Sources */,
 				28C0339170000000000000A3 /* GiniSkontoReturnAssistantMockBackendUITests.swift in Sources */,
 				28C0339170000000000000A5 /* UITestSkontoReturnAssistantFixture.swift in Sources */,
+				28C0339170000000000000A6 /* UITestMockSkontoData.swift in Sources */,
 				28C0330300000000000000A0 /* IngredientBrandScreenAccessibilityIdentifiers.swift in Sources */,
 				28C0330300000000000000A1 /* IngredientBrandScreen.swift in Sources */,
 				28C0330300000000000000A2 /* IngredientBrandFlowUITests.swift in Sources */,

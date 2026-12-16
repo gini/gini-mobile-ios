@@ -7,8 +7,9 @@
 import Foundation
 
 /**
- Values of the Skonto + Return Assistant UI tests: the mock backend scenarios, the values
- they serve, and what the real API extracts from `TestFixtures.Files.raSkontoValid2028`.
+ Values of the Skonto + Return Assistant UI tests: the mock backend scenario names and what
+ the real API extracts from `TestFixtures.Files.raSkontoValid2028`. The values the mock
+ serves come from `UITestMockSkontoData`, which is shared with the example app.
  */
 enum UITestSkontoReturnAssistantFixture {
 
@@ -20,16 +21,6 @@ enum UITestSkontoReturnAssistantFixture {
         static let expiresToday = "skontoReturnAssistantExpiresToday"
         static let expired = "skontoReturnAssistantExpired"
         static let cashToday = "skontoReturnAssistantCashToday"
-    }
-
-    /**
-     Test-side mirror of the app-target `UITestMockSkontoData`
-     (`UITestMockSkontoData.swift`). Values must stay identical — the UI-test target can't
-     import the example app's internal types.
-     */
-    enum Mock {
-        static let percent = 3
-        static let cashOnlyRemainingDays = 14
     }
 
     /**

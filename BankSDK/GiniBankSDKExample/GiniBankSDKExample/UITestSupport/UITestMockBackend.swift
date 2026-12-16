@@ -421,7 +421,7 @@ final class UITestMockBackend {
         ]
         let skontoDiscount = [
             Extraction(box: nil, candidates: nil, entity: "percentage",
-                       value: UITestMockSkontoData.percentage, name: "skontoPercentageDiscounted"),
+                       value: "\(UITestMockSkontoData.percentage)", name: "skontoPercentageDiscounted"),
             Extraction(box: nil, candidates: nil, entity: "amount",
                        value: UITestMockSkontoData.skontoAmountToPay, name: "skontoAmountToPay"),
             Extraction(box: nil, candidates: nil, entity: "amount",

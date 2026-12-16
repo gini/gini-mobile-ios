@@ -21,7 +21,6 @@ import XCTest
  */
 class GiniSkontoReturnAssistantMockBackendUITests: GiniBankSDKExampleUITests {
 
-    private typealias MockData = UITestSkontoReturnAssistantFixture.Mock
     private typealias Scenario = UITestSkontoReturnAssistantFixture.Scenario
 
     // MARK: - Tests
@@ -35,8 +34,8 @@ class GiniSkontoReturnAssistantMockBackendUITests: GiniBankSDKExampleUITests {
 
         XCTAssertFalse(returnAssistantScreen.isSkontoRowSwitchOn, "iOS starts a cash-only Skonto switched off.")
         assertRowText(skontoScreen.infoMessagePattern(.cash,
-                                                      percent: MockData.percent,
-                                                      days: MockData.cashOnlyRemainingDays))
+                                                      percent: UITestMockSkontoData.percentage,
+                                                      days: UITestMockSkontoData.cashOnlyRemainingDays))
         XCTAssertFalse(returnAssistantScreen.skontoRowEditButton.isEnabled,
                        "Edit should be disabled while Skonto is off.")
     }
@@ -48,7 +47,7 @@ class GiniSkontoReturnAssistantMockBackendUITests: GiniBankSDKExampleUITests {
         openReturnAssistantScreen(scenario: Scenario.expiresToday)
 
         XCTAssertTrue(returnAssistantScreen.isSkontoRowSwitchOn, "Skonto switch should be on.")
-        assertRowText(skontoScreen.infoMessagePattern(.today, percent: MockData.percent))
+        assertRowText(skontoScreen.infoMessagePattern(.today, percent: UITestMockSkontoData.percentage))
         XCTAssertTrue(returnAssistantScreen.skontoRowEditButton.isEnabled,
                       "Edit should be enabled while Skonto is on.")
     }
@@ -61,7 +60,7 @@ class GiniSkontoReturnAssistantMockBackendUITests: GiniBankSDKExampleUITests {
         openReturnAssistantScreen(scenario: Scenario.expired)
 
         XCTAssertFalse(returnAssistantScreen.isSkontoRowSwitchOn, "Expired Skonto should start switched off.")
-        assertRowText(skontoScreen.infoMessagePattern(.expired, percent: MockData.percent))
+        assertRowText(skontoScreen.infoMessagePattern(.expired, percent: UITestMockSkontoData.percentage))
         XCTAssertFalse(returnAssistantScreen.skontoRowEditButton.isEnabled,
                        "Edit should be disabled for an expired Skonto.")
         XCTAssertTrue(returnAssistantScreen.skontoRowSwitch.isEnabled,
@@ -77,7 +76,7 @@ class GiniSkontoReturnAssistantMockBackendUITests: GiniBankSDKExampleUITests {
         openReturnAssistantScreen(scenario: Scenario.cashToday)
 
         XCTAssertFalse(returnAssistantScreen.isSkontoRowSwitchOn, "iOS starts a cash-only Skonto switched off.")
-        assertRowText(skontoScreen.infoMessagePattern(.cashToday, percent: MockData.percent))
+        assertRowText(skontoScreen.infoMessagePattern(.cashToday, percent: UITestMockSkontoData.percentage))
         XCTAssertFalse(returnAssistantScreen.skontoRowEditButton.isEnabled,
                        "Edit should be disabled while Skonto is off.")
     }

@@ -12,8 +12,8 @@ import Foundation
 
 /**
  Amounts served by the `skontoReturnAssistant*` mock scenarios of `UITestMockBackend`.
- The UI tests assert against the same numbers (`UITestSkontoReturnAssistantFixture.Mock`
- in the UI test target) — keep both in sync.
+ This file is compiled into both the example app and the UI test target, so the tests
+ assert against the same values the mock serves.
  */
 enum UITestMockSkontoData {
 
@@ -35,7 +35,7 @@ enum UITestMockSkontoData {
     /**
      Skonto percentage.
      */
-    static let percentage = "3"
+    static let percentage = 3
 
     /**
      Amount to pay with Skonto: 42.00 − 3 %.
