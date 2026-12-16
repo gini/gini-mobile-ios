@@ -13,6 +13,7 @@ protocol DemoViewControllerDelegate: AnyObject {
     func didSelectEntryPoint(_ entryPoint: GiniCaptureSDK.GiniConfiguration.GiniEntryPoint, selfDealloc: Bool)
     func didSelectSettings()
     func didTapTransactionList()
+    func didSelectTransaction(_ transaction: Transaction)
 }
 
 final class DemoViewController: UIViewController {

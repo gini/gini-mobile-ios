@@ -12,14 +12,17 @@ import GiniBankSDK
 import AppTrackingTransparency
 import AdSupport
 
-final class AppCoordinator: Coordinator {
+final class AppCoordinator: NSObject, Coordinator {
         
     var childCoordinators: [Coordinator] = []
     fileprivate let window: UIWindow
     fileprivate var screenAPIViewController: UIViewController?
     
+    /** Set to `false` to fall back to the XIB-based `DemoViewController`. */
+    private static let usesSwiftUIDemoScreen = true
+
     var rootViewController: UIViewController {
-        return demoViewController
+        return Self.usesSwiftUIDemoScreen ? demoHomeViewController : demoViewController
     }
     lazy var demoViewController: DemoViewController = {
         let viewController = DemoViewController()
@@ -27,6 +30,30 @@ final class AppCoordinator: Coordinator {
         viewController.clientId = self.client.id
         return viewController
     }()
+    lazy var demoHomeViewController: DemoHomeViewController = {
+        let viewController = DemoHomeViewController(clientId: self.client.id)
+        viewController.delegate = self
+        return viewController
+    }()
+
+    private let transactionListStore = TransactionListStore()
+
+    /** The SwiftUI home screen when it is the active root, so refreshes never instantiate it needlessly. */
+    private var activeDemoHomeViewController: DemoHomeViewController? {
+        rootViewController as? DemoHomeViewController
+    }
+
+    /**
+     SDK instance used to load transaction documents from the home screen.
+     Built on demand from the current client and API environment, so documents captured against
+     stage or with credentials edited in Settings resolve correctly.
+     */
+    private func makeTransactionDocsBankSDK() -> GiniBank {
+        let apiLib = GiniBankAPI.Builder(client: client,
+                                         api: apiEnvironment.api,
+                                         userApi: apiEnvironment.userApi).build()
+        return GiniBank(with: apiLib)
+    }
 
     private var extractions: [Extraction] = []
 
@@ -99,6 +126,7 @@ final class AppCoordinator: Coordinator {
 
     init(window: UIWindow) {
         self.window = window
+        super.init()
         print("------------------------------------\n\n",
               "📸 Gini Capture SDK for iOS (\(GiniCapture.versionString))\n\n",
             "      - Client id:  \(client.id)\n",
@@ -350,10 +378,60 @@ extension AppCoordinator: DemoViewControllerDelegate {
 
     func didTapTransactionList() {
         let transactionListViewController = TransactionListViewController()
+        transactionListViewController.onDismiss = { [weak self] in
+            self?.activeDemoHomeViewController?.reloadTransactions()
+        }
         let navigationController = UINavigationController(rootViewController: transactionListViewController)
         navigationController.modalPresentationStyle = .overFullScreen
         navigationController.modalTransitionStyle = .coverVertical
         rootViewController.present(navigationController, animated: true)
+    }
+
+    func didSelectTransaction(_ transaction: Transaction) {
+        let navigationController = UINavigationController()
+        let transactionDocsDataCoordinator = GiniBankConfiguration.shared.transactionDocsDataCoordinator
+        transactionDocsDataCoordinator.presentingViewController = navigationController
+        transactionDocsDataCoordinator.setTransactions(transactionListStore.loadTransactions().map { transaction in
+            GiniTransaction(identifier: transaction.identifier,
+                            transactionDocs: transaction.attachments.map { attachment in
+                                GiniTransactionDoc(documentId: attachment.documentId,
+                                                   originalFileName: attachment.filename)
+                            })
+        })
+        transactionDocsDataCoordinator.setSelectedTransaction(transaction.identifier)
+        // setSelectedTransaction must be called before handleTransactionDocsDataLoading
+        if let firstAttachment = transaction.attachments.first {
+            makeTransactionDocsBankSDK().handleTransactionDocsDataLoading(for: firstAttachment.documentId)
+        }
+
+        let detailsViewController = TransactionDetailsViewController()
+        detailsViewController.transactionData = transaction
+        detailsViewController.delegate = self
+        let cancelButton = GiniBarButton(ofType: .cancel)
+        cancelButton.addAction(self, #selector(dismissTransactionDetails))
+        detailsViewController.navigationItem.leftBarButtonItem = cancelButton.barButton
+
+        navigationController.viewControllers = [detailsViewController]
+        navigationController.modalPresentationStyle = .overFullScreen
+        navigationController.modalTransitionStyle = .coverVertical
+        rootViewController.present(navigationController, animated: true)
+    }
+
+    @objc private func dismissTransactionDetails() {
+        rootViewController.dismiss(animated: true) { [weak self] in
+            self?.activeDemoHomeViewController?.reloadTransactions()
+        }
+    }
+}
+
+extension AppCoordinator: TransactionDetailsViewDelegate {
+    func transactionDetailsViewDidUpdate(_ transaction: Transaction) {
+        var transactions = transactionListStore.loadTransactions()
+        if let index = transactions.firstIndex(where: { $0.identifier == transaction.identifier }) {
+            transactions[index] = transaction
+            transactionListStore.save(transactions)
+        }
+        activeDemoHomeViewController?.reloadTransactions()
     }
 }
 
@@ -394,7 +472,9 @@ extension AppCoordinator: ScreenAPICoordinatorDelegate {
     }
     
     func screenAPI(coordinator: ScreenAPICoordinator, didFinish: ()) {
-        coordinator.rootViewController.dismiss(animated: true)
+        coordinator.rootViewController.dismiss(animated: true) { [weak self] in
+            self?.activeDemoHomeViewController?.reloadTransactions()
+        }
         self.remove(childCoordinator: coordinator as Coordinator)
     }
 }

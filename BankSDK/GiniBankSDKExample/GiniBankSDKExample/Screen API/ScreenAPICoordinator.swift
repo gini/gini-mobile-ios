@@ -247,7 +247,7 @@ final class ScreenAPICoordinator: NSObject, Coordinator, UINavigationControllerD
     }
 
     private func updateJSONFileWithTransaction(_ transaction: Transaction) {
-        let fileManager = FileManagerHelper(fileName: "transaction_list.json")
+        let fileManager = FileManagerHelper(fileName: TransactionListStore.fileName)
 
         // Read transactions (automatically creates an empty file if it doesn't exist)
         let _: [Transaction] = fileManager.read()

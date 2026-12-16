@@ -13,3 +13,25 @@
 "alternative.text" = "or use";
 "transaction.list.button.title" = "Transaction list";
 "gini.bank.example.alert.ok" = "OK";
+
+/* SwiftUI demo home screen */
+"settings.button.title" = "Settings";
+"balance.title" = "Current account balance";
+"features.title" = "Try Gini features";
+"features.powered.by" = "Powered by";
+"features.skonto.title" = "Skonto";
+"features.skonto.subtitle" = "Pay early and get a discount";
+"features.returns.title" = "Returns";
+"features.returns.subtitle" = "Calculate refund automatically";
+"features.attachments.title" = "Attachments";
+"features.attachments.subtitle" = "Attach documents to transactions";
+"transactions.title" = "Recent transactions";
+"payment.method.photo" = "Photo Payment";
+"date.today" = "Today";
+"date.yesterday" = "Yesterday";
+"features.gini.logo" = "Gini";
+"transactions.empty" = "No transactions yet. Use Photo Payment to add one.";
+"see.all" = "See all";
+"features.see.all.hint" = "Starts Photo Payment to try all Gini features";
+"transactions.see.all.hint" = "Opens the full transaction list";
+"transactions.attachments.accessibility.prefix" = "Attachments:";

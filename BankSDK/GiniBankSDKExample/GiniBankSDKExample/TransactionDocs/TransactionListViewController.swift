@@ -16,6 +16,10 @@ class TransactionListViewController: UIViewController, UITableViewDataSource, UI
 
     private var transactions: [Transaction] = []
     private var bankSDK: GiniBank
+    private let store = TransactionListStore()
+
+    /** Called after the list is dismissed through its cancel button, so the presenter can refresh. */
+    var onDismiss: (() -> Void)?
 
     private let transactionDocsDataCoordinator = GiniBankConfiguration.shared.transactionDocsDataCoordinator
 
@@ -76,10 +80,8 @@ class TransactionListViewController: UIViewController, UITableViewDataSource, UI
     }
 
     private func loadData() {
-        let fileManager = FileManagerHelper(fileName: "transaction_list.json")
         // Read transactions (automatically creates an empty file if it doesn't exist)
-        let transactions: [Transaction] = fileManager.read()
-        self.transactions = transactions.sorted { $0.date > $1.date }
+        transactions = store.loadTransactions()
 
        transactionDocsDataCoordinator.presentingViewController = navigationController
 
@@ -197,7 +199,7 @@ class TransactionListViewController: UIViewController, UITableViewDataSource, UI
     }
 
     @objc private func closeButtonTapped() {
-        dismiss(animated: true)
+        dismiss(animated: true, completion: onDismiss)
     }
 }
 
@@ -213,8 +215,7 @@ extension TransactionListViewController: TransactionDetailsViewDelegate {
         }
 
         // Save updated transactions list to file
-        let fileManager = FileManagerHelper(fileName: "transaction_list.json")
-        fileManager.write(transactions) // Persist updated transactions
+        store.save(transactions)
     }
 }
 

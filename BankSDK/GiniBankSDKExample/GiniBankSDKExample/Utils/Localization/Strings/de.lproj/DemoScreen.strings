@@ -13,3 +13,25 @@
 "alternative.text" = "oder nutzen Sie die";
 "transaction.list.button.title" = "Umsatzliste";
 "gini.bank.example.alert.ok" = "OK";
+
+/* SwiftUI demo home screen */
+"settings.button.title" = "Einstellungen";
+"balance.title" = "Aktueller Kontostand";
+"features.title" = "Gini-Funktionen testen";
+"features.powered.by" = "Powered by";
+"features.skonto.title" = "Skonto";
+"features.skonto.subtitle" = "Früh zahlen und Skonto sichern";
+"features.returns.title" = "Rücksendungen";
+"features.returns.subtitle" = "Erstattung automatisch berechnen";
+"features.attachments.title" = "Anhänge";
+"features.attachments.subtitle" = "Belege an Umsätze anhängen";
+"transactions.title" = "Letzte Umsätze";
+"payment.method.photo" = "Fotoüberweisung";
+"date.today" = "Heute";
+"date.yesterday" = "Gestern";
+"features.gini.logo" = "Gini";
+"transactions.empty" = "Noch keine Umsätze. Nutzen Sie die Fotoüberweisung, um einen hinzuzufügen.";
+"see.all" = "Alle anzeigen";
+"features.see.all.hint" = "Startet die Fotoüberweisung, um alle Gini-Funktionen zu testen";
+"transactions.see.all.hint" = "Öffnet die vollständige Umsatzliste";
+"transactions.attachments.accessibility.prefix" = "Anhänge:";
