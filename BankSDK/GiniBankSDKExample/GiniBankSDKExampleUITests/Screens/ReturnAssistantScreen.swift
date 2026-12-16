@@ -139,11 +139,12 @@ class ReturnAssistantScreen {
     }
 
     /**
-     The footer's Skonto badge, e.g. "3% Skonto".
+     The footer's Skonto badge, e.g. "3% Skonto". The whole label must be the badge: the
+     German row info text also ends in "% Skonto" ("Zahlung in 14 Tagen: 3 % Skonto").
      - Parameter percent: The expected percentage, or `nil` for any badge.
      */
     func footerSkontoBadge(percent: Int? = nil) -> XCUIElement {
-        let percentPart = percent.map { "\($0)" } ?? ".*"
+        let percentPart = percent.map { "\($0)" } ?? "\\d+([.,]\\d+)?"
         return staticText(matching: "\(percentPart)\\s?%\\s?Skonto")
     }
 
