@@ -134,7 +134,7 @@ class ReturnAssistantScreen {
      a stack view, which keeps the label in the tree with height 0, so the size is checked too.
      */
     func isSkontoSavedAmountVisible(_ amount: String) -> Bool {
-        let label = skontoRow.staticTexts["-" + TestFixtures.displayedEUR(amount)]
+        let label = skontoRow.staticTexts["-" + UITestSkontoReturnAssistantFixture.displayedEUR(amount)]
         return label.exists && label.frame.height > 0 && label.frame.width > 0
     }
 
@@ -154,7 +154,7 @@ class ReturnAssistantScreen {
      */
     func footerSavings(amount: String? = nil) -> XCUIElement {
         if let amount {
-            return app.staticTexts[String(format: footerSavingsFormat, TestFixtures.displayedEUR(amount))]
+            return app.staticTexts[String(format: footerSavingsFormat, UITestSkontoReturnAssistantFixture.displayedEUR(amount))]
         }
         let parts = footerSavingsFormat.components(separatedBy: "%@")
         let anyAmount = NSPredicate(format: "label BEGINSWITH %@ AND label ENDSWITH %@", parts[0], parts[1])
@@ -165,7 +165,7 @@ class ReturnAssistantScreen {
      The footer total, e.g. "102,04 EUR".
      */
     func footerTotal(amount: String) -> XCUIElement {
-        app.staticTexts[TestFixtures.displayedEUR(amount)]
+        app.staticTexts[UITestSkontoReturnAssistantFixture.displayedEUR(amount)]
     }
 
     private func staticText(matching pattern: String) -> XCUIElement {

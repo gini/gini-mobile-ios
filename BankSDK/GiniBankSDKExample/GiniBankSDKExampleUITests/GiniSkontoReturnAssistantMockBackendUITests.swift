@@ -21,8 +21,8 @@ import XCTest
  */
 class GiniSkontoReturnAssistantMockBackendUITests: GiniBankSDKExampleUITests {
 
-    private typealias MockData = TestFixtures.SkontoReturnAssistantMock
-    private typealias Scenario = TestFixtures.SkontoReturnAssistantScenario
+    private typealias MockData = UITestSkontoReturnAssistantFixture.Mock
+    private typealias Scenario = UITestSkontoReturnAssistantFixture.Scenario
 
     // MARK: - Tests
 
@@ -89,9 +89,8 @@ class GiniSkontoReturnAssistantMockBackendUITests: GiniBankSDKExampleUITests {
      RA onboarding and waits for the Skonto row.
      */
     private func openReturnAssistantScreen(scenario: String) {
-        extraLaunchArguments = [TestFixtures.MockBackend.scenarioArgument, scenario,
-                                TestFixtures.MockBackend.clientConfigArgument,
-                                TestFixtures.MockBackend.skontoAndReturnAssistantEnabled]
+        extraLaunchArguments = ["-UITestMockScenario", scenario,
+                                "-UITestMockClientConfig", "skontoEnabled=true,returnAssistantEnabled=true"]
         relaunch()
         uploadDocumentViaFilesAndAwaitAnalysis(fileName: TestFixtures.Files.testImage)
 

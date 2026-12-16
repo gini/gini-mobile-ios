@@ -12,7 +12,7 @@ import Foundation
 
 /**
  Amounts served by the `skontoReturnAssistant*` mock scenarios of `UITestMockBackend`.
- The UI tests assert against the same numbers (`TestFixtures.SkontoReturnAssistantMock`
+ The UI tests assert against the same numbers (`UITestSkontoReturnAssistantFixture.Mock`
  in the UI test target) — keep both in sync.
  */
 enum UITestMockSkontoData {

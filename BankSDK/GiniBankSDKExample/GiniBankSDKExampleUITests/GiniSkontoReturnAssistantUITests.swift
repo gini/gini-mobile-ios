@@ -13,11 +13,11 @@ import XCTest
  `GiniSkontoReturnAssistantMockBackendUITests`.
 
  Fixture: `TestFixtures.Files.raSkontoValid2028`; the values it extracts are in
- `TestFixtures.RaSkontoValid2028`.
+ `UITestSkontoReturnAssistantFixture.RealInvoice`.
  */
 class GiniSkontoReturnAssistantUITests: GiniBankSDKExampleUITests {
 
-    private typealias Fixture = TestFixtures.RaSkontoValid2028
+    private typealias Fixture = UITestSkontoReturnAssistantFixture.RealInvoice
 
     override func tearDownWithError() throws {
         XCUIDevice.shared.orientation = .portrait
@@ -195,7 +195,7 @@ class GiniSkontoReturnAssistantUITests: GiniBankSDKExampleUITests {
     private func assertTransactionSummaryScreen(orientation: String) {
         XCTAssertTrue(transactionSummaryScreen.doneButton.waitForExistence(timeout: 30),
                       "Transaction summary 'Done' button expected in \(orientation).")
-        XCTAssertTrue(transactionSummaryScreen.extractionRow(named: TestFixtures.Extractions.amountToPay).exists,
+        XCTAssertTrue(transactionSummaryScreen.extractionRow(named: "amountToPay").exists,
                       "Transaction summary 'amountToPay' row expected in \(orientation).")
     }
 

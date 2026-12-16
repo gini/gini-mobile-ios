@@ -5,8 +5,6 @@
 //  Copyright © 2025 Gini GmbH. All rights reserved.
 //
 
-import Foundation
-
 /**
  Central registry of document fixtures used across UI tests. Add new fixtures here
  instead of hard-coding filenames in individual tests.
@@ -160,84 +158,6 @@ enum TestFixtures {
          Prerequisite: add `QR_Code_Payment.png` to `TestSamples/TestSamplesForBS/`.
          */
         static let qrCodePayment = "QR_Code_Payment.png"
-    }
-
-    // MARK: - Extraction names
-
-    enum Extractions {
-
-        /**
-         The amount to pay, as shown on the transaction summary screen.
-         */
-        static let amountToPay = "amountToPay"
-    }
-
-    // MARK: - Mock backend (`UITestMockBackend` in the example app)
-
-    enum MockBackend {
-
-        /**
-         Launch argument selecting a `UITestMockScenario`.
-         */
-        static let scenarioArgument = "-UITestMockScenario"
-
-        /**
-         Launch argument overriding client configuration flags, e.g. `"flagA=true,flagB=false"`.
-         */
-        static let clientConfigArgument = "-UITestMockClientConfig"
-
-        /**
-         Client configuration with Skonto and the Return Assistant on.
-         */
-        static let skontoAndReturnAssistantEnabled = "skontoEnabled=true,returnAssistantEnabled=true"
-    }
-
-    /**
-     `UITestMockScenario` names of the Skonto + Return Assistant date edge cases.
-     */
-    enum SkontoReturnAssistantScenario {
-        static let cashOnly = "skontoReturnAssistantCashOnly"
-        static let expiresToday = "skontoReturnAssistantExpiresToday"
-        static let expired = "skontoReturnAssistantExpired"
-        static let cashToday = "skontoReturnAssistantCashToday"
-    }
-
-    /**
-     Values served by the `skontoReturnAssistant*` scenarios. Mirrors `UITestMockSkontoData`
-     in the example app — keep both in sync.
-     */
-    enum SkontoReturnAssistantMock {
-        static let percent = 3
-        static let cashOnlyRemainingDays = 14
-    }
-
-    // MARK: - Expected values of document fixtures
-
-    /**
-     An amount as the Bank SDK displays it: the device's number format with two decimals,
-     followed by "EUR" (`Price.localizedStringWithCurrencyCode`), e.g. `"1.26"` → `"1,26 EUR"`
-     on a German-region device and `"1.26 EUR"` on a US one. The UI test runs on the same
-     device as the app, so `Locale.current` matches.
-     - Parameter amount: The amount with a `.` decimal separator, e.g. `"102.04"`.
-     */
-    static func displayedEUR(_ amount: String) -> String {
-        let formatter = NumberFormatter()
-        formatter.locale = .current
-        formatter.numberStyle = .decimal
-        formatter.minimumFractionDigits = 2
-        formatter.maximumFractionDigits = 2
-        let value = NSDecimalNumber(string: amount, locale: Locale(identifier: "en_US_POSIX"))
-        return "\(formatter.string(from: value) ?? amount) EUR"
-    }
-
-    /**
-     What the real API extracts from `Files.raSkontoValid2028`.
-     */
-    enum RaSkontoValid2028 {
-        static let percent = 3
-        static let amountToPay = "105.20"
-        static let amountAfterSkonto = "102.04"
-        static let savedAmount = "3.16"
     }
 }
 
