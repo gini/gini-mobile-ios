@@ -32,16 +32,8 @@ final public class ExtractionResult: NSObject {
     public var crossBorderPayment: [[Extraction]]?
 
     /**
-     The raw `fraudSignals` compound extraction groups, kept for the SDK's own
-     fraud-warning pipeline.
-
-     Note: Intended for internal use in Gini SDKs only. Must never be surfaced
-     to integrators via `AnalysisResult` and must never be sent back as feedback.
-
-     `@nonobjc` so the property disappears from the Objective-C runtime (no
-     `valueForKey:`, KVO, or `class_copyPropertyList` access). Writable only
-     from within GiniBankAPILibrary; downstream SDK consumers read, they do
-     not reassign.
+     Raw fraud signal groups used by the SDK's fraud-warning pipeline.
+     Internal to Gini SDKs — never surfaced via `AnalysisResult`, never sent as feedback.
      */
     @nonobjc
     public internal(set) var fraudSignals: [[Extraction]]?
@@ -74,4 +66,24 @@ final public class ExtractionResult: NSObject {
                   candidates: extractionsContainer.candidates)
         self.fraudSignals = extractionsContainer.fraudSignals
     }
+
+#if DEBUG
+    /**
+     DEBUG-only seam for `UITestMockBackend` to attach `fraudSignals`
+     without a full `ExtractionsContainer`.
+     */
+    public convenience init(extractions: [Extraction],
+                            lineItems: [[Extraction]]? = nil,
+                            skontoDiscounts: [[Extraction]]? = nil,
+                            crossBorderPayment: [[Extraction]]? = nil,
+                            candidates: [String: [Extraction.Candidate]],
+                            fraudSignals: [[Extraction]]?) {
+        self.init(extractions: extractions,
+                  lineItems: lineItems,
+                  skontoDiscounts: skontoDiscounts,
+                  crossBorderPayment: crossBorderPayment,
+                  candidates: candidates)
+        self.fraudSignals = fraudSignals
+    }
+#endif
 }

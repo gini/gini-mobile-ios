@@ -97,11 +97,13 @@ struct FraudWarningView: View {
                 .multilineTextAlignment(.center)
                 .foregroundStyle(scheme.text.primary.swiftUIColor())
                 .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier(FraudWarningAccessibilityIdentifier.title.rawValue)
 
             Text(viewModel.body)
                 .font(Font(giniFont: FraudWarningFonts.font(.callout)))
                 .foregroundStyle(scheme.text.secondary.swiftUIColor())
                 .multilineTextAlignment(.center)
+                .accessibilityIdentifier(FraudWarningAccessibilityIdentifier.body.rawValue)
         }
     }
 
@@ -115,6 +117,7 @@ struct FraudWarningView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .accessibilityIdentifier(FraudWarningAccessibilityIdentifier.protectMyselfExpandable.rawValue)
         .clipShape(RoundedRectangle(cornerRadius: Constants.expandableCornerRadius, style: .continuous))
     }
 
@@ -316,6 +319,7 @@ struct FraudWarningView: View {
             ctaLabel(viewModel.cancelCTA)
         }
         .buttonStyle(GiniButtonStyle(GiniBankConfiguration.shared.primaryButtonConfiguration))
+        .accessibilityIdentifier(FraudWarningAccessibilityIdentifier.cancelButton.rawValue)
     }
 
     private var proceedButton: some View {
@@ -323,6 +327,7 @@ struct FraudWarningView: View {
             ctaLabel(viewModel.proceedCTA)
         }
         .buttonStyle(GiniButtonStyle(GiniBankConfiguration.shared.secondaryButtonConfiguration))
+        .accessibilityIdentifier(FraudWarningAccessibilityIdentifier.proceedButton.rawValue)
     }
 
     /**

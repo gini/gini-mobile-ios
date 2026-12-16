@@ -147,6 +147,7 @@
 		28DAF4A92CD293140035A1FF /* GiniErrorScreenUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28DAF4902CD293140035A1FF /* GiniErrorScreenUITests.swift */; };
 		28DAF4AA2CD293140035A1FF /* MainScreenAccessibilityIdentifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28DAF4912CD293140035A1FF /* MainScreenAccessibilityIdentifiers.swift */; };
 		28DAF4AB2CD293140035A1FF /* SettingScreenAccessibilityIdentifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28DAF4922CD293140035A1FF /* SettingScreenAccessibilityIdentifiers.swift */; };
+		28CF3A1000000000000000A1 /* TransactionSummaryAccessibilityIdentifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28CF3A1000000000000000B1 /* TransactionSummaryAccessibilityIdentifiers.swift */; };
 		28DAF4AC2CD293140035A1FF /* GiniReturnAssistantScreenUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28DAF4942CD293140035A1FF /* GiniReturnAssistantScreenUITests.swift */; };
 		28DAF4AD2CD293140035A1FF /* GiniOnboardingScreenUITest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28DAF4952CD293140035A1FF /* GiniOnboardingScreenUITest.swift */; };
 		28DAF4AE2CD293140035A1FF /* GiniMainScreenUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28DAF4962CD293140035A1FF /* GiniMainScreenUITests.swift */; };
@@ -185,6 +186,7 @@
 		5DCC9EA12C769A0800C1B76A /* CredentialsSet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DCC9EA02C769A0800C1B76A /* CredentialsSet.swift */; };
 		5DCC9FA12C769A0900C1B76A /* APIEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DCC9FA02C769A0900C1B76A /* APIEnvironment.swift */; };
 		736C98AF2D687EBE000115B0 /* SettingScreenAccessibilityIdentifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28DAF4922CD293140035A1FF /* SettingScreenAccessibilityIdentifiers.swift */; };
+		28CF3A1000000000000000A2 /* TransactionSummaryAccessibilityIdentifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28CF3A1000000000000000B1 /* TransactionSummaryAccessibilityIdentifiers.swift */; };
 		736C98B02D687EBE000115B0 /* MainScreenAccessibilityIdentifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28DAF4912CD293140035A1FF /* MainScreenAccessibilityIdentifiers.swift */; };
 		764E0AD228CF274A00F96503 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 764E0AD428CF274A00F96503 /* InfoPlist.strings */; };
 		768B017E28D1E54E009A2124 /* CustomLoadingIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 768B017D28D1E54E009A2124 /* CustomLoadingIndicator.swift */; };
@@ -216,6 +218,19 @@
 		CE0000000000000C0000001A /* GiniCreditNoteMockBackendFlagOnUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0000000000000D0000001A /* GiniCreditNoteMockBackendFlagOnUITests.swift */; };
 		CE0000000000000E0000001A /* GiniCreditNoteMockBackendFlagOffUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0000000000000F0000001A /* GiniCreditNoteMockBackendFlagOffUITests.swift */; };
 		CE000000000000100000001A /* EditLineItemAccessibilityIdentifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE000000000000110000001A /* EditLineItemAccessibilityIdentifiers.swift */; };
+		FE000000000000010000001A /* FraudWarningScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE000000000000020000001A /* FraudWarningScreen.swift */; };
+		FE000000000000030000001A /* IBANSelectionScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE000000000000040000001A /* IBANSelectionScreen.swift */; };
+		FE000000000000050000001A /* FraudWarningAccessibilityIdentifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE000000000000060000001A /* FraudWarningAccessibilityIdentifiers.swift */; };
+		FE000000000000070000001A /* GiniFraudWarningFlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE000000000000080000001A /* GiniFraudWarningFlowUITests.swift */; };
+		FE000000000000090000001A /* GiniFraudSignalsFlagMockBackendUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE0000000000000C0000001A /* GiniFraudSignalsFlagMockBackendUITests.swift */; };
+		FE0000000000000D0000001A /* GiniFraudWarningContentMockBackendUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE0000000000000E0000001A /* GiniFraudWarningContentMockBackendUITests.swift */; };
+		FE0000000000000F0000001A /* GiniFraudWarningActionsMockBackendUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE000000000000100000001A /* GiniFraudWarningActionsMockBackendUITests.swift */; };
+		FE000000000000110000001A /* GiniIbanSelectionSheetMockBackendUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE000000000000120000001A /* GiniIbanSelectionSheetMockBackendUITests.swift */; };
+		FE000000000000130000001A /* GiniFraudFeedbackMockBackendUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE000000000000140000001A /* GiniFraudFeedbackMockBackendUITests.swift */; };
+		FE000000000000150000001A /* GiniFraudSkontoMockBackendUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE000000000000160000001A /* GiniFraudSkontoMockBackendUITests.swift */; };
+		FE000000000000170000001A /* GiniFraudWarningLandscapeMockBackendUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE000000000000180000001A /* GiniFraudWarningLandscapeMockBackendUITests.swift */; };
+		FE000000000000190000001A /* UITestFraudFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE0000000000001A0000001A /* UITestFraudFixture.swift */; };
+		FE0000000000001B0000001A /* GiniBankSDKExampleUITests+FraudMock.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE0000000000001C0000001A /* GiniBankSDKExampleUITests+FraudMock.swift */; };
 		CX000001000000010000001A /* TransactionSummaryScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = CX000000000000010000001A /* TransactionSummaryScreen.swift */; };
 		CX000001000000020000001A /* NoResultsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = CX000000000000020000001A /* NoResultsScreen.swift */; };
 		CX000001000000030000001A /* GiniProductTagSettingsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CX000000000000030000001A /* GiniProductTagSettingsUITests.swift */; };
@@ -472,6 +487,7 @@
 		28DAF4902CD293140035A1FF /* GiniErrorScreenUITests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GiniErrorScreenUITests.swift; sourceTree = "<group>"; };
 		28DAF4912CD293140035A1FF /* MainScreenAccessibilityIdentifiers.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MainScreenAccessibilityIdentifiers.swift; sourceTree = "<group>"; };
 		28DAF4922CD293140035A1FF /* SettingScreenAccessibilityIdentifiers.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingScreenAccessibilityIdentifiers.swift; sourceTree = "<group>"; };
+		28CF3A1000000000000000B1 /* TransactionSummaryAccessibilityIdentifiers.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TransactionSummaryAccessibilityIdentifiers.swift; sourceTree = "<group>"; };
 		28DAF4942CD293140035A1FF /* GiniReturnAssistantScreenUITests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GiniReturnAssistantScreenUITests.swift; sourceTree = "<group>"; };
 		28DAF4952CD293140035A1FF /* GiniOnboardingScreenUITest.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GiniOnboardingScreenUITest.swift; sourceTree = "<group>"; };
 		28DAF4962CD293140035A1FF /* GiniMainScreenUITests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GiniMainScreenUITests.swift; sourceTree = "<group>"; };
@@ -530,6 +546,19 @@
 		CE0000000000000D0000001A /* GiniCreditNoteMockBackendFlagOnUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GiniCreditNoteMockBackendFlagOnUITests.swift; sourceTree = "<group>"; };
 		CE0000000000000F0000001A /* GiniCreditNoteMockBackendFlagOffUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GiniCreditNoteMockBackendFlagOffUITests.swift; sourceTree = "<group>"; };
 		CE000000000000110000001A /* EditLineItemAccessibilityIdentifiers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditLineItemAccessibilityIdentifiers.swift; sourceTree = "<group>"; };
+		FE000000000000020000001A /* FraudWarningScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FraudWarningScreen.swift; sourceTree = "<group>"; };
+		FE000000000000040000001A /* IBANSelectionScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IBANSelectionScreen.swift; sourceTree = "<group>"; };
+		FE000000000000060000001A /* FraudWarningAccessibilityIdentifiers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FraudWarningAccessibilityIdentifiers.swift; sourceTree = "<group>"; };
+		FE000000000000080000001A /* GiniFraudWarningFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GiniFraudWarningFlowUITests.swift; sourceTree = "<group>"; };
+		FE0000000000000C0000001A /* GiniFraudSignalsFlagMockBackendUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GiniFraudSignalsFlagMockBackendUITests.swift; sourceTree = "<group>"; };
+		FE0000000000000E0000001A /* GiniFraudWarningContentMockBackendUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GiniFraudWarningContentMockBackendUITests.swift; sourceTree = "<group>"; };
+		FE000000000000100000001A /* GiniFraudWarningActionsMockBackendUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GiniFraudWarningActionsMockBackendUITests.swift; sourceTree = "<group>"; };
+		FE000000000000120000001A /* GiniIbanSelectionSheetMockBackendUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GiniIbanSelectionSheetMockBackendUITests.swift; sourceTree = "<group>"; };
+		FE000000000000140000001A /* GiniFraudFeedbackMockBackendUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GiniFraudFeedbackMockBackendUITests.swift; sourceTree = "<group>"; };
+		FE000000000000160000001A /* GiniFraudSkontoMockBackendUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GiniFraudSkontoMockBackendUITests.swift; sourceTree = "<group>"; };
+		FE000000000000180000001A /* GiniFraudWarningLandscapeMockBackendUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GiniFraudWarningLandscapeMockBackendUITests.swift; sourceTree = "<group>"; };
+		FE0000000000001A0000001A /* UITestFraudFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestFraudFixture.swift; sourceTree = "<group>"; };
+		FE0000000000001C0000001A /* GiniBankSDKExampleUITests+FraudMock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GiniBankSDKExampleUITests+FraudMock.swift"; sourceTree = "<group>"; };
 		CX000000000000010000001A /* TransactionSummaryScreen.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TransactionSummaryScreen.swift; sourceTree = "<group>"; };
 		CX000000000000020000001A /* NoResultsScreen.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NoResultsScreen.swift; sourceTree = "<group>"; };
 		CX000000000000030000001A /* GiniProductTagSettingsUITests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GiniProductTagSettingsUITests.swift; sourceTree = "<group>"; };
@@ -1076,6 +1105,8 @@
 			children = (
 				28D35CBB2F83F6F4000339B4 /* CXExtractionScreen.swift */,
 				CE000000000000020000001A /* CreditNoteWarningScreen.swift */,
+				FE000000000000020000001A /* FraudWarningScreen.swift */,
+				FE000000000000040000001A /* IBANSelectionScreen.swift */,
 				28DAF4812CD293140035A1FF /* CameraAccessScreen.swift */,
 				28DAF4822CD293140035A1FF /* CaptureScreen.swift */,
 				28DAF4832CD293140035A1FF /* ErrorScreen.swift */,
@@ -1100,9 +1131,11 @@
 			children = (
 				28DAF4912CD293140035A1FF /* MainScreenAccessibilityIdentifiers.swift */,
 				CE000000000000110000001A /* EditLineItemAccessibilityIdentifiers.swift */,
+				FE000000000000060000001A /* FraudWarningAccessibilityIdentifiers.swift */,
 				28C0330200000000000000B0 /* PaymentHintScreenAccessibilityIdentifiers.swift */,
 				28C0330300000000000000B0 /* IngredientBrandScreenAccessibilityIdentifiers.swift */,
 				28DAF4922CD293140035A1FF /* SettingScreenAccessibilityIdentifiers.swift */,
+				28CF3A1000000000000000B1 /* TransactionSummaryAccessibilityIdentifiers.swift */,
 			);
 			path = AccessibilityIdentifiers;
 			sourceTree = "<group>";
@@ -1116,6 +1149,23 @@
 				CE000000000000040000001A /* GiniCreditNoteScreenUITests.swift */,
 			);
 			path = CreditNote;
+			sourceTree = "<group>";
+		};
+		FE0000000000000B0000001A /* Fraud */ = {
+			isa = PBXGroup;
+			children = (
+				FE000000000000080000001A /* GiniFraudWarningFlowUITests.swift */,
+				FE0000000000000C0000001A /* GiniFraudSignalsFlagMockBackendUITests.swift */,
+				FE0000000000000E0000001A /* GiniFraudWarningContentMockBackendUITests.swift */,
+				FE000000000000100000001A /* GiniFraudWarningActionsMockBackendUITests.swift */,
+				FE000000000000120000001A /* GiniIbanSelectionSheetMockBackendUITests.swift */,
+				FE000000000000140000001A /* GiniFraudFeedbackMockBackendUITests.swift */,
+				FE000000000000160000001A /* GiniFraudSkontoMockBackendUITests.swift */,
+				FE000000000000180000001A /* GiniFraudWarningLandscapeMockBackendUITests.swift */,
+				FE0000000000001A0000001A /* UITestFraudFixture.swift */,
+				FE0000000000001C0000001A /* GiniBankSDKExampleUITests+FraudMock.swift */,
+			);
+			path = Fraud;
 			sourceTree = "<group>";
 		};
 		28F62F9A2AB21ABE00D47866 /* Localization */ = {
@@ -1189,6 +1239,7 @@
 				28DAF48E2CD293140035A1FF /* GiniSkontoScreenUITests.swift */,
 				28E5C0A1310A4B00000000A1 /* GiniSmokeUITests.swift */,
 				28EB9C5230402AD200043D48 /* CreditNote */,
+				FE0000000000000B0000001A /* Fraud */,
 				28DAF4972CD293140035A1FF /* GiniTransactionDocsScreenUITests.swift */,
 				28D35CBF2F8416D0000339B4 /* TestFixtures.swift */,
 				28DAF48C2CD293140035A1FF /* Screens */,
@@ -2078,16 +2129,30 @@
 				28DAF4D22CD3A8FF0035A1FF /* ReturnAssistantScreen.swift in Sources */,
 				28DAF4AC2CD293140035A1FF /* GiniReturnAssistantScreenUITests.swift in Sources */,
 				28DAF4AB2CD293140035A1FF /* SettingScreenAccessibilityIdentifiers.swift in Sources */,
+				28CF3A1000000000000000A1 /* TransactionSummaryAccessibilityIdentifiers.swift in Sources */,
 				28DAF4CD2CD3A8EE0035A1FF /* OnboardingScreen.swift in Sources */,
 				28DAF4D02CD3A8F90035A1FF /* HelpScreen.swift in Sources */,
 				28DAF4A72CD293140035A1FF /* GiniSkontoScreenUITests.swift in Sources */,
 				28E5C0A2310A4B00000000A2 /* GiniSmokeUITests.swift in Sources */,
 				CE000000000000010000001A /* CreditNoteWarningScreen.swift in Sources */,
+				FE000000000000010000001A /* FraudWarningScreen.swift in Sources */,
+				FE000000000000030000001A /* IBANSelectionScreen.swift in Sources */,
+				FE000000000000050000001A /* FraudWarningAccessibilityIdentifiers.swift in Sources */,
 				CE000000000000100000001A /* EditLineItemAccessibilityIdentifiers.swift in Sources */,
 				CE000000000000030000001A /* GiniCreditNoteScreenUITests.swift in Sources */,
 				CE0000000000000A0000001A /* GiniBankSDKExampleUITests+CreditNote.swift in Sources */,
 				CE0000000000000C0000001A /* GiniCreditNoteMockBackendFlagOnUITests.swift in Sources */,
 				CE0000000000000E0000001A /* GiniCreditNoteMockBackendFlagOffUITests.swift in Sources */,
+				FE000000000000070000001A /* GiniFraudWarningFlowUITests.swift in Sources */,
+				FE000000000000090000001A /* GiniFraudSignalsFlagMockBackendUITests.swift in Sources */,
+				FE0000000000000D0000001A /* GiniFraudWarningContentMockBackendUITests.swift in Sources */,
+				FE0000000000000F0000001A /* GiniFraudWarningActionsMockBackendUITests.swift in Sources */,
+				FE000000000000110000001A /* GiniIbanSelectionSheetMockBackendUITests.swift in Sources */,
+				FE000000000000130000001A /* GiniFraudFeedbackMockBackendUITests.swift in Sources */,
+				FE000000000000150000001A /* GiniFraudSkontoMockBackendUITests.swift in Sources */,
+				FE000000000000170000001A /* GiniFraudWarningLandscapeMockBackendUITests.swift in Sources */,
+				FE000000000000190000001A /* UITestFraudFixture.swift in Sources */,
+				FE0000000000001B0000001A /* GiniBankSDKExampleUITests+FraudMock.swift in Sources */,
 				28DAF4AD2CD293140035A1FF /* GiniOnboardingScreenUITest.swift in Sources */,
 				A1B5BA952F8FAD540060D899 /* GiniCXOnboardingUITests.swift in Sources */,
 				28D35CBC2F83F6F4000339B4 /* CXExtractionScreen.swift in Sources */,
@@ -2181,6 +2246,7 @@
 				28A4112F2A6EB9E500421033 /* SettingsViewController+SettingsButtonStates.swift in Sources */,
 				736C98AF2D687EBE000115B0 /* SettingScreenAccessibilityIdentifiers.swift in Sources */,
 				736C98B02D687EBE000115B0 /* MainScreenAccessibilityIdentifiers.swift in Sources */,
+				28CF3A1000000000000000A2 /* TransactionSummaryAccessibilityIdentifiers.swift in Sources */,
 				289570932A30CD7600CC2C56 /* SettingsViewController.swift in Sources */,
 				2883DE062AB89F4000AE3A9C /* GiniCaptureSDKColors.swift in Sources */,
 				284F52082BD954B200CF70AD /* GiniBankCustomResourceProvider.swift in Sources */,
