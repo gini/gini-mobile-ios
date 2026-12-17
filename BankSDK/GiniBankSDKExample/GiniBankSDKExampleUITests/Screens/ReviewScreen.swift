@@ -16,7 +16,7 @@ class ReviewScreen {
     let processButton: XCUIElement
     let deleteButton: XCUIElement
     let addPageButton: XCUIElement
-    /// Page control under the page carousel; the SDK hides it while the document has one page.
+    /** Page control under the page carousel; the SDK hides it while the document has one page. */
     let pageIndicator: XCUIElement
 
     init(app: XCUIApplication, locale: String) {
@@ -63,8 +63,10 @@ class ReviewScreen {
      */
     func assertPageCount(_ expectedCount: Int,
                          timeout: TimeInterval = 10) {
-        let predicate = NSPredicate(format: "value ENDSWITH %@", " \(expectedCount)")
-        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: pageIndicator)
+        let predicate = NSPredicate(format: "value ENDSWITH %@",
+                                    " \(expectedCount)")
+        let expectation = XCTNSPredicateExpectation(predicate: predicate,
+                                                    object: pageIndicator)
         let result = XCTWaiter().wait(for: [expectation], timeout: timeout)
         XCTAssertEqual(result,
                        .completed,

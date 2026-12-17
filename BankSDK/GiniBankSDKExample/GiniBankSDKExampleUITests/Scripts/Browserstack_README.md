@@ -19,7 +19,7 @@ The original monolithic script has been split into scenario-focused scripts that
 | `bs_run_payment_hint.sh` | `PaymentHintFlowUITests` — Due Date Hint + Schedule Payment bottom sheet | `invoice_no_due_date.pdf`, `invoice_future_due.pdf` |
 | `bs_run_ingredient_brand.sh` | `IngredientBrandFlowUITests` — Analysis-screen Powered-by-Gini badge + branded loading indicator flag matrix (mock backend) | `test_image.pdf` |
 | `bs_run_smoke_journeys.sh` | curated journey smoke methods: onboarding walk, `GiniSmokeUITests` (SEPA PDF/picture extractions, No-Results), RA full flow + edit name, Skonto flow + toggle | `sepa_invoice.pdf`, `sepa_invoice.png`, `no_results_invoice.pdf`, `return_asistant.pdf`, `skonto_past.pdf` |
-| `bs_run_smoke_screens.sh` | per-screen smoke checks: `GiniMainScreenUITests`, `GiniErrorScreenUITests`, `GiniCaptureScreenUITests`, `GiniCameraAccessScreenUITests`, `GiniReviewScreenUITests` | `test_image.png`, `test_image.pdf` |
+| `bs_run_smoke_screens.sh` | per-screen smoke checks: `GiniMainScreenUITests`, `GiniErrorScreenUITests`, `GiniCaptureScreenUITests`, `GiniCameraAccessScreenUITests`, `GiniReviewScreenUITests` | `test_image.png`, `test_image.pdf`; camera injection: `Photopayment_Invoice1.png` |
 | `bs_run_onboarding.sh` | `GiniOnboardingScreenUITest` — the Xray "Onboarding Screens" folder (PP-3410…PP-3414): page walk, swipe back and forth, Skip on pages 1–3 | — (none) |
 | `bs_run_all.sh` | every scenario above — builds/uploads once, triggers one build per scenario, named `<scenario>_<release>` (e.g. `smoke_journeys_4.5.0`, version taken from `BS_PROJECT`) | all media files |
 | `bs_shared.sh` | — shared library, sourced by all `bs_run_*.sh` scripts | — |

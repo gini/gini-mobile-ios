@@ -72,8 +72,8 @@ bs_build
 
 # ── Upload media ───────────────────────────────────────────────────────────────
 echo "Uploading media files..."
-upload_media TEST_IMAGE_PNG_URL "$TEST_IMAGE_PNG_FILE" "TestImage"    "test_image.png (Photos gallery)"
-upload_media TEST_IMAGE_PDF_URL "$TEST_IMAGE_PDF_FILE" "TestImagePDF" "test_image.pdf (Custom_Files)"
+upload_media TEST_IMAGE_PNG_URL "$TEST_IMAGE_PNG_FILE" "TestImage"         "test_image.png (Photos gallery)"
+upload_media TEST_IMAGE_PDF_URL "$TEST_IMAGE_PDF_FILE" "TestImagePDF"      "test_image.pdf (Custom_Files)"
 upload_media PP_CAMERA_URL      "$PP_CAMERA_FILE"      "PPCameraInjection" "Photopayment_Invoice1.png (camera injection)"
 
 # ── Upload app & test suite ────────────────────────────────────────────────────
