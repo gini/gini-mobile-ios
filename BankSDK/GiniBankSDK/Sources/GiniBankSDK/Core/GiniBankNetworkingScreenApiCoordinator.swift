@@ -34,6 +34,22 @@ open class GiniBankNetworkingScreenApiCoordinator: GiniScreenAPICoordinator, Gin
     private var analyticsService: AnalyticsServiceProtocol?
     var giniBankConfiguration = GiniBankConfiguration.shared
 
+    /** Retains the fraud warning Coordinator (so its weak delegate stays live) and parks the delivery while the warning is on screen. Cleared atomically on Cancel/Proceed. */
+    var fraudWarningPresentation: (coordinator: FraudWarningCoordinator,
+                                   result: AnalysisResult,
+                                   completion: (AnalysisResult) -> Void)?
+
+    /** Parks the pre-routing fraud warning before the Return Assistant / Skonto feature screen is shown. Cleared atomically on Cancel/Proceed. */
+    var fraudWarningPreRoutingPresentation: (coordinator: FraudWarningCoordinator,
+                                             proceed: () -> Void)?
+
+    /** IBAN the user picked on the pre-routing fraud warning. Carried across the feature-flow screens so the terminal `deliverWithReturnAssistant` / `deliverWithSkonto` still rewrites `iban` + drops `bic` via `ChosenIBANExtractions.apply`. Cleared at each new routing attempt and after delivery / cancellation. */
+    var pendingFraudIBANChoice: String?
+
+    /** True once the fraud warning has been presented and the user has chosen Proceed for the current analysis attempt. Short-circuits any later `presentFraudWarningIfEnabled` call so the delivery-time wrap never re-prompts after a pre-routing warning. Reset at the top of `presentNextScreen`. */
+    var fraudWarningConsumedForCurrentFlow: Bool = false
+
+
     /** Internal coordinator for managing transaction documents, conforming to `TransactionDocsDataInternalProtocol`.
      Provides access to internal methods like retrieving the view model, deleting documents, and loading document data.
      This is cast from the public-facing protocol for internal SDK use only.
@@ -267,6 +283,7 @@ open class GiniBankNetworkingScreenApiCoordinator: GiniScreenAPICoordinator, Gin
                     return (name, $0)
                 })
 
+                let extractionResult = result
                 let result = AnalysisResult(extractions: extractions,
                                             lineItems: result.lineItems,
                                             images: images,
@@ -274,8 +291,12 @@ open class GiniBankNetworkingScreenApiCoordinator: GiniScreenAPICoordinator, Gin
 
                 let documentService = self.documentService
 
-                self.resultsDelegate?.giniCaptureAnalysisDidFinishWith(result: result)
-                documentService.resetToInitialState()
+                self.presentFraudWarningIfEnabled(result: result,
+                                                  extractionResult: extractionResult) { [weak self] result in
+                    guard let self = self else { return }
+                    self.resultsDelegate?.giniCaptureAnalysisDidFinishWith(result: result)
+                    documentService.resetToInitialState()
+                }
             } else {
                 analysisDelegate.tryDisplayNoResultsScreen()
                 self.documentService.resetToInitialState()
@@ -557,13 +578,21 @@ private extension GiniBankNetworkingScreenApiCoordinator {
                                             images: [],
                                             document: nil,
                                             candidates: extractionResult.candidates)
-        resultsDelegate?.giniCaptureAnalysisDidFinishWith(result: analysisResult)
-        documentService.resetToInitialState()
+        presentFraudWarningIfEnabled(result: analysisResult,
+                                     extractionResult: extractionResult) { [weak self] analysisResult in
+            guard let self = self else { return }
+            self.resultsDelegate?.giniCaptureAnalysisDidFinishWith(result: analysisResult)
+            self.documentService.resetToInitialState()
+        }
     }
 
     @MainActor
     private func presentNextScreen(extractionResult: ExtractionResult,
                                    delegate: GiniCaptureNetworkDelegate) {
+
+        /// New routing attempt — drop any stale fraud-warning state from a prior cycle.
+        fraudWarningConsumedForCurrentFlow = false
+        pendingFraudIBANChoice = nil
 
         if GiniNetworkingScreenAPICoordinator.performWeroFallbackIfNeeded(pages: pages,
                                                                           extractionResult: extractionResult,
@@ -617,9 +646,7 @@ private extension GiniBankNetworkingScreenApiCoordinator {
             handlePaidCase(extractionResult, continueWithFeatureFlow)
 
         case .toBePaid:
-            handleSavingPhotos(for: extractionResult)
-            // Show payment due date hint if available
-            handleToBePaidCase(extractionResult, continueWithFeatureFlow)
+            handleToBePaidCaseWithFraudWarning(extractionResult, continueWithFeatureFlow)
 
         case .none:
             handleSavingPhotos(for: extractionResult)
@@ -640,6 +667,21 @@ private extension GiniBankNetworkingScreenApiCoordinator {
 
         presentDocumentMarkedAsPaidBottomSheet(extractionResult) {
             continueWithFeatureFlow()
+        }
+    }
+
+    /**
+     Gate the schedule-payment / due-date hint (and the downstream feature
+     flow) behind the fraud warning so the user acknowledges the IBAN
+     mismatch before any payment-timing hint appears.
+     */
+    @MainActor
+    private func handleToBePaidCaseWithFraudWarning(_ extractionResult: ExtractionResult,
+                                                    _ continueWithFeatureFlow: @escaping () -> Void) {
+        handleSavingPhotos(for: extractionResult)
+        presentFraudWarningBeforeFeatureFlow(extractionResult: extractionResult) { [weak self] in
+            guard let self else { return }
+            self.handleToBePaidCase(extractionResult, continueWithFeatureFlow)
         }
     }
 
@@ -668,6 +710,7 @@ private extension GiniBankNetworkingScreenApiCoordinator {
 
                 let documentService = self.documentService
 
+                let extractionResult = result
                 let result = AnalysisResult(extractions: isCrossBorderPayment() ? [:] : extractions,
                                             lineItems: isCrossBorderPayment() ? nil : result.lineItems,
                                             skontoDiscounts: isCrossBorderPayment() ? nil : result.skontoDiscounts,
@@ -676,14 +719,24 @@ private extension GiniBankNetworkingScreenApiCoordinator {
                                             document: documentService.document,
                                             candidates: result.candidates)
                 sendAnalyticsEventSDKClose()
-                self.resultsDelegate?.giniCaptureAnalysisDidFinishWith(result: result)
 
-                if !isCrossBorderPayment() {
-                    self.giniBankConfiguration.lineItems = result.lineItems
-                    if let skontoDiscounts = result.skontoDiscounts {
-                        self.giniBankConfiguration.skontoDiscounts = skontoDiscounts
-                        self.sendSkontoTransferSummary(extractions: extractions)
+                let finishDelivery: () -> Void = { [weak self] in
+                    guard let self else { return }
+                    self.resultsDelegate?.giniCaptureAnalysisDidFinishWith(result: result)
+
+                    if !self.isCrossBorderPayment() {
+                        self.giniBankConfiguration.lineItems = result.lineItems
+                        if let skontoDiscounts = result.skontoDiscounts {
+                            self.giniBankConfiguration.skontoDiscounts = skontoDiscounts
+                            self.sendSkontoTransferSummary(extractions: extractions)
+                        }
                     }
+                }
+
+                self.presentFraudWarningIfEnabled(result: result,
+                                                  extractionResult: extractionResult) { [weak self] result in
+                    guard let self = self else { return }
+                    finishDelivery()
                 }
             } else {
                 analysisDelegate.tryDisplayNoResultsScreen()
@@ -700,18 +753,6 @@ private extension GiniBankNetworkingScreenApiCoordinator {
         coordinator.skontoDelegate = self
         childCoordinators.append(coordinator)
         coordinator.start()
-    }
-
-    private func handleReturnAssistantScreenDisplay(_ extractionResult: ExtractionResult,
-                                                    _ networkDelegate: GiniCaptureNetworkDelegate) {
-        do {
-            let digitalInvoice = try DigitalInvoice(extractionResult: extractionResult)
-            showDigitalInvoiceScreen(digitalInvoice: digitalInvoice,
-                                     analysisDelegate: networkDelegate)
-        } catch {
-            deliverWithReturnAssistant(result: extractionResult,
-                                       analysisDelegate: networkDelegate)
-        }
     }
 
     private func uploadWithReturnAssistant(document: GiniCaptureDocument,
@@ -1097,15 +1138,25 @@ extension GiniBankNetworkingScreenApiCoordinator {
 
                 let documentService = self.documentService
 
+                let extractionResult = result
                 let result = AnalysisResult(extractions: extractions,
                                             skontoDiscounts: result.skontoDiscounts,
                                             images: images,
                                             document: documentService.document,
                                             candidates: result.candidates)
-                self.resultsDelegate?.giniCaptureAnalysisDidFinishWith(result: result)
+                let finishSkontoDelivery: () -> Void = { [weak self] in
+                    guard let self else { return }
+                    self.resultsDelegate?.giniCaptureAnalysisDidFinishWith(result: result)
 
-                self.giniBankConfiguration.skontoDiscounts = result.skontoDiscounts
-                self.sendSkontoTransferSummary(extractions: extractions)
+                    self.giniBankConfiguration.skontoDiscounts = result.skontoDiscounts
+                    self.sendSkontoTransferSummary(extractions: extractions)
+                }
+
+                self.presentFraudWarningIfEnabled(result: result,
+                                                  extractionResult: extractionResult) { [weak self] result in
+                    guard let self = self else { return }
+                    finishSkontoDelivery()
+                }
             } else {
                 analysisDelegate?.tryDisplayNoResultsScreen()
                 self.documentService.resetToInitialState()
@@ -1135,18 +1186,6 @@ extension GiniBankNetworkingScreenApiCoordinator {
         coordinator.delegate = self
         childCoordinators.append(coordinator)
         coordinator.start()
-    }
-
-    private func handleSkontoScreenDisplay(_ extractionResult: ExtractionResult,
-                                           _ networkDelegate: GiniCaptureNetworkDelegate) {
-        do {
-            guard let documentId = documentService.document?.id else { return }
-            let skontoDiscounts = try SkontoDiscounts(extractions: extractionResult)
-            showSkontoScreen(skontoDiscounts: skontoDiscounts, documentId: documentId)
-        } catch {
-            deliverWithSkonto(result: extractionResult,
-                              analysisDelegate: networkDelegate)
-        }
     }
 
     private func getDocumentLayout(completion: @escaping (Result<Document.Layout, GiniError>) -> Void) {
@@ -1402,5 +1441,42 @@ extension GiniBankNetworkingScreenApiCoordinator {
         }
         documentMetadata.addGiniBankSDKVersion(GiniBankSDKVersion)
         return documentMetadata
+    }
+}
+
+extension GiniBankNetworkingScreenApiCoordinator {
+
+    func handleReturnAssistantScreenDisplay(_ extractionResult: ExtractionResult,
+                                            _ networkDelegate: GiniCaptureNetworkDelegate) {
+        /// `networkDelegate` is this coordinator in Screen API use — keep both captures weak so the
+        /// parked closure does not retain the SDK UI stack across the fraud-warning sheet.
+        presentFraudWarningBeforeFeatureFlow(extractionResult: extractionResult) { [weak self, weak networkDelegate] in
+            guard let self, let networkDelegate else { return }
+            do {
+                let digitalInvoice = try DigitalInvoice(extractionResult: extractionResult)
+                self.showDigitalInvoiceScreen(digitalInvoice: digitalInvoice,
+                                              analysisDelegate: networkDelegate)
+            } catch {
+                self.deliverWithReturnAssistant(result: extractionResult,
+                                                analysisDelegate: networkDelegate)
+            }
+        }
+    }
+
+    func handleSkontoScreenDisplay(_ extractionResult: ExtractionResult,
+                                   _ networkDelegate: GiniCaptureNetworkDelegate) {
+        /// `networkDelegate` is this coordinator in Screen API use — keep both captures weak so the
+        /// parked closure does not retain the SDK UI stack across the fraud-warning sheet.
+        presentFraudWarningBeforeFeatureFlow(extractionResult: extractionResult) { [weak self, weak networkDelegate] in
+            guard let self, let networkDelegate else { return }
+            do {
+                guard let documentId = self.documentService.document?.id else { return }
+                let skontoDiscounts = try SkontoDiscounts(extractions: extractionResult)
+                self.showSkontoScreen(skontoDiscounts: skontoDiscounts, documentId: documentId)
+            } catch {
+                self.deliverWithSkonto(result: extractionResult,
+                                       analysisDelegate: networkDelegate)
+            }
+        }
     }
 }

@@ -97,6 +97,7 @@ extension UIColor {
             primary: GiniColor(lightModeColor: .GiniBank.dark1, darkModeColor: .GiniBank.light1),
             secondary: GiniColor(lightModeColor: .GiniBank.dark6, darkModeColor: .GiniBank.dark7),
             tertiary: GiniColor(lightModeColor: .GiniBank.dark7, darkModeColor: .GiniBank.dark7),
+            label: GiniColor(lightModeColor: .GiniBank.dark5, darkModeColor: .GiniBank.light6),
             accent: GiniColor(lightModeColor: .GiniBank.accent1, darkModeColor: .GiniBank.accent1),
             success: GiniColor(lightModeColor: .GiniBank.success3, darkModeColor: .GiniBank.success3),
             error: GiniColor(lightModeColor: .GiniBank.error3, darkModeColor: .GiniBank.error3)
@@ -126,13 +127,25 @@ extension UIColor {
     }
 
     private static func createMessageColorScheme() -> GiniColorScheme.Message {
+        /**
+         `accent5` is a dynamic asset-catalog color (per-mode variants), so
+         `.withAlphaComponent(_:)` would freeze its resolved light-mode value.
+         Resolve per `UITraitCollection` before applying alpha so dark mode
+         gets a translucent accent over the dark background instead of
+         inheriting a baked light-mode tint.
+         */
+        let infoBackground = UIColor { trait in
+            UIColor.GiniBank.accent5.resolvedColor(with: trait).withAlphaComponent(0.2)
+        }
         return GiniColorScheme.Message(
             backgroundSuccess: GiniColor(lightModeColor: .GiniBank.success5, darkModeColor: .GiniBank.success5),
             contentSuccess: GiniColor(lightModeColor: .GiniBank.success2, darkModeColor: .GiniBank.success2),
             backgroundWarning: GiniColor(lightModeColor: .GiniBank.warning5, darkModeColor: .GiniBank.warning5),
             contentWarning: GiniColor(lightModeColor: .GiniBank.warning2, darkModeColor: .GiniBank.warning2),
             backgroundError: GiniColor(lightModeColor: .GiniBank.error5, darkModeColor: .GiniBank.error5),
-            contentError: GiniColor(lightModeColor: .GiniBank.error2, darkModeColor: .GiniBank.error2)
+            contentError: GiniColor(lightModeColor: .GiniBank.error2, darkModeColor: .GiniBank.error2),
+            backgroundInfo: GiniColor(lightModeColor: infoBackground, darkModeColor: infoBackground),
+            contentInfo: GiniColor(lightModeColor: .GiniBank.dark1, darkModeColor: .GiniBank.light1)
         )
     }
 

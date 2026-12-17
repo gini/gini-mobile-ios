@@ -14,10 +14,13 @@ jobs:
 
   check:
     needs: get-config
-    uses: gini/gini-mobile-ios/.github/workflows/bank-sdk.check.yml@main
+    uses: ./.github/workflows/bank-sdk.check.yml
     secrets:
       GINI_MOBILE_CI_PASSWORD: ${{ secrets.GINI_MOBILE_CI_PASSWORD }}
       GINI_MOBILE_CI_USERNAME: ${{ secrets.GINI_MOBILE_CI_USERNAME }}
+      GINI_MOBILE_CI_CX_USERNAME: ${{ secrets.GINI_MOBILE_CI_CX_USERNAME }}
+      GINI_MOBILE_CI_CX_PASSWORD: ${{ secrets.GINI_MOBILE_CI_CX_PASSWORD }}
+      FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
   
   release:
@@ -39,7 +42,7 @@ jobs:
 
   release-documentation:
     needs: release
-    uses: gini/gini-mobile-ios/.github/workflows/bank-sdk.publish.docs.yml@main
+    uses: ./.github/workflows/bank-sdk.publish.docs.yml
     secrets:
       MOBILE_CI_APP_ID: ${{ secrets.MOBILE_CI_APP_ID }}
       MOBILE_CI_APP_PRIVATE_KEY: ${{ secrets.MOBILE_CI_APP_PRIVATE_KEY }}

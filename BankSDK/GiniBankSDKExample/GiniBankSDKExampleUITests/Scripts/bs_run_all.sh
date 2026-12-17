@@ -14,6 +14,7 @@ set -e
 # from BS_PROJECT — e.g. smoke_journeys_4.5.0):
 #   smoke_journeys_<v> — curated smoke journeys (smoke tests.csv mapping)
 #   smoke_screens_<v>  — Main/Error/Capture/CameraAccess/Review screen checks
+#   onboarding_<v>     — Xray "Onboarding Screens" folder (GiniOnboardingScreenUITest)
 #   cx_normal_<v>     — CX capture flows, feature flags, product tag, onboarding,
 #                       camera, transaction summary (camera injection enabled)
 #   cx_multipage_<v>  — CX multi-page invoice (disabled — see below)
@@ -22,6 +23,7 @@ set -e
 #   skonto_<v>        — Skonto (past + valid invoices)
 #   credit_note_<v>   — Credit Note warning (real backend + mock-backend matrix;
 #                       camera injection enabled)
+#   skonto_ra_<v>     — Skonto + RA Xray cases (real backend + mock backend)
 #
 # BrowserStack credentials can be overridden via environment variables:
 #   export BS_USER="your_username"
@@ -82,6 +84,7 @@ upload_media RA_URL               "$SAMPLES_DIR/return_asistant.pdf"            
 upload_media RA_GALLERY_URL       "$SAMPLES_DIR/return_asistant.png"             "ReturnAssistantGallery"  "return_asistant.png (gallery)"
 upload_media CREDIT_NOTE_PDF_URL  "$SAMPLES_DIR/credit_note.pdf"                 "CreditNotePDF"           "credit_note.pdf (Custom_Files)"
 upload_media CREDIT_NOTE_PNG_URL  "$SAMPLES_DIR/credit_note.png"                 "CreditNotePNG"           "credit_note.png (gallery)"
+upload_media RA_SKONTO_2028_URL   "$SAMPLES_DIR/ra_skonto_valid_2028.pdf"        "RASkontoValid2028"       "ra_skonto_valid_2028.pdf (Custom_Files)"
 
 # ── Upload test suite (once) ───────────────────────────────────────────────────
 # The app IPA is uploaded per scenario instead (see trigger_scenario): the dashboard
@@ -191,6 +194,13 @@ trigger_scenario() {
         selection_field="\"only-testing\": $only_testing,"
     fi
 
+    ## Pass "-" as UPLOAD_MEDIA_JSON to omit the uploadMedia field — for scenarios
+    ## that need no media files.
+    local media_field=""
+    if [ "$upload_media" != "-" ]; then
+        media_field="\"uploadMedia\": $upload_media,"
+    fi
+
     ## Sessions this build consumes: shards use deviceSelection "any" (one session per
     ## shard); unsharded builds run once per device.
     local weight
@@ -244,7 +254,7 @@ trigger_scenario() {
             \"singleRunnerInvocation\": \"$single_runner\",
             $LANGUAGE_FIELD
             $extra_fields
-            \"uploadMedia\": $upload_media,
+            $media_field
             \"resignApp\": \"true\"
           }")
         build_id=$(echo "$response" | python3 -c "import sys,json; print(json.load(sys.stdin).get('build_id',''))" 2>/dev/null || true)
@@ -301,6 +311,12 @@ trigger_scenario "smoke_screens_${RELEASE_VERSION}" '[
   "GiniBankSDKExampleUITests/GiniReviewScreenUITests"
 ]' "[\"$TEST_IMAGE_PNG_URL\", \"$TEST_IMAGE_PDF_URL\"]"
 
+# Xray "Onboarding Screens" folder (PP-3884) — no media; the whole class, see
+# bs_run_onboarding.sh. testOnboardingGetStartedButton also runs in smoke_journeys.
+trigger_scenario "onboarding_${RELEASE_VERSION}" '[
+  "GiniBankSDKExampleUITests/GiniOnboardingScreenUITest"
+]' "-"
+
 trigger_scenario "cx_normal_${RELEASE_VERSION}" '[
   "GiniBankSDKExampleUITests/GiniCaptureFlowUITestsUsingBS",
   "GiniBankSDKExampleUITests/GiniCXFeatureFlagsUITests",
@@ -342,6 +358,11 @@ trigger_scenario "credit_note_${RELEASE_VERSION}" '[
   "GiniBankSDKExampleUITests/GiniCreditNoteLandscapeDarkUITests"
 ]' "[\"$CREDIT_NOTE_PDF_URL\", \"$CREDIT_NOTE_PNG_URL\", \"$SKONTO_PAST_URL\", \"$TEST_IMAGE_PDF_URL\"]" \
    "\"enableCameraImageInjection\": \"true\", \"cameraInjectionMedia\": [\"$SKONTO_PAST_CAMERA_URL\", \"$CREDIT_NOTE_CAMERA_URL\"],"
+
+trigger_scenario "skonto_ra_${RELEASE_VERSION}" '[
+  "GiniBankSDKExampleUITests/GiniSkontoReturnAssistantUITests",
+  "GiniBankSDKExampleUITests/GiniSkontoReturnAssistantMockBackendUITests"
+]' "[\"$RA_SKONTO_2028_URL\", \"$TEST_IMAGE_PDF_URL\"]"
 
 # ── Cleanup ────────────────────────────────────────────────────────────────────
 bs_cleanup

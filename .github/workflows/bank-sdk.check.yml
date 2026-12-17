@@ -24,6 +24,12 @@ on:
         required: true
       GINI_MOBILE_CI_USERNAME:
         required: true
+      GINI_MOBILE_CI_CX_USERNAME:
+        required: false
+      GINI_MOBILE_CI_CX_PASSWORD:
+        required: false
+      FIREBASE_API_KEY:
+        required: true
       SONAR_TOKEN:
         required: false
   workflow_dispatch:

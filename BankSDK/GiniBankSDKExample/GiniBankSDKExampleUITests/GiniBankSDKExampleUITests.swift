@@ -30,6 +30,8 @@ class GiniBankSDKExampleUITests: XCTestCase {
     var creditNoteWarningScreen: CreditNoteWarningScreen!
     var paymentHintScreen: PaymentHintScreen!
     var ingredientBrandScreen: IngredientBrandScreen!
+    var fraudWarningScreen: FraudWarningScreen!
+    var ibanSelectionScreen: IBANSelectionScreen!
 
 
     /**
@@ -59,11 +61,9 @@ class GiniBankSDKExampleUITests: XCTestCase {
     }
 
     override func setUpWithError() throws {
-        // Simulator skip disabled so the suite runs on BrowserStack — re-enable to
-        // guard local simulator runs again.
-         #if targetEnvironment(simulator)
-             throw XCTSkip("Skipping test on simulator")
-         #endif
+        #if targetEnvironment(simulator)
+            throw XCTSkip("Skipping test on simulator")
+        #endif
         continueAfterFailure = false
         copyFixturesToSimulator()
         app = XCUIApplication()
@@ -90,6 +90,8 @@ class GiniBankSDKExampleUITests: XCTestCase {
         creditNoteWarningScreen = CreditNoteWarningScreen(app: app, locale: currentLocale)
         paymentHintScreen = PaymentHintScreen(app: app)
         ingredientBrandScreen = IngredientBrandScreen(app: app)
+        fraudWarningScreen = FraudWarningScreen(app: app)
+        ibanSelectionScreen = IBANSelectionScreen(app: app)
     }
     
     override func tearDownWithError() throws  {

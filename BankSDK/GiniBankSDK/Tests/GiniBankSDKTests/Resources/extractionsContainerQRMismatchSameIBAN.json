@@ -1,0 +1,141 @@
+{
+    "extractions": {
+        "bic": {
+            "entity": "bic",
+            "value": "INGDDEFFXXX",
+            "candidates": "bics"
+        },
+        "amountToPay": {
+            "entity": "amount",
+            "value": "1039.28:EUR",
+            "candidates": "amounts"
+        },
+        "iban": {
+            "entity": "iban",
+            "value": "DE90500105176876895443",
+            "candidates": "ibans"
+        },
+        "paymentState": {
+            "entity": "paymentstate",
+            "value": "ToBePaid"
+        },
+        "instantPayment": {
+            "entity": "text",
+            "value": "false"
+        },
+        "paymentPurpose": {
+            "entity": "text",
+            "value": "Rechnung J Kunde 7LNX"
+        },
+        "paymentDueDate": {
+            "entity": "date",
+            "value": "2018-03-10"
+        },
+        "docType": {
+            "entity": "doctype",
+            "value": "PaymentQRCode"
+        },
+        "paymentRecipient": {
+            "entity": "companyname",
+            "value": "Winzerkeller Auggener Schäf eG",
+            "candidates": "paymentRecipients"
+        },
+        "paymentQRCodeType": {
+            "entity": "text",
+            "value": "EPC069",
+            "candidates": "paymentQRCodeTypes"
+        }
+    },
+    "compoundExtractions": {
+        "fraudSignals": [{
+            "severity": {
+                "entity": "text",
+                "value": "STOP"
+            },
+            "signalCode": {
+                "entity": "text",
+                "value": "QR_PRINTED_IBAN_MISMATCH"
+            },
+            "iban": {
+                "entity": "iban",
+                "value": "DE90500105176876895443",
+                "candidates": "ibans"
+            }
+        }]
+    },
+    "candidates": {
+        "paymentRecipients": [{
+            "entity": "companyname",
+            "value": "WINZERKELLER AUGGENER SCHÄF EG"
+        }, {
+            "entity": "companyname",
+            "value": "Winzerkeller Auggener Schäf eG",
+            "box": {
+                "top": 480.95,
+                "left": 240.95,
+                "width": 299.00000000000006,
+                "height": 23.0,
+                "page": 1
+            }
+        }, {
+            "entity": "companyname",
+            "value": "NLB d.d.",
+            "box": {
+                "top": 2255.25,
+                "left": 1043.25,
+                "width": 98.0,
+                "height": 24.0,
+                "page": 1
+            }
+        }],
+        "amounts": [{
+            "entity": "amount",
+            "value": "1039.28:EUR"
+        }],
+        "bics": [{
+            "entity": "bic",
+            "value": "INGDDEFFXXX"
+        }, {
+            "entity": "bic",
+            "value": "LJBASI2X",
+            "box": {
+                "top": 2320.1,
+                "left": 1044.1,
+                "width": 158.0,
+                "height": 23.0,
+                "page": 1
+            }
+        }],
+        "ibans": [{
+            "entity": "iban",
+            "value": "DE90500105176876895443"
+        }, {
+            "entity": "iban",
+            "value": "",
+            "box": {
+                "top": 2288.25,
+                "left": 1044.1,
+                "width": 422.1500000000001,
+                "height": 54.84999999999991,
+                "page": 1
+            }
+        }, {
+            "entity": "iban",
+            "value": "",
+            "box": {
+                "top": 2288.25,
+                "left": 1121.25,
+                "width": 345.0,
+                "height": 24.0,
+                "page": 1
+            }
+        }, {
+            "entity": "iban",
+            "value": ""
+        }],
+        "paymentQRCodeTypes": [{
+            "entity": "text",
+            "value": "EPC069"
+        }]
+    }
+    }

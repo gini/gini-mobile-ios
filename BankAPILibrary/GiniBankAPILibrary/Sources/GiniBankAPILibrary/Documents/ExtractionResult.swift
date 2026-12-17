@@ -32,6 +32,13 @@ final public class ExtractionResult: NSObject {
     public var crossBorderPayment: [[Extraction]]?
 
     /**
+     Raw fraud signal groups used by the SDK's fraud-warning pipeline.
+     Internal to Gini SDKs — never surfaced via `AnalysisResult`, never sent as feedback.
+     */
+    @nonobjc
+    public internal(set) var fraudSignals: [[Extraction]]?
+
+    /**
      The extraction candidates.
      */
     public let candidates: [String: [Extraction.Candidate]]
@@ -57,5 +64,26 @@ final public class ExtractionResult: NSObject {
                   skontoDiscounts: extractionsContainer.compoundExtractions?.skontoDiscounts,
                   crossBorderPayment: extractionsContainer.compoundExtractions?.crossBorderPayment,
                   candidates: extractionsContainer.candidates)
+        self.fraudSignals = extractionsContainer.fraudSignals
     }
+
+#if DEBUG
+    /**
+     DEBUG-only seam for `UITestMockBackend` to attach `fraudSignals`
+     without a full `ExtractionsContainer`.
+     */
+    public convenience init(extractions: [Extraction],
+                            lineItems: [[Extraction]]? = nil,
+                            skontoDiscounts: [[Extraction]]? = nil,
+                            crossBorderPayment: [[Extraction]]? = nil,
+                            candidates: [String: [Extraction.Candidate]],
+                            fraudSignals: [[Extraction]]?) {
+        self.init(extractions: extractions,
+                  lineItems: lineItems,
+                  skontoDiscounts: skontoDiscounts,
+                  crossBorderPayment: crossBorderPayment,
+                  candidates: candidates)
+        self.fraudSignals = fraudSignals
+    }
+#endif
 }
