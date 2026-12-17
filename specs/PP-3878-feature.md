@@ -196,7 +196,7 @@ No SPM package product changes. All changes are in the example project
   edited shared extension, one edited class doc comment, two new
   `TestFixtures.Camera` constants.
 - `GiniBankSDKExampleUITests/Scripts/` — `bs_run_credit_note.sh`,
-  `bs_run_all.sh`, `Browserstack_README.md`, `bs_shared.sh`.
+  `bs_run_all.sh`, `Browserstack_README.md`.
 
 `GiniCaptureSDK` (owner of `CreditNoteWarningViewController`) and
 `GiniBankSDK` are exercised but not modified. The example app target
@@ -403,12 +403,16 @@ four manual cases and their reasons, and name the three new classes.
   scenario. `skonto_past.png` needs its own `upload_media` line in the
   script's upload block.
 - `Scripts/Browserstack_README.md`: table row and fixture note.
-- `Scripts/bs_shared.sh` **[added during build]**: the Swift Testing
-  back-deployment libraries are bundled into the runner only when a
-  binary in the runner links them. Xcode 26.2 ships no
-  `lib_TestingInterop.dylib` and its runner does not link it, so the
-  former unconditional copy stopped the packaging step. A library that
-  is linked but missing from the toolchain is still a hard error.
+- `Scripts/bs_shared.sh` **[added during build, reverted after review]**:
+  the Swift Testing back-deployment libraries were bundled into the
+  runner only when a binary in the runner linked them, because the local
+  Xcode 26.2 shipped no `lib_TestingInterop.dylib` and the unconditional
+  copy stopped the packaging step. Reverted after review (PR #1345): the
+  failure came from an outdated local Xcode, not from the script. Xcode
+  26.6 ships all five libraries, so the original unconditional copy
+  works, and a shared script every BrowserStack runner depends on should
+  not change to work around one local setup. `bs_shared.sh` is unchanged
+  by this ticket.
 
 (confidence: LOW — enabling camera injection on a build may affect the
 existing gallery/Files credit note tests; the cx_normal build already
@@ -545,10 +549,11 @@ Answers given at build start (2026-11-23):
 - [x] 6. Update `Scripts/Browserstack_README.md` row and fixture note (R12)
 - [x] 7. Add the credit note scan test and the `GiniCreditNoteScanFlagOnUITests` control, with `credit_note.png` as second injected media (R2b, R2c, R8)
 - [x] 8. Move the camera-scan journey and `attachScreenshot(named:)` into the shared extension
-- [x] 9. Make the Swift Testing library bundling in `Scripts/bs_shared.sh` depend on what the runner links (Xcode 26.2)
+- [x] 9. Make the Swift Testing library bundling in `Scripts/bs_shared.sh` depend on what the runner links (Xcode 26.2) — reverted in step 12
 
 - [x] 10. Replace the injected Skonto image with `skonto_past_camera.png` (page with margins) after the first runs lost the IBAN to cropping
 - [x] 11. Fold `skonto_past_camera.png` into `skonto_past.png` (review feedback: no duplicate asset)
+- [x] 12. Revert step 9 (review feedback: the packaging failure came from an outdated local Xcode; Xcode 26.6 works with the original script)
 
 BrowserStack results (2026-12-04), 18 of 18 tests passed on `iPhone 17`
 (iOS 26.6) and `iPhone 16` (iOS 18.6):
