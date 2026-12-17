@@ -156,6 +156,12 @@ Upload order matters because `uploadLatestPhotoFromGallery()` picks by recency:
 
 ---
 
+## bs_run_smoke_screens.sh — camera injection
+
+`GiniReviewScreenUITests/testAddPageButton` (Xray PP-2885) captures a page on the add-pages camera screen. The build therefore enables camera image injection with `Photopayment_Invoice1.png` in `cameraInjectionMedia`; a capture without an injected image is not a usable invoice page on BrowserStack devices. No other class in the build calls `injectImage`; `GiniErrorScreenUITests` captures without an injected image.
+
+---
+
 ## bs_run_payment_hint.sh — fixtures and device matrix
 
 Fixtures are uploaded as PDFs so BrowserStack surfaces them in Files.app "Custom_Files";

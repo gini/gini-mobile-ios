@@ -6,6 +6,7 @@
 
 import Foundation
 import XCTest
+import BrowserStackTestHelper
 
 
 class GiniReviewScreenUITests: GiniBankSDKExampleUITests {
@@ -152,6 +153,23 @@ class GiniReviewScreenUITests: GiniBankSDKExampleUITests {
         uploadLatestPhotoFromGallery()
     }
 
+    /**
+     Adding pages from the review screen opens the "Scan invoice" camera screen,
+     where both capture and upload add a page to the document.
+
+     Covers Xray PP-2885 (Review Screen - Add more pages):
+     1. Upload an image — the review screen shows it.
+     2. Tap "+" (Add pages) — the camera screen opens with both the capture button
+        and the Files (upload) button.
+     3. Capture a page — back on the review screen, the document has 2 pages.
+     4. Tap "+" again and upload a photo via Files — the document has 3 pages and
+        Process is enabled once every page has been uploaded.
+
+     Pre-condition (BrowserStack, `Scripts/bs_run_smoke_screens.sh`): `test_image.png`
+     is in the gallery, and camera image injection is enabled with
+     `Photopayment_Invoice1.png` in `cameraInjectionMedia` — a capture without an
+     injected image is not a usable invoice page on BrowserStack devices.
+     */
     func testAddPageButton() {
         //Tap Photopayment button
         mainScreen.photoPaymentButton.tap()
@@ -159,13 +177,50 @@ class GiniReviewScreenUITests: GiniBankSDKExampleUITests {
         mainScreen.handleCameraPermission(answer: true)
         //Skip onboarding
         onboadingScreen.skipOnboardingScreens()
+        /// Step 1: upload an image
         accessLatestPhotoFromGallery()
-        //Assert that Proceed button is displayed
-        XCTAssertTrue(reviewScreen.processButton.waitForExistence(timeout: 10))
-        //Tap Add page button
+        XCTAssertTrue(reviewScreen.processButton.waitForExistence(timeout: 10),
+                      "Review screen did not appear after uploading the image.")
+        /// Step 2: tap "+" — the camera screen offers both capture and upload
         reviewScreen.addPageButton.tap()
-        //Assert that Capture button is displayed
-        XCTAssertTrue(captureScreen.captureButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(captureScreen.captureButton.waitForExistence(timeout: 5),
+                      "Capture button not shown after tapping Add pages.")
+        XCTAssertTrue(captureScreen.captureButton.isHittable,
+                      "Capture button is not tappable on the add-pages camera screen.")
+        XCTAssertTrue(captureScreen.filesButton.waitForExistence(timeout: 5),
+                      "Files (upload) button not shown after tapping Add pages.")
+        XCTAssertTrue(captureScreen.filesButton.isHittable,
+                      "Files (upload) button is not tappable on the add-pages camera screen.")
+        /// Capture a page with the injected invoice image
+        injectCameraImage(named: TestFixtures.Camera.ppInvoice)
+        captureScreen.captureButton.tap()
+        XCTAssertTrue(reviewScreen.addPageButton.waitForExistence(timeout: 15),
+                      "Review screen did not reappear after capturing a page.")
+        reviewScreen.assertPageCount(2)
+        /// Upload a page via Files on the add-pages camera screen
+        reviewScreen.addPageButton.tap()
+        XCTAssertTrue(captureScreen.filesButton.waitForExistence(timeout: 5),
+                      "Files (upload) button not shown after tapping Add pages again.")
+        accessLatestPhotoFromGallery()
+        XCTAssertTrue(reviewScreen.addPageButton.waitForExistence(timeout: 15),
+                      "Review screen did not reappear after uploading a page.")
+        reviewScreen.assertPageCount(3)
+        reviewScreen.waitForElementToBecomeEnabled(reviewScreen.processButton, timeout: 30)
+    }
+
+    /**
+     Feeds an image to the device camera through BrowserStack camera injection,
+     so the next capture yields that image.
+     - Parameters:
+       - imageName: File name of an image in the build's `cameraInjectionMedia`.
+     */
+    private func injectCameraImage(named imageName: String) {
+        let injector: InjectorProtocol = InjectorFactory.createInstance()
+        let injected = expectation(description: "camera injection of \(imageName) complete")
+        injector.injectImage(imageName: imageName) { _ in
+            injected.fulfill()
+        }
+        wait(for: [injected], timeout: 30)
     }
 
     func testProcessButton() {
