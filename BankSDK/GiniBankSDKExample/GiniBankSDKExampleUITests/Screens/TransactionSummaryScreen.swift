@@ -99,11 +99,16 @@ class TransactionSummaryScreen {
     func extractionValueIfPresent(named name: String) -> String? {
         let cell = app.cells.containing(.staticText, identifier: name).firstMatch
         if !cell.waitForExistence(timeout: Constants.rowLookupTimeout) {
-            for _ in 0..<Constants.maxScrollSwipes where !cell.exists {
+            var swipes = 0
+            while !cell.exists && swipes < Constants.maxScrollSwipes {
                 app.swipeUp()
+                swipes += 1
             }
-            for _ in 0..<Constants.maxScrollSwipes * 2 where !cell.exists {
+            /// Not below the visible rows — scroll back up past the starting point.
+            swipes = 0
+            while !cell.exists && swipes < Constants.maxScrollSwipes * 2 {
                 app.swipeDown()
+                swipes += 1
             }
         }
         guard cell.exists else { return nil }
@@ -112,10 +117,13 @@ class TransactionSummaryScreen {
         return (field.value as? String) ?? ""
     }
 
+    /**
+     Row lookup limits of `extractionValueIfPresent(named:)`.
+     */
     private enum Constants {
-        /// Wait for a row or its text field before scrolling or giving up.
+        /** Wait for a row or its text field before scrolling or giving up. */
         static let rowLookupTimeout: TimeInterval = 2
-        /// Swipes per direction while searching for an off-screen row.
+        /** Swipes per direction while searching for an off-screen row. */
         static let maxScrollSwipes = 5
     }
 }

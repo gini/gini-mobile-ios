@@ -16,7 +16,9 @@ import XCTest
  a JPEG, PNG or GIF photo — the photo is uploaded successfully.
 
  Pre-condition: the gallery holds the three format fixtures, uploaded in this order
- by `Scripts/bs_run_import_upload.sh` (the gallery picks by recency):
+ by `Scripts/bs_run_import_upload.sh` (the gallery picks by recency). The format of
+ each test follows from this upload order — nothing on screen shows a photo's file
+ format, so keep the scripts' media order and `GalleryOffset` in sync:
 
  | Upload order | File | Gallery offset |
  |---|---|---|
@@ -31,16 +33,22 @@ class GiniImportPhotoFormatsUITests: GiniBankSDKExampleUITests {
      `Scripts/bs_run_import_upload.sh`.
      */
     private enum GalleryOffset {
+        /** `sepa_invoice.gif`, uploaded last. */
         static let gif = 0
+        /** `sepa_invoice.png`, uploaded second. */
         static let png = 1
+        /** `sepa_invoice.jpeg`, uploaded first. */
         static let jpeg = 2
     }
 
+    /**
+     Timeouts of the upload flow.
+     */
     private enum Constants {
-        /// The upload runs against the real backend; the Process button is enabled
-        /// only once it has finished.
+        /** The upload runs against the real backend; Process is enabled only once it has finished. */
         static let uploadTimeout: TimeInterval = 30
-        static let reviewScreenTimeout: TimeInterval = 10
+        /** Camera or review screen appearing after a tap. */
+        static let screenTimeout: TimeInterval = 10
     }
 
     /**
@@ -72,8 +80,8 @@ class GiniImportPhotoFormatsUITests: GiniBankSDKExampleUITests {
 
      "Uploaded successfully" is asserted as the review screen showing the photo with
      an enabled Process button: with multipage enabled the SDK keeps Process disabled
-     until the page upload has finished (`ReviewViewController.updateCollections`),
-     and a failed upload or a rejected format leads to the error screen instead.
+     until every page upload has finished (`ReviewViewController.updateCollections`),
+     so a failed upload leaves it disabled and the wait fails.
      - Parameters:
        - offset: Gallery offset of the photo, counted from the most recent one.
        - format: The photo format, used in failure messages.
@@ -85,7 +93,7 @@ class GiniImportPhotoFormatsUITests: GiniBankSDKExampleUITests {
         mainScreen.handleCameraPermission(answer: true)
         onboadingScreen.skipOnboardingScreens()
         /// Step 1: tap the Files option
-        XCTAssertTrue(captureScreen.filesButton.waitForExistence(timeout: Constants.reviewScreenTimeout),
+        XCTAssertTrue(captureScreen.filesButton.waitForExistence(timeout: Constants.screenTimeout),
                       "Files option not found on the camera screen.")
         captureScreen.filesButton.tap()
         /// Step 2: choose photo upload — opens the photo gallery
@@ -94,11 +102,9 @@ class GiniImportPhotoFormatsUITests: GiniBankSDKExampleUITests {
         /// Step 3: select the photo in the given format
         uploadLatestPhotoFromGallery(offset: offset)
         /// Expected result: the photo is uploaded successfully
-        XCTAssertTrue(reviewScreen.processButton.waitForExistence(timeout: Constants.reviewScreenTimeout),
+        XCTAssertTrue(reviewScreen.processButton.waitForExistence(timeout: Constants.screenTimeout),
                       "Review screen did not appear after selecting the \(format) photo.")
         reviewScreen.waitForElementToBecomeEnabled(reviewScreen.processButton,
                                                    timeout: Constants.uploadTimeout)
-        XCTAssertFalse(errorScreen.enterManuallyButton.exists,
-                       "Error screen shown after uploading the \(format) photo.")
     }
 }

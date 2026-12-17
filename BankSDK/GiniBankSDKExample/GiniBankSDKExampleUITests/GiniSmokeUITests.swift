@@ -39,13 +39,13 @@ class GiniSmokeUITests: GiniBankSDKExampleUITests {
      for this fixture changed — check the BrowserStack screenshot before adjusting.
      */
     private enum SEPAInvoiceExpectedExtractions {
-        /// Printed as "DE75 2012 0700 3100 1244 44"; the extraction has no spaces.
+        /** Printed as "DE75 2012 0700 3100 1244 44"; the extraction has no spaces. */
         static let iban = "DE75201207003100124444"
-        /// "Rechnungsbetrag EUR 105,20" in the Gini amount format `<value>:<currency>`.
+        /** "Rechnungsbetrag EUR 105,20" in the Gini amount format `<value>:<currency>`. */
         static let amountToPay = "105.20:EUR"
-        /// "OTTO GMBH & CO KG" — compared case-insensitively, the legal form may vary.
+        /** "OTTO GMBH & CO KG" — compared case-insensitively, the legal form may vary. */
         static let paymentRecipientFragment = "otto"
-        /// "Verwendungszweck: RF3237872952" — extracted as purpose and/or reference.
+        /** "Verwendungszweck: RF3237872952" — extracted as purpose and/or reference. */
         static let paymentReference = "RF3237872952"
     }
 
