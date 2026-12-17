@@ -20,11 +20,11 @@ import XCTest
    ignored on the camera path.
 
  Real backend, default launch arguments. The camera frame is injected by BrowserStack, so
- the build must enable camera image injection and carry `skonto_past_camera.png` and
+ the build must enable camera image injection and carry `skonto_past.png` and
  `credit_note.png` in `cameraInjectionMedia` (see `Scripts/bs_run_credit_note.sh`).
 
  Preconditions:
- - The Gini backend recognises the Skonto discount on `skonto_past_camera.png`.
+ - The Gini backend recognises the Skonto discount on `skonto_past.png`.
  - The Gini backend classifies the scanned `credit_note.png` as a credit note and the
    backend flag `creditNoteHintEnabled` is on — otherwise the credit note case passes
    without exercising the SDK flag. `GiniCreditNoteScanFlagOnUITests` is the control:

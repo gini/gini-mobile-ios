@@ -79,9 +79,9 @@ Decisions from the clarifying questions are marked **[decided]**.
 
 - **R2 (MUST, happy — PP-2712) [decided: real backend, Skonto scan].**
   Given the app launched with no mock-backend launch arguments, the real
-  backend recognising `skonto_past_camera.png` as a Skonto invoice, and the SDK
+  backend recognising `skonto_past.png` as a Skonto invoice, and the SDK
   "Credit note hint feature" switch turned OFF in Settings, when the user
-  starts photo payment, `skonto_past_camera.png` is injected into the camera,
+  starts photo payment, `skonto_past.png` is injected into the camera,
   the capture button is tapped and "Process" is tapped on the review
   screen, then the Skonto screen appears (`skontoScreen.gotItButton`
   exists); and when "Got it" and then `skontoScreen.proceedButton` are
@@ -152,7 +152,7 @@ Decisions from the clarifying questions are marked **[decided]**.
   `only-testing` lists all eight credit note classes (the five existing
   plus the three new ones), and the request contains
   `"enableCameraImageInjection": "true"` and a `cameraInjectionMedia`
-  array holding the uploaded URLs of `skonto_past_camera.png` and
+  array holding the uploaded URLs of `skonto_past.png` and
   `credit_note.png`. The `credit_note_<version>` scenario in
   `Scripts/bs_run_all.sh` lists the same eight classes and passes the
   same two injection fields.
@@ -333,6 +333,9 @@ issue". See Open questions.)
   edge), which cut off the IBAN and BIC, so the backend returned no IBAN
   and "MUSTER GMBH" (the addressee) as recipient. Rendering the page
   larger without margins did not help; the margins did.
+  After review (PR #1345) the version with margins replaced the original
+  `skonto_past.png`, which nothing else used, and `skonto_past_camera.png`
+  was removed: `TestFixtures.Camera.skontoPast` is now `skonto_past.png`.
 
 ### New: `CreditNote/GiniCreditNoteLandscapeDarkUITests.swift` (R3, R4, R6)
 
@@ -545,6 +548,7 @@ Answers given at build start (2026-11-23):
 - [x] 9. Make the Swift Testing library bundling in `Scripts/bs_shared.sh` depend on what the runner links (Xcode 26.2)
 
 - [x] 10. Replace the injected Skonto image with `skonto_past_camera.png` (page with margins) after the first runs lost the IBAN to cropping
+- [x] 11. Fold `skonto_past_camera.png` into `skonto_past.png` (review feedback: no duplicate asset)
 
 BrowserStack results (2026-12-04), 18 of 18 tests passed on `iPhone 17`
 (iOS 26.6) and `iPhone 16` (iOS 18.6):

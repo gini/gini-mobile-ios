@@ -21,10 +21,10 @@ set -e
 #                     (test: testCreditNoteWarningDialogIsDisplayedViaGallery —
 #                      must be the most recently uploaded gallery media)
 #   skonto_past.pdf — regular invoice used by the flag-off regression test
-#   skonto_past_camera.png — skonto_past.pdf on a white canvas with margins,
-#                     injected into the camera. An image that fills the frame
-#                     (skonto_past.png) is cropped by the capture: the IBAN at the
-#                     bottom of the page is cut off.
+#   skonto_past.png — skonto_past.pdf on a white canvas with margins,
+#                     injected into the camera. The margins are required: an image
+#                     that fills the frame is cropped by the capture and the IBAN at
+#                     the bottom of the page is cut off.
 #                     (test: GiniCreditNoteScanFlagOffUITests/
 #                      testScannedSkontoInvoiceProcessedNormallyWhenSdkFlagOff).
 #                     Goes in cameraInjectionMedia, not uploadMedia — the build
@@ -65,7 +65,7 @@ CREDIT_NOTE_PNG="$SAMPLES_DIR/credit_note.png"  # → Photos gallery
 SKONTO_PAST_FILE="$SAMPLES_DIR/skonto_past.pdf" # → Custom_Files
 TEST_IMAGE_FILE="$SAMPLES_DIR/test_image.pdf"   # → Custom_Files (flag matrix — mock backend, any PDF)
 # Camera injection — must be in cameraInjectionMedia (not uploadMedia)
-SKONTO_PAST_CAMERA_FILE="$SAMPLES_DIR/skonto_past_camera.png"
+SKONTO_PAST_CAMERA_FILE="$SAMPLES_DIR/skonto_past.png"
 CREDIT_NOTE_CAMERA_FILE="$SAMPLES_DIR/credit_note.png"
 
 # ── Test suites ────────────────────────────────────────────────────────────────
@@ -101,7 +101,7 @@ upload_media CREDIT_NOTE_PDF_URL "$CREDIT_NOTE_PDF"  "CreditNotePDF"     "credit
 upload_media CREDIT_NOTE_PNG_URL "$CREDIT_NOTE_PNG"  "CreditNotePNG"     "credit_note.png (Photos gallery)"
 upload_media SKONTO_PAST_URL     "$SKONTO_PAST_FILE" "SkontoPastInvoice" "skonto_past.pdf (regular invoice)"
 upload_media TEST_IMAGE_URL      "$TEST_IMAGE_FILE"  "TestImagePDF"      "test_image.pdf (flag matrix)"
-upload_media SKONTO_PAST_CAMERA_URL "$SKONTO_PAST_CAMERA_FILE" "SkontoPastCameraInjection" "skonto_past_camera.png (camera injection)"
+upload_media SKONTO_PAST_CAMERA_URL "$SKONTO_PAST_CAMERA_FILE" "SkontoPastCameraInjection" "skonto_past.png (camera injection)"
 upload_media CREDIT_NOTE_CAMERA_URL "$CREDIT_NOTE_CAMERA_FILE" "CreditNoteCameraInjection" "credit_note.png (camera injection)"
 
 # ── Upload app & test suite ────────────────────────────────────────────────────
