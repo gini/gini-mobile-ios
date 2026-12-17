@@ -4,18 +4,26 @@ set -e
 # ── Usage ─────────────────────────────────────────────────────────────────────
 # ./bs_run_onboarding.sh
 #
-# Runs the Xray folder "Onboarding Screens" (PP-3410…PP-3414, ticket PP-3884) on
-# BrowserStack as ONE build — the whole GiniOnboardingScreenUITest class:
+# Runs the Xray folder "Onboarding Screens" (PP-3410…PP-3414, ticket PP-3884) and the
+# onboarding cases of PP-4164 on BrowserStack as ONE build — the whole
+# GiniOnboardingScreenUITest class:
 #
-#   testOnboardingGetStartedButton                    — PP-3410 every page, then Get Started
-#   testOnboardingSwipeForwardAndBackThroughAllPages  — PP-3411 swipe back and forth
+#   testOnboardingGetStartedButton                    — PP-3410 every page, then Get Started;
+#                                                       PP-2664 steps 1–7
+#   testOnboardingSwipeForwardAndBackThroughAllPages  — PP-3411 swipe back and forth;
+#                                                       PP-2980, PP-2981, PP-2982, PP-2983 page
+#                                                       title, body text, illustration;
+#                                                       PP-2664 steps 1–7
 #   testOnboardingSkipOnFirstPageOpensCamera          — PP-3412 Skip on the first page
-#   testOnboardingSkipButton                          — PP-3413 Skip on the second page
+#   testOnboardingSkipOnSecondPageOpensCamera         — PP-3413 Skip on the second page
 #   testOnboardingSkipOnThirdPageOpensCamera          — PP-3414 Skip on the third page
+#   testOnboardingFirstLaunchOnlyShowsOnceAcrossRelaunch
+#                                                     — PP-2987 first-launch switch, kill and
+#                                                       relaunch; PP-2664 step 8
 #   testOnboardingSwipeAction, testOnboardingSwipePages, testOnboardingSkipButtonIsTopNavOnly
 #                                                     — come along with the class
 #
-# The full case → test table is in specs/PP-3884-feature.md. The onboarding needs no
+# The full PP-3884 case → test table is in specs/PP-3884-feature.md. The onboarding needs no
 # media files, so nothing is uploaded besides the app and the test suite.
 #
 # BrowserStack credentials can be overridden via environment variables:
