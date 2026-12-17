@@ -22,6 +22,7 @@ set -e
 #   ra_<v>            — Return Assistant
 #   skonto_<v>        — Skonto (past + valid invoices)
 #   credit_note_<v>   — Credit Note warning (real backend + mock-backend matrix)
+#   import_upload_<v> — photo upload formats JPEG/PNG/GIF (GiniImportPhotoFormatsUITests)
 #
 # BrowserStack credentials can be overridden via environment variables:
 #   export BS_USER="your_username"
@@ -80,6 +81,8 @@ upload_media RA_URL               "$SAMPLES_DIR/return_asistant.pdf"            
 upload_media RA_GALLERY_URL       "$SAMPLES_DIR/return_asistant.png"             "ReturnAssistantGallery"  "return_asistant.png (gallery)"
 upload_media CREDIT_NOTE_PDF_URL  "$SAMPLES_DIR/credit_note.pdf"                 "CreditNotePDF"           "credit_note.pdf (Custom_Files)"
 upload_media CREDIT_NOTE_PNG_URL  "$SAMPLES_DIR/credit_note.png"                 "CreditNotePNG"           "credit_note.png (gallery)"
+upload_media SEPA_JPEG_URL        "$SAMPLES_DIR/sepa_invoice.jpeg"               "SepaInvoiceJPEG"         "sepa_invoice.jpeg (gallery)"
+upload_media SEPA_GIF_URL         "$SAMPLES_DIR/sepa_invoice.gif"                "SepaInvoiceGIF"          "sepa_invoice.gif (gallery)"
 
 # ── Upload test suite (once) ───────────────────────────────────────────────────
 # The app IPA is uploaded per scenario instead (see trigger_scenario): the dashboard
@@ -349,6 +352,12 @@ trigger_scenario "credit_note_${RELEASE_VERSION}" '[
   "GiniBankSDKExampleUITests/GiniCreditNoteMockBackendFlagOnUITests",
   "GiniBankSDKExampleUITests/GiniCreditNoteMockBackendFlagOffUITests"
 ]' "[\"$CREDIT_NOTE_PDF_URL\", \"$CREDIT_NOTE_PNG_URL\", \"$SKONTO_PAST_URL\", \"$TEST_IMAGE_PDF_URL\"]"
+
+# Import, Upload and Open With — PP-2967 photo formats. Media order = gallery order
+# (JPEG → PNG → GIF, GIF most recent); see bs_run_import_upload.sh.
+trigger_scenario "import_upload_${RELEASE_VERSION}" '[
+  "GiniBankSDKExampleUITests/GiniImportPhotoFormatsUITests"
+]' "[\"$SEPA_JPEG_URL\", \"$SEPA_PNG_URL\", \"$SEPA_GIF_URL\"]"
 
 # ── Cleanup ────────────────────────────────────────────────────────────────────
 bs_cleanup
