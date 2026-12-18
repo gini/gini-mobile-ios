@@ -7,11 +7,11 @@ set -e
 # Runs the Xray "Import, Upload and Open With" photo-format case on BrowserStack as
 # ONE build — the whole GiniImportPhotoFormatsUITests class:
 #
-#   testGalleryUploadJPEGFormat — PP-2967 with a JPEG photo
-#   testGalleryUploadPNGFormat  — PP-2967 with a PNG photo
-#   testGalleryUploadGIFFormat  — PP-2967 with a GIF photo
+#   testGalleryUploadJPEGFormat — upload a JPEG photo
+#   testGalleryUploadPNGFormat  — upload a PNG photo
+#   testGalleryUploadGIFFormat  — upload a GIF photo
 #
-# PP-2955 (single-page valid invoice upload) is covered by
+# The single-page valid invoice upload case is covered by
 # GiniSmokeUITests/testUploadPDFSEPAInvoiceShowsExtractions and runs in
 # bs_run_smoke_journeys.sh.
 #

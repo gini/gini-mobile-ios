@@ -360,7 +360,7 @@ trigger_scenario "skonto_ra_${RELEASE_VERSION}" '[
   "GiniBankSDKExampleUITests/GiniSkontoReturnAssistantMockBackendUITests"
 ]' "[\"$RA_SKONTO_2028_URL\", \"$TEST_IMAGE_PDF_URL\"]"
 
-# Import, Upload and Open With — PP-2967 photo formats. Media order = gallery order
+# Import, Upload and Open With — photo formats. Media order = gallery order
 # (JPEG → PNG → GIF, GIF most recent); see bs_run_import_upload.sh.
 trigger_scenario "import_upload_${RELEASE_VERSION}" '[
   "GiniBankSDKExampleUITests/GiniImportPhotoFormatsUITests"

@@ -11,7 +11,7 @@ import XCTest
  Photo import through the camera screen's Files option, once per supported photo
  format: JPEG, PNG and GIF.
 
- Covers Xray PP-2967 (Import PDF/Images - Photo upload formats): on the camera
+ Covers the Xray case "Import PDF/Images - Photo upload formats": on the camera
  screen the user taps Files, chooses to upload a photo from the gallery and selects
  a JPEG, PNG or GIF photo — the photo is uploaded successfully.
 
@@ -52,7 +52,7 @@ class GiniImportPhotoFormatsUITests: GiniBankSDKExampleUITests {
     }
 
     /**
-     PP-2967 with a JPEG photo: the photo is uploaded successfully.
+     Photo upload with a JPEG photo: the photo is uploaded successfully.
      */
     func testGalleryUploadJPEGFormat() {
         uploadPhotoFromGalleryAndAssertSuccess(offset: GalleryOffset.jpeg,
@@ -60,7 +60,7 @@ class GiniImportPhotoFormatsUITests: GiniBankSDKExampleUITests {
     }
 
     /**
-     PP-2967 with a PNG photo: the photo is uploaded successfully.
+     Photo upload with a PNG photo: the photo is uploaded successfully.
      */
     func testGalleryUploadPNGFormat() {
         uploadPhotoFromGalleryAndAssertSuccess(offset: GalleryOffset.png,
@@ -68,7 +68,7 @@ class GiniImportPhotoFormatsUITests: GiniBankSDKExampleUITests {
     }
 
     /**
-     PP-2967 with a GIF photo: the photo is uploaded successfully.
+     Photo upload with a GIF photo: the photo is uploaded successfully.
      */
     func testGalleryUploadGIFFormat() {
         uploadPhotoFromGalleryAndAssertSuccess(offset: GalleryOffset.gif,
@@ -76,7 +76,7 @@ class GiniImportPhotoFormatsUITests: GiniBankSDKExampleUITests {
     }
 
     /**
-     Runs the PP-2967 steps for one photo and asserts the upload succeeded.
+     Runs the photo upload steps for one photo and asserts the upload succeeded.
 
      "Uploaded successfully" is asserted as the review screen showing the photo with
      an enabled Process button: with multipage enabled the SDK keeps Process disabled
