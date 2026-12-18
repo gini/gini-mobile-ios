@@ -66,17 +66,17 @@ class GiniCXNoResultsUITests: GiniBankSDKExampleUITests {
         //Assert Transfer Summary Done button is NOT shown
         XCTAssertFalse(transactionSummaryScreen.doneButton.exists,
                        "Transfer Summary should not appear when there are no CX extractions.")
-        //"Enter manually" is shared with the Error screen — prove this is not the Error screen
+        /// "Enter manually" is shared with the Error screen — prove this is not the Error screen
         XCTAssertFalse(errorScreen.errorTitle.exists,
                        "Analysis should complete without an error; expected No-Results, not the Error screen.")
-        //Tap Enter manually
+        /// Tap Enter manually
         noResultsScreen.enterManuallyButton.tap()
-        //The demo app confirms the giniCaptureDidEnterManually callback with an alert
+        /// The demo app confirms the giniCaptureDidEnterManually callback with an alert
         let enterManuallyAlert = app.alerts.firstMatch
         XCTAssertTrue(enterManuallyAlert.waitForExistence(timeout: 5),
                       "The demo app should receive the enter-manually callback.")
         enterManuallyAlert.buttons.firstMatch.tap()
-        //Assert the home screen is shown
+        /// Assert the home screen is shown
         XCTAssertTrue(mainScreen.photoPaymentButton.waitForExistence(timeout: 5),
                       "Enter manually should return the user to the home screen.")
         XCTAssertTrue(mainScreen.photoPaymentButton.isHittable)
@@ -127,7 +127,7 @@ class GiniCXNoResultsUITests: GiniBankSDKExampleUITests {
         //Assert camera capture screen is shown again
         XCTAssertTrue(captureScreen.captureButton.waitForExistence(timeout: 5))
         XCTAssertTrue(captureScreen.captureButton.isHittable)
-        //Upload a valid CX invoice in the same session
+        /// Upload a valid CX invoice in the same session
         captureScreen.filesButton.tap()
         captureScreen.uploadFilesButton.tap()
         mainScreen.tapFileFromBestAvailableSource(fileName: TestFixtures.Files.cxInvoice)
@@ -138,7 +138,7 @@ class GiniCXNoResultsUITests: GiniBankSDKExampleUITests {
         if transactionDocsScreen.onlyForThisTransaction.waitForExistence(timeout: 10) {
             transactionDocsScreen.onlyForThisTransaction.tap()
         }
-        //Assert the Transfer Summary with CX fields and a Done button
+        /// Assert the Transfer Summary with CX fields and a Done button
         XCTAssertTrue(transactionSummaryScreen.doneButton.waitForExistence(timeout: 30),
                       "Transfer Summary should appear after retrying with a valid CX invoice.")
         XCTAssertFalse(errorScreen.errorTitle.exists, "The retry analysis should complete without an error.")

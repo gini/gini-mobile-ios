@@ -102,10 +102,10 @@ class GiniProductTagSettingsUITests: GiniBankSDKExampleUITests {
         //Assert SEPA is now selected
         XCTAssertTrue(sepaSegment.isSelected,
                       "SEPA segment should be selected after switching back from Cross-border.")
-        //Confirm File import = PDF & Images
+        /// Confirm File import = PDF & Images
         settingScreen.assertFileImportEnabled()
         settingScreen.closeButton.tap()
-        //Run a SEPA invoice through the restored SEPA flow
+        /// Run a SEPA invoice through the restored SEPA flow
         uploadDocumentViaFilesAndAwaitAnalysis(fileName: TestFixtures.Files.sepaInvoice)
         if returnAssistantScreen.getStartedButton.waitForExistence(timeout: 15) {
             returnAssistantScreen.getStartedButton.tap()
@@ -116,7 +116,7 @@ class GiniProductTagSettingsUITests: GiniBankSDKExampleUITests {
         }
         let fields = transactionSummaryScreen.collectExtractionFields()
         transactionSummaryScreen.assertSEPAExtractions(in: fields)
-        //Close SDK
+        /// Close SDK
         transactionSummaryScreen.tapDoneButton()
         XCTAssertTrue(mainScreen.photoPaymentButton.waitForExistence(timeout: 5))
     }

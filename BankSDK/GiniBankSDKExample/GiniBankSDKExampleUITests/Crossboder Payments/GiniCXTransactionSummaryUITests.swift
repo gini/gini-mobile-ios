@@ -41,10 +41,10 @@ class GiniCXTransactionSummaryUITests: GiniBankSDKExampleUITests {
     func testCXTransactionSummaryDisplaysExtractions() {
         selectCrossBorderProductTag()
         openSummaryWithGalleryImage()
-        //Fields are keyed by their identifier, which ExtractionResultCell sets from the row
-        //title — so a key proves the row is titled with that raw CX extraction name.
+        /// Fields are keyed by their identifier, which ExtractionResultCell sets from the row
+        /// title — so a key proves the row is titled with that raw CX extraction name.
         let fields = transactionSummaryScreen.collectExtractionFields()
-        //Values filled, all rows editable, no SEPA-only rows
+        /// Values filled, all rows editable, no SEPA-only rows
         transactionSummaryScreen.assertCrossBorderExtractions(in: fields)
         //Close SDK
         transactionSummaryScreen.tapDoneButton()
@@ -66,10 +66,10 @@ class GiniCXTransactionSummaryUITests: GiniBankSDKExampleUITests {
     func testCXTransactionSummaryFieldsAreEditable() {
         selectCrossBorderProductTag()
         openSummaryWithGalleryImage()
-        //Keys are the row titles (see D1); asserts named rows, values and editability
+        /// Keys are the row titles (see D1); asserts named rows, values and editability
         let fields = transactionSummaryScreen.collectExtractionFields()
         transactionSummaryScreen.assertCrossBorderExtractions(in: fields)
-        //Prove a row accepts input, not only that its field is enabled
+        /// Prove a row accepts input, not only that its field is enabled
         let editedCreditorName = "UI Test Creditor"
         transactionSummaryScreen.replaceValue(named: "creditorName", with: editedCreditorName)
         XCTAssertEqual(transactionSummaryScreen.valueField(named: "creditorName").value as? String,
@@ -139,16 +139,16 @@ class GiniCXTransactionSummaryUITests: GiniBankSDKExampleUITests {
      from the UI; the test proves the edited values are in the fields when Done is tapped.
      */
     func testSEPATransactionSummaryRegression() {
-        //Select SEPA product tag explicitly
+        /// Select SEPA product tag explicitly
         mainScreen.configurationButton.tap()
         mainScreen.swipeToElement(element: settingScreen.productTagSegmentedControl, direction: "up")
         settingScreen.selectProductTag(index: 0)
         settingScreen.closeButton.tap()
-        //Import a standard SEPA invoice
+        /// Import a standard SEPA invoice
         openSummaryWithSEPAInvoice()
         let fields = transactionSummaryScreen.collectExtractionFields()
         transactionSummaryScreen.assertSEPAExtractions(in: fields)
-        //Edit IBAN and payment purpose
+        /// Edit IBAN and payment purpose
         let editedIBAN = "DE89 3704 0044 0532 013000"
         let editedPurpose = "Test"
         transactionSummaryScreen.replaceValue(named: "iban", with: editedIBAN)
@@ -159,7 +159,7 @@ class GiniCXTransactionSummaryUITests: GiniBankSDKExampleUITests {
         XCTAssertEqual(transactionSummaryScreen.valueField(named: "paymentPurpose").value as? String,
                        editedPurpose,
                        "paymentPurpose should keep the edited value.")
-        //Tap Done — sends the transfer summary and closes the SDK
+        /// Tap Done — sends the transfer summary and closes the SDK
         transactionSummaryScreen.tapDoneButton()
         XCTAssertTrue(mainScreen.photoPaymentButton.waitForExistence(timeout: 5))
     }
@@ -181,17 +181,17 @@ class GiniCXTransactionSummaryUITests: GiniBankSDKExampleUITests {
      when the invoice yields them, so they are not required here.
      */
     func testSEPADefaultProductTagShowsSEPAExtractions() {
-        //Confirm SEPA is the default product tag, without changing it
+        /// Confirm SEPA is the default product tag, without changing it
         mainScreen.configurationButton.tap()
         mainScreen.swipeToElement(element: settingScreen.productTagSegmentedControl, direction: "up")
         XCTAssertTrue(settingScreen.productTagSegmentedControl.buttons.element(boundBy: 0).isSelected,
                       "SEPA should be the default product tag.")
         settingScreen.closeButton.tap()
-        //Import a standard SEPA invoice
+        /// Import a standard SEPA invoice
         openSummaryWithSEPAInvoice()
         let fields = transactionSummaryScreen.collectExtractionFields()
         transactionSummaryScreen.assertSEPAExtractions(in: fields)
-        //Close SDK
+        /// Close SDK
         transactionSummaryScreen.tapDoneButton()
         XCTAssertTrue(mainScreen.photoPaymentButton.waitForExistence(timeout: 5))
     }

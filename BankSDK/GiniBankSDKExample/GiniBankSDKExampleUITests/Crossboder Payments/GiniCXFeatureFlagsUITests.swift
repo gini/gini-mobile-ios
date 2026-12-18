@@ -89,7 +89,7 @@ class GiniCXFeatureFlagsUITests: GiniBankSDKExampleUITests {
         //Scroll to Product Tag segmented control and select Cross-border
         mainScreen.swipeToElement(element: settingScreen.productTagSegmentedControl, direction: "up")
         settingScreen.selectProductTag(index: 1)
-        //Confirm the Return Assistant switch is ON, so only the product tag can suppress it
+        /// Confirm the Return Assistant switch is ON, so only the product tag can suppress it
         settingScreen.assertSwitchIsOn(settingScreen.returnAssistantSwitch)
         //Close settings
         settingScreen.closeButton.tap()
@@ -121,10 +121,10 @@ class GiniCXFeatureFlagsUITests: GiniBankSDKExampleUITests {
         if transactionDocsScreen.onlyForThisTransaction.waitForExistence(timeout: 10) {
             transactionDocsScreen.onlyForThisTransaction.tap()
         }
-        //Assert the Transfer Summary opens directly with CX fields
+        /// Assert the Transfer Summary opens directly with CX fields
         XCTAssertTrue(transactionSummaryScreen.doneButton.waitForExistence(timeout: 30))
-        //The RA invoice is not a CX invoice, so only "CX rows with values, no SEPA rows" is
-        //required — not the full CX field set a dedicated CX invoice yields.
+        /// The RA invoice is not a CX invoice, so only "CX rows with values, no SEPA rows" is
+        /// required — not the full CX field set a dedicated CX invoice yields.
         let fields = transactionSummaryScreen.collectExtractionFields()
         let filledCrossBorderRows = CXExtractionScreen.allFieldIdentifiers.filter {
             !(fields[$0]?.value ?? "").isEmpty

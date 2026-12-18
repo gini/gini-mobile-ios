@@ -120,7 +120,7 @@ class GiniCaptureFlowUITestsUsingBS: GiniBankSDKExampleUITests {
             transactionDocsScreen.onlyForThisTransaction.tap()
         }
 
-        //Anchor on the Transfer Summary first, then check the error screen is absent.
+        /// Anchor on the Transfer Summary first, then check the error screen is absent.
         XCTAssertTrue(transactionSummaryScreen.doneButton.waitForExistence(timeout: 30),
                       "Transfer Summary should appear for a cross-border PDF.")
         XCTAssertFalse(errorScreen.errorTitle.exists, "The PDF must not be rejected with an error.")
