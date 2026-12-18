@@ -22,6 +22,8 @@ class SettingScreen {
     let paymentScheduleHintSwitch: XCUIElement
     let returnAssistantSwitch: XCUIElement
     let skontoSwitch: XCUIElement
+    /// Segmented control for `fileImportSupportedTypes` (0 = Disabled, 1 = PDF, 2 = PDF & Images).
+    let fileImportSegmentedControl: XCUIElement
     /**
      Row title of the credit note hint feature toggle — the example-app settings UI
      is English-only, so no locale switch is needed. The switch itself carries no
@@ -43,6 +45,7 @@ class SettingScreen {
         paymentScheduleHintSwitch = app.switches[SettingScreenAccessibilityIdentifiers.paymentScheduleHintSwitch.rawValue]
         returnAssistantSwitch = app.switches[SettingScreenAccessibilityIdentifiers.returnAssistantSwitch.rawValue]
         skontoSwitch = app.switches[SettingScreenAccessibilityIdentifiers.skontoSwitch.rawValue]
+        fileImportSegmentedControl = app.segmentedControls[SettingScreenAccessibilityIdentifiers.fileImportSegmentedControl.rawValue]
     }
     
     public func tapFlashToggleSwitch(){
@@ -123,15 +126,20 @@ class SettingScreen {
     }
 
     /**
-     Selects a segment of the Product Tag control and closes Settings.
+     Selects a segment of the Product Tag control and asserts it is selected.
+     Fails the test when the segment cannot be reached, so a product tag that was never
+     set cannot silently run the wrong extraction pipeline.
      - Parameters:
        - index: 0 = SEPA, 1 = Cross-border, 2 = Auto-detect
      */
     public func selectProductTag(index: Int) {
         let segment = productTagSegmentedControl.buttons.element(boundBy: index)
-        if segment.isHittable {
+        XCTAssertTrue(segment.waitForExistence(timeout: 5),
+                      "Product Tag segment \(index) not found in Settings.")
+        if !segment.isSelected {
             segment.tap()
         }
+        XCTAssertTrue(segment.isSelected, "Product Tag segment \(index) should be selected.")
     }
 
     /**
@@ -163,5 +171,67 @@ class SettingScreen {
         if currentlyOn != on {
             switchElement.tap()
         }
+    }
+
+    /**
+     Index of the "PDF & Images" segment in the File import control
+     (0 = Disabled, 1 = PDF, 2 = PDF & Images).
+     */
+    static let fileImportPDFAndImagesIndex = 2
+
+    /**
+     Index of the "PDF" segment in the File import control.
+     */
+    static let fileImportPDFIndex = 1
+
+    /**
+     Scrolls to the File import control in the Feature Toggles section and asserts that
+     PDF import is enabled.
+     - Parameters:
+       - allowedIndices: Segments that satisfy the case; defaults to "PDF & Images" only.
+     */
+    public func assertFileImportEnabled(allowedIndices: [Int] = [SettingScreen.fileImportPDFAndImagesIndex],
+                                        file: StaticString = #filePath,
+                                        line: UInt = #line) {
+        var attempts = 0
+        while !(fileImportSegmentedControl.exists && fileImportSegmentedControl.isHittable) && attempts < 6 {
+            app.swipeUp()
+            attempts += 1
+        }
+        XCTAssertTrue(fileImportSegmentedControl.waitForExistence(timeout: 5),
+                      "File import control not found in Settings.",
+                      file: file,
+                      line: line)
+        let selected = allowedIndices.contains {
+            fileImportSegmentedControl.buttons.element(boundBy: $0).isSelected
+        }
+        XCTAssertTrue(selected,
+                      "File import should have one of the segments \(allowedIndices) selected.",
+                      file: file,
+                      line: line)
+    }
+
+    /**
+     Scrolls a switch into view and asserts it is on, without changing it.
+     - Parameters:
+       - switchElement: The switch to check.
+     */
+    public func assertSwitchIsOn(_ switchElement: XCUIElement,
+                                 file: StaticString = #filePath,
+                                 line: UInt = #line) {
+        var attempts = 0
+        while !(switchElement.exists && switchElement.isHittable) && attempts < 6 {
+            app.swipeUp()
+            attempts += 1
+        }
+        XCTAssertTrue(switchElement.waitForExistence(timeout: 5),
+                      "Switch \(switchElement) not found in Settings.",
+                      file: file,
+                      line: line)
+        XCTAssertEqual(switchElement.value as? String,
+                       "1",
+                       "Switch \(switchElement) should be on.",
+                       file: file,
+                       line: line)
     }
 }

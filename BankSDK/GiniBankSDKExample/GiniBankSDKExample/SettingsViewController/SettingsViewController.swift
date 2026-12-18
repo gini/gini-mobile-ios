@@ -143,9 +143,15 @@ extension SettingsViewController: UITableViewDataSource {
     private func cell(for optionModel: SegmentedOptionModelProtocol, at indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell() as SegmentedOptionTableViewCell
         cell.indexPath = indexPath
-        let identifier: String? = optionModel is ProductTagSegmentedOptionModel
-            ? SettingScreenAccessibilityIdentifiers.productTagSegmentedControl.rawValue
-            : nil
+        let identifier: String?
+        switch optionModel {
+        case is ProductTagSegmentedOptionModel:
+            identifier = SettingScreenAccessibilityIdentifiers.productTagSegmentedControl.rawValue
+        case is FileImportSegmentedOptionModel:
+            identifier = SettingScreenAccessibilityIdentifiers.fileImportSegmentedControl.rawValue
+        default:
+            identifier = nil
+        }
         let model = SegmentedOptionCellModel(title: optionModel.title,
                                              items: optionModel.items,
                                              selectedIndex: optionModel.selectedIndex,
