@@ -157,7 +157,7 @@ class GiniReviewScreenUITests: GiniBankSDKExampleUITests {
      Adding pages from the review screen opens the "Scan invoice" camera screen,
      where both capture and upload add a page to the document.
 
-     Covers Xray PP-2885 (Review Screen - Add more pages):
+     Covers the Xray case "Review Screen - Add more pages":
      1. Upload an image — the review screen shows it.
      2. Tap "+" (Add pages) — the camera screen opens with both the capture button
         and the Files (upload) button.

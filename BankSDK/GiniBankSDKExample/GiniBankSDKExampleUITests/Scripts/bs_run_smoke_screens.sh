@@ -12,7 +12,7 @@ set -e
 #   GiniCameraAccessScreenUITests   — Camera permission flow
 #   GiniReviewScreenUITests         — Review screen (requires test_image.pdf in Custom_Files)
 #
-# Camera image injection is enabled for testAddPageButton (Xray PP-2885), which
+# Camera image injection is enabled for testAddPageButton, which
 # captures a page on the add-pages camera screen: Photopayment_Invoice1.png goes in
 # cameraInjectionMedia (not uploadMedia). No other class in this build calls
 # injectImage; GiniErrorScreenUITests captures without an injected image.
