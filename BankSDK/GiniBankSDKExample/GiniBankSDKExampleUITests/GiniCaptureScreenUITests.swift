@@ -86,31 +86,31 @@ class GiniCaptureScreenUITests: GiniBankSDKExampleUITests {
      */
     func testFlashButton() {
 
-        //Turn on the "Display flash button" setting
+        /// Turn on the "Display flash button" setting
         mainScreen.configurationButton.tap()
         settingScreen.setSwitch(settingScreen.flashToggleSwitch, enabled: true)
         settingScreen.closeButton.tap()
-        //Tap Photopayment button
+        /// Tap Photopayment button
         mainScreen.photoPaymentButton.tap()
-        //Handle Camera access pop up
+        /// Handle Camera access pop up
         mainScreen.handleCameraPermission(answer: true)
-        //Skip onboarding
+        /// Skip onboarding
         onboadingScreen.skipOnboardingScreens()
-        //Assert the flash button is visible on the camera screen (default state Off)
+        /// Assert the flash button is visible on the camera screen (default state Off)
         XCTAssertTrue(captureScreen.flashOFFButton.waitForExistence(timeout: 10),
                       "Flash button is not displayed on the camera screen")
         XCTAssertTrue(captureScreen.flashOFFButton.isHittable,
                       "Flash button is displayed but not hittable")
-        //Tap Flash Off button
+        /// Tap Flash Off button
         captureScreen.flashOFFButton.tap()
-        //Assert the flash switched to On
+        /// Assert the flash switched to On
         XCTAssertTrue(captureScreen.flashOFFButton.waitForNonExistence(timeout: 5),
                       "Flash button still shows Off after tapping it")
         XCTAssertTrue(captureScreen.flashONButton.waitForExistence(timeout: 5),
                       "Flash button does not show On after tapping it")
-        //Tap Flash On button
+        /// Tap Flash On button
         captureScreen.flashONButton.tap()
-        //Assert the flash switched back to Off
+        /// Assert the flash switched back to Off
         XCTAssertTrue(captureScreen.flashONButton.waitForNonExistence(timeout: 5),
                       "Flash button still shows On after tapping it")
         XCTAssertTrue(captureScreen.flashOFFButton.waitForExistence(timeout: 5),

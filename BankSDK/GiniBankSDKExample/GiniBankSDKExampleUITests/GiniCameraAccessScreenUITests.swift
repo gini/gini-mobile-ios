@@ -23,33 +23,33 @@ class GiniCameraAccessScreenUITests: GiniBankSDKExampleUITests {
      */
     func testCameraAccessScreenBackButton() throws {
 
-        //Reset Camera Access
+        /// Reset Camera Access
         app.terminate()
         app.resetAuthorizationStatus(for: .camera)
         app.launch()
-        //Tap Photopaymen button
+        /// Tap Photopaymen button
         mainScreen.photoPaymentButton.tap()
-        //Assert the camera permission dialog appears and deny it
+        /// Assert the camera permission dialog appears and deny it
         mainScreen.answerCameraPermissionDialog(allow: false)
-        //Skip onboarding
+        /// Skip onboarding
         onboadingScreen.skipOnboardingScreens()
-        //Assert the camera access screen is shown instead of the camera
+        /// Assert the camera access screen is shown instead of the camera
         XCTAssertTrue(cameraAccessScreen.giveAccessButton.firstMatch.waitForExistence(timeout: 10),
                       "Camera access screen is not displayed after denying the camera permission")
-        //Assert the user cannot continue: no capture, flash or Files button
+        /// Assert the user cannot continue: no capture, flash or Files button
         XCTAssertFalse(captureScreen.captureButton.exists,
                        "Capture button is available although the camera permission was denied")
         XCTAssertFalse(captureScreen.flashOFFButton.exists,
                        "Flash button is available although the camera permission was denied")
         XCTAssertFalse(captureScreen.filesButton.exists,
                        "Files button is available although the camera permission was denied")
-        //Tap Cancel button
+        /// Tap Cancel button
         cameraAccessScreen.cancelButtonNavigation.tap()
-        //Assert that Photopayment button is displayed
+        /// Assert that Photopayment button is displayed
         XCTAssertTrue(mainScreen.photoPaymentButton.waitForExistence(timeout: 5),
                       "Main screen is not displayed after cancelling the camera access screen")
         XCTAssertTrue(mainScreen.photoPaymentButton.isHittable)
-        //Reset Camera Access
+        /// Reset Camera Access
         app.resetAuthorizationStatus(for: .camera)
     }
     
@@ -81,24 +81,24 @@ class GiniCameraAccessScreenUITests: GiniBankSDKExampleUITests {
      */
     func testCameraAccessScreenGiveAccessButton() throws {
 
-        //Reset Camera Access
+        /// Reset Camera Access
         app.terminate()
         app.resetAuthorizationStatus(for: .camera)
         app.launch()
-        //Tap Photopaymen button
+        /// Tap Photopaymen button
         mainScreen.photoPaymentButton.tap()
-        //Assert the camera permission dialog appears and deny it
+        /// Assert the camera permission dialog appears and deny it
         mainScreen.answerCameraPermissionDialog(allow: false)
-        //Skip onboarding
+        /// Skip onboarding
         onboadingScreen.skipOnboardingScreens()
-        //Tap Give access button
+        /// Tap Give access button
         cameraAccessScreen.giveAccessButton.firstMatch.tap()
-        //Assert that Settings is opened (foreground) — avoid depending on Settings' internal layout,
-        //which varies between iOS versions.
+        /// Assert that Settings is opened (foreground) — avoid depending on Settings' internal layout,
+        /// which varies between iOS versions.
         let settingsApp = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
         XCTAssertTrue(settingsApp.wait(for: .runningForeground, timeout: 5),
                       "Settings.app did not open after tapping Give access")
-        //Reset Camera Access
+        /// Reset Camera Access
         app.resetAuthorizationStatus(for: .camera)
     }
 }
