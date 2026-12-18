@@ -47,6 +47,8 @@ Single shared source of truth for the repo's non-negotiable standards. Reference
 ## Documentation
 
 - `/** ... */` for declarations, `///` for inline body comments — see `AGENTS.md` › Swift Documentation and Comment Style.
+- **Short, concise, clear.** One summary sentence that stands on its own; add a second sentence only for a constraint, side effect, or default the reader cannot see from the signature. Declaration docs rarely exceed three lines plus `- Parameters:`/`- Returns:`. No history, no narrative ("was added because…", "previously…").
+- **No ticket IDs in code comments or docs** (`PP-1234`, `IPC-42`, Jira links). Tickets belong in the commit message and PR; code documents behavior, not provenance. The `.bug(...)` test trait is the one allowed place for a ticket reference.
 
 ## Accessibility
 
@@ -57,5 +59,7 @@ Single shared source of truth for the repo's non-negotiable standards. Reference
 - New tests use **Swift Testing** (`@Suite`, `@Test`, `#expect`); XCTest only for XCUITest and Objective-C suites.
 - Mocks = manual protocol conformances; test data = JSON fixtures in `Tests/Resources/`.
 - All ViewModels and Services must have unit tests; coverage is weakest on ViewControllers and Coordinators — push for those.
+- **Coverage target: at least 80% line coverage per new or changed type** (ViewModel, Service, Coordinator, model, utility). Pure UIKit/SwiftUI layout code is exempt, but its ViewModel is not. Measure with `xcodebuild test -enableCodeCoverage YES` and `xcrun xccov view --report` on the touched types; report the number in the PR when it is below target and say why.
+- **Meaningful tests only.** Every test asserts observable behavior — state after an action, emitted events, delegate calls, errors thrown. Must cover the happy path, each error path, and boundary inputs (empty, nil, max). Do not write tests that only exercise lines to raise the number: no asserting a value equals itself, no testing that a stored property returns what was set, no mirroring the implementation in the test. One behavior per test, named for that behavior.
 - **Integration tests** (hitting the real Gini API) require `TEST_CLIENT_ID`/`TEST_CLIENT_SECRET` environment variables; they should skip cleanly (conditional `.enabled(if:)`) when credentials are absent.
 - Invoke `testing-specialist` for **all new or changed code**, not only when tests are explicitly requested.

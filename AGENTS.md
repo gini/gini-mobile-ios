@@ -99,6 +99,8 @@ Always write and rewrite Swift documentation and comments to match this exact ho
 6. Keep wording concise, neutral, and Apple-style.
 7. Prefer present tense and describe what the symbol does, not what the developer was doing.
 8. Use backticks for code identifiers, enum cases, types, and literal values such as `true`, `false`, and `nil`.
+9. Keep it short: one summary sentence, plus at most one more for a constraint, side effect, or default the signature does not show. Declaration docs rarely exceed three lines before `- Parameters:` / `- Returns:`.
+10. Never reference ticket IDs (`PP-1234`, `IPC-42`), Jira links, or change history in code comments or declaration docs. Tickets belong in the commit message and PR description. The only exception is the `.bug(...)` trait on a test.
 
 ---
 
@@ -162,6 +164,8 @@ Always write and rewrite Swift documentation and comments to match this exact ho
 - For methods, start with an active verb: "Sets", "Updates", "Returns", "Configures", or "Retrieves".
 - For protocols, explain the capability the protocol provides; when useful, add a `- Note:` and `## Topics` groupings.
 - Preserve valid markdown links when they add value.
+- Describe the current behavior only. Drop "was added for", "previously", "as of version", and ticket references — git history carries that.
+- If a sentence does not change how the reader uses the symbol, delete it.
 
 ### Rewrite Workflow
 
@@ -172,7 +176,8 @@ Always write and rewrite Swift documentation and comments to match this exact ho
 5. For declarations with multiple parameters, use `- Parameters:`.
 6. For a single return value, use `- Returns:`.
 7. Remove redundant, vague, or conversational phrasing.
-8. Keep the original meaning unless the user explicitly asks for content changes.
+8. Remove ticket IDs, Jira links, and change-history narrative.
+9. Keep the original meaning unless the user explicitly asks for content changes.
 
 ---
 

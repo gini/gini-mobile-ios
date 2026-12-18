@@ -167,6 +167,11 @@ Keep explanations concise — 2–3 sentences per option. For very simple tasks 
 ## Testing
 
  - New tests MUST use Swift Testing (@Suite, @Test, #expect). Mocks are manual protocol conformances (no third-party framework). Test data comes from JSON fixtures in Tests/Resources/. All ViewModels and Services must have unit tests. Current coverage is weakest on ViewControllers and Coordinators.
+ - Every new or changed type reaches at least 80% line coverage with meaningful tests (behavior, happy + error + boundary paths), never line-chasing tests. Details in `.claude/rules/mandatory-rules.md` › Testing.
+
+## Documentation
+
+ - Short, concise, clear: one summary sentence, a second only for a non-obvious constraint. No ticket IDs or Jira links in code comments or docs; those live in commits and PRs. Style in `AGENTS.md` › Swift Documentation and Comment Style.
 
 ## Localization
 
