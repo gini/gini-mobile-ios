@@ -335,7 +335,7 @@ class MainScreen {
 
      Unlike `handleCameraPermission(answer:)`, which taps only if the dialog happens to
      exist, a missing dialog fails the test here. Use it in tests that cover the
-     permission dialog itself (Xray PP-2950, PP-2951).
+     permission dialog itself.
 
      The dialog is owned by SpringBoard, so it carries no app accessibility identifiers;
      its buttons are matched by their system titles. "Don't Allow" uses U+2019 before

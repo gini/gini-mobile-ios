@@ -77,9 +77,8 @@ class GiniCaptureScreenUITests: GiniBankSDKExampleUITests {
     }
     
     /**
-     Covers Xray PP-2942 (Flash On/Off - Config - Flash default setting on): with the
-     "Display flash button" setting (`flashToggleEnabled`) turned on, the flash button is
-     visible on the camera screen and toggles between Off and On.
+     Checks that, with the "Display flash button" setting (`flashToggleEnabled`) turned on,
+     the flash button is visible on the camera screen and toggles between Off and On.
 
      The setting is turned on explicitly instead of relying on the example app's default.
      The settings row is only shown on devices that have a flash.

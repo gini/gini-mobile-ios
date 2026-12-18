@@ -11,10 +11,10 @@ import XCTest
 class GiniCameraAccessScreenUITests: GiniBankSDKExampleUITests {
 
     /**
-     Covers Xray PP-2951 (Photo Payment Scan - Camera permission - Denied): starting a
-     scan without camera permission shows the permission dialog; after denying it the
-     user cannot continue — the camera access screen is shown and the capture, flash and
-     Files buttons are gone — and Cancel leads back to the main screen.
+     Checks that starting a scan without camera permission shows the permission dialog,
+     and that after denying it the user cannot continue — the camera access screen is
+     shown and the capture, flash and Files buttons are gone — and Cancel leads back to
+     the main screen.
 
      The capture/flash/Files queries are the same ones other tests wait on positively
      (`GiniErrorScreenUITests`, `GiniCaptureScreenUITests.testFlashButton`), so their
@@ -74,10 +74,10 @@ class GiniCameraAccessScreenUITests: GiniBankSDKExampleUITests {
     }
     
     /**
-     Covers Xray PP-2950 (Photo Payment Scan - Camera permission - Permission dialogue):
-     starting a scan with no camera permission granted shows the system dialog asking
-     for camera access. The test fails if the dialog does not appear, then denies it and
-     checks that "Give access" on the camera access screen opens the Settings app.
+     Checks that starting a scan with no camera permission granted shows the system
+     dialog asking for camera access. The test fails if the dialog does not appear, then
+     denies it and checks that "Give access" on the camera access screen opens the
+     Settings app.
      */
     func testCameraAccessScreenGiveAccessButton() throws {
 
