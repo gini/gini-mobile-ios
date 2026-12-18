@@ -306,7 +306,8 @@ trigger_scenario "smoke_screens_${RELEASE_VERSION}" '[
   "GiniBankSDKExampleUITests/GiniCaptureScreenUITests",
   "GiniBankSDKExampleUITests/GiniCameraAccessScreenUITests",
   "GiniBankSDKExampleUITests/GiniReviewScreenUITests"
-]' "[\"$TEST_IMAGE_PNG_URL\", \"$TEST_IMAGE_PDF_URL\"]"
+]' "[\"$TEST_IMAGE_PNG_URL\", \"$TEST_IMAGE_PDF_URL\"]" \
+   "\"enableCameraImageInjection\": \"true\", \"cameraInjectionMedia\": [\"$PP_CAMERA_URL\"],"
 
 # Xray "Onboarding Screens" folder (PP-3884) — no media; the whole class, see
 # bs_run_onboarding.sh. testOnboardingGetStartedButton also runs in smoke_journeys.

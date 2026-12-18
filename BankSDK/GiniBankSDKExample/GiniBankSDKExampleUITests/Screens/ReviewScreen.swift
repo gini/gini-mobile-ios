@@ -16,9 +16,12 @@ class ReviewScreen {
     let processButton: XCUIElement
     let deleteButton: XCUIElement
     let addPageButton: XCUIElement
+    /** Page control under the page carousel; the SDK hides it while the document has one page. */
+    let pageIndicator: XCUIElement
 
     init(app: XCUIApplication, locale: String) {
         self.app = app
+        pageIndicator = app.pageIndicators.firstMatch
         
         switch locale {
         case "en":
@@ -48,4 +51,25 @@ class ReviewScreen {
         }
     }
 
+    /**
+     Waits until the review screen shows the given number of pages.
+
+     Reads the page control's accessibility value ("page 1 of 2", "Seite 1 von 2"),
+     which ends with the total page count in every language — so the check needs no
+     localised string. The page control only exists from two pages on.
+     - Parameters:
+       - expectedCount: The total number of pages, at least 2.
+       - timeout: Seconds to wait for the page control to report that count.
+     */
+    func assertPageCount(_ expectedCount: Int,
+                         timeout: TimeInterval = 10) {
+        let predicate = NSPredicate(format: "value ENDSWITH %@",
+                                    " \(expectedCount)")
+        let expectation = XCTNSPredicateExpectation(predicate: predicate,
+                                                    object: pageIndicator)
+        let result = XCTWaiter().wait(for: [expectation], timeout: timeout)
+        XCTAssertEqual(result,
+                       .completed,
+                       "Review screen should show \(expectedCount) pages; page control value is '\(pageIndicator.value ?? "none")'.")
+    }
 }

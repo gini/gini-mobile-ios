@@ -12,6 +12,11 @@ set -e
 #   GiniCameraAccessScreenUITests   — Camera permission flow
 #   GiniReviewScreenUITests         — Review screen (requires test_image.pdf in Custom_Files)
 #
+# Camera image injection is enabled for testAddPageButton, which
+# captures a page on the add-pages camera screen: Photopayment_Invoice1.png goes in
+# cameraInjectionMedia (not uploadMedia). No other class in this build calls
+# injectImage; GiniErrorScreenUITests captures without an injected image.
+#
 # The journey smoke tests live in bs_run_smoke_journeys.sh — run both for the
 # full smoke suite (sequentially: with 2 parallel licenses and the default
 # 2-device pair, both together would exceed the license budget and queued
@@ -45,6 +50,7 @@ fi
 # ── Media files ────────────────────────────────────────────────────────────────
 TEST_IMAGE_PNG_FILE="$SAMPLES_DIR/test_image.png" # → Photos gallery (GiniReviewScreenUITests gallery test)
 TEST_IMAGE_PDF_FILE="$SAMPLES_DIR/test_image.pdf" # → Custom_Files (Review screen file import)
+PP_CAMERA_FILE="$SAMPLES_DIR/Photopayment_Invoice1.png" # → camera injection (Review add-pages capture)
 
 # ── Test selection ─────────────────────────────────────────────────────────────
 ONLY_TESTING='[
@@ -66,8 +72,9 @@ bs_build
 
 # ── Upload media ───────────────────────────────────────────────────────────────
 echo "Uploading media files..."
-upload_media TEST_IMAGE_PNG_URL "$TEST_IMAGE_PNG_FILE" "TestImage"    "test_image.png (Photos gallery)"
-upload_media TEST_IMAGE_PDF_URL "$TEST_IMAGE_PDF_FILE" "TestImagePDF" "test_image.pdf (Custom_Files)"
+upload_media TEST_IMAGE_PNG_URL "$TEST_IMAGE_PNG_FILE" "TestImage"         "test_image.png (Photos gallery)"
+upload_media TEST_IMAGE_PDF_URL "$TEST_IMAGE_PDF_FILE" "TestImagePDF"      "test_image.pdf (Custom_Files)"
+upload_media PP_CAMERA_URL      "$PP_CAMERA_FILE"      "PPCameraInjection" "Photopayment_Invoice1.png (camera injection)"
 
 # ── Upload app & test suite ────────────────────────────────────────────────────
 echo "Uploading app and test suite..."
@@ -95,6 +102,8 @@ BUILD_RESPONSE=$(bs_curl -u "$BS_USER:$BS_KEY" \
     \"singleRunnerInvocation\": \"$SINGLE_RUNNER\",
     $LANGUAGE_FIELD
     \"uploadMedia\": [\"$TEST_IMAGE_PNG_URL\", \"$TEST_IMAGE_PDF_URL\"],
+    \"enableCameraImageInjection\": \"true\",
+    \"cameraInjectionMedia\": [\"$PP_CAMERA_URL\"],
     \"resignApp\": \"true\"
   }")
 echo "Build response: $BUILD_RESPONSE"

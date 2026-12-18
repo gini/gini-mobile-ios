@@ -21,7 +21,7 @@ The original monolithic script has been split into scenario-focused scripts that
 | `bs_run_ingredient_brand.sh` | `IngredientBrandFlowUITests` — Analysis-screen Powered-by-Gini badge + branded loading indicator flag matrix (mock backend) | `test_image.pdf` |
 | `bs_run_fraud.sh` | `GiniFraudWarningFlowUITests` — IBAN mismatch, country mismatch, combined warning; Cancel / Proceed anyway; IBAN selection sheet; flag-off regression | `fraud_qr_iban_mismatch.pdf`, `fraud_country_mismatch.pdf`, `fraud_combined_mismatch.pdf` |
 | `bs_run_smoke_journeys.sh` | curated journey smoke methods: onboarding walk, `GiniSmokeUITests` (SEPA PDF/picture extractions, No-Results), RA full flow + edit name, Skonto flow + toggle | `sepa_invoice.pdf`, `sepa_invoice.png`, `no_results_invoice.pdf`, `return_asistant.pdf`, `skonto_past.pdf` |
-| `bs_run_smoke_screens.sh` | per-screen smoke checks: `GiniMainScreenUITests`, `GiniErrorScreenUITests`, `GiniCaptureScreenUITests`, `GiniCameraAccessScreenUITests`, `GiniReviewScreenUITests` | `test_image.png`, `test_image.pdf` |
+| `bs_run_smoke_screens.sh` | per-screen smoke checks: `GiniMainScreenUITests`, `GiniErrorScreenUITests`, `GiniCaptureScreenUITests`, `GiniCameraAccessScreenUITests`, `GiniReviewScreenUITests` | `test_image.png`, `test_image.pdf`; camera injection: `Photopayment_Invoice1.png` |
 | `bs_run_onboarding.sh` | `GiniOnboardingScreenUITest` — the Xray "Onboarding Screens" folder (PP-3410…PP-3414): page walk, swipe back and forth, Skip on pages 1–3 | — (none) |
 | `bs_run_all.sh` | every scenario above — builds/uploads once, triggers one build per scenario, named `<scenario>_<release>` (e.g. `smoke_journeys_4.5.0`, version taken from `BS_PROJECT`) | all media files |
 | `bs_shared.sh` | — shared library, sourced by all `bs_run_*.sh` scripts | — |
@@ -167,6 +167,12 @@ Upload order matters because `uploadLatestPhotoFromGallery()` picks by recency:
 |---|---|---|---|
 | 1st | `multi_page_invoice_CX_page1.png` | Second-to-last | `uploadLatestPhotoFromGallery(offset: 1)` |
 | 2nd | `multi_page_invoice_CX_page2.png` | Last (most recent) | `uploadLatestPhotoFromGallery(offset: 0)` |
+
+---
+
+## bs_run_smoke_screens.sh — camera injection
+
+`GiniReviewScreenUITests/testAddPageButton` captures a page on the add-pages camera screen. The build therefore enables camera image injection with `Photopayment_Invoice1.png` in `cameraInjectionMedia`; a capture without an injected image is not a usable invoice page on BrowserStack devices. No other class in the build calls `injectImage`; `GiniErrorScreenUITests` captures without an injected image.
 
 ---
 
