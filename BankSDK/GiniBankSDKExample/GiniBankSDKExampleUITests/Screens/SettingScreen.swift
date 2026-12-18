@@ -22,7 +22,9 @@ class SettingScreen {
     let paymentScheduleHintSwitch: XCUIElement
     let returnAssistantSwitch: XCUIElement
     let skontoSwitch: XCUIElement
-    /// Segmented control for `fileImportSupportedTypes` (0 = Disabled, 1 = PDF, 2 = PDF & Images).
+    /**
+     Segmented control for `fileImportSupportedTypes` (0 = Disabled, 1 = PDF, 2 = PDF & Images).
+     */
     let fileImportSegmentedControl: XCUIElement
     /**
      Row title of the credit note hint feature toggle — the example-app settings UI

@@ -94,9 +94,13 @@ class TransactionSummaryScreen {
      Snapshot of one extraction row's editable value field.
      */
     struct ExtractionField {
-        /// The text currently shown in the row's value text field.
+        /**
+         The text currently shown in the row's value text field.
+         */
         let value: String
-        /// Whether the value text field accepts input (`ExtractionResultCell.isEditable`).
+        /**
+         Indicates whether the value text field accepts input (`ExtractionResultCell.isEditable`).
+         */
         let isEnabled: Bool
     }
 
