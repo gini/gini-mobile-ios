@@ -13,3 +13,4 @@
 "alternative.text" = "or use";
 "transaction.list.button.title" = "Transaction list";
 "gini.bank.example.alert.ok" = "OK";
+"iban.textfield.camera.button.accessibility.label" = "Scan IBAN with camera";

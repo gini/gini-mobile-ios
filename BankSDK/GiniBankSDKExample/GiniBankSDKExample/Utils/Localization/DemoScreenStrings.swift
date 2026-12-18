@@ -15,6 +15,7 @@ enum DemoScreenStrings: Localized {
     case alternativeText
     case transactionListButtonTitle
     case alertOk
+    case ibanCameraButtonAccessibilityLabel
 }
 
 extension DemoScreenStrings {
@@ -36,6 +37,8 @@ extension DemoScreenStrings {
                 return "transaction.list.button.title"
             case .alertOk:
                 return "gini.bank.example.alert.ok"
+            case .ibanCameraButtonAccessibilityLabel:
+                return "iban.textfield.camera.button.accessibility.label"
         }
     }
 }

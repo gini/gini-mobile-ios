@@ -134,7 +134,12 @@ final class DemoViewController: UIViewController {
             let iconTapGesture = UITapGestureRecognizer(target: self, action: #selector(ibanCameraIconTapped))
             ibanTextField.rightView?.addGestureRecognizer(iconTapGesture)
             ibanTextField.accessibilityIdentifier = MainScreenAccessibilityIdentifiers.ibanTextField.rawValue
-            cameraIcon.accessibilityIdentifier = MainScreenAccessibilityIdentifiers.cameraIconButton.rawValue
+            /// The tappable camera icon is the right view, not the `UIImageView`: expose the view as
+            /// a button so VoiceOver can reach it and UI tests can find it by its identifier.
+            mainView.isAccessibilityElement = true
+            mainView.accessibilityTraits = .button
+            mainView.accessibilityLabel = DemoScreenStrings.ibanCameraButtonAccessibilityLabel.localized
+            mainView.accessibilityIdentifier = MainScreenAccessibilityIdentifiers.cameraIconButton.rawValue
 
             UITextField.appearance().tintColor = ColorPalette.giniBlue
         }
