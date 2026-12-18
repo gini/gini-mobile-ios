@@ -31,7 +31,7 @@ class GiniCXNoResultsUITests: GiniBankSDKExampleUITests {
      Uploads a document without cross-border payment data and leaves the No-Results
      screen through "Enter manually".
 
-     Covers Xray PP-2509 (tapping Enter manually from the No-Results screen):
+     Covers the Xray case "tapping Enter manually from the No-Results screen":
      - Analysis completes without an error screen.
      - The No-Results screen is shown instead of the Transfer Summary. The Error screen
        shares the "Enter manually" button, so the test also asserts the Error title is absent.
@@ -88,7 +88,7 @@ class GiniCXNoResultsUITests: GiniBankSDKExampleUITests {
      Goes back to the camera from the No-Results screen and completes a full CX flow with
      a valid cross-border document in the same session.
 
-     Covers Xray PP-2409 (full scan-to-summary flow after returning from No-Results):
+     Covers the Xray case "full scan-to-summary flow after returning from No-Results":
      - A document without CX payment data is analysed without an error screen.
      - The No-Results screen is shown instead of the Transfer Summary.
      - Back on the camera, a valid CX invoice is analysed without error.

@@ -83,7 +83,7 @@ class GiniProductTagSettingsUITests: GiniBankSDKExampleUITests {
      Switches the product tag to Cross-border and back to SEPA, then runs a SEPA document
      through the flow.
 
-     Covers Xray PP-2449 (selecting SEPA segment explicitly restores SEPA flow):
+     Covers the Xray case "selecting SEPA segment explicitly restores SEPA flow":
      - Settings: SEPA is selected after switching back; File import = PDF & Images.
      - A standard SEPA invoice reaches the Transfer Summary.
      - SEPA rows (iban, bic, amountToPay, paymentRecipient, paymentPurpose,

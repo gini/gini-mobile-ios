@@ -97,7 +97,7 @@ class GiniCaptureFlowUITestsUsingBS: GiniBankSDKExampleUITests {
      Imports a single-page cross-border PDF through the Files picker under the
      Cross-border product tag and verifies the CX pipeline processed it.
 
-     Covers Xray PP-2466 (PDF imported via Documents is processed in the CX pipeline):
+     Covers the Xray case "PDF imported via Documents is processed in the CX pipeline":
      - Settings: Product Tag = Cross-border, File import = PDF or PDF & Images.
      - The PDF is accepted — no format-rejection error screen.
      - The Transfer Summary shows CX extraction rows with values.

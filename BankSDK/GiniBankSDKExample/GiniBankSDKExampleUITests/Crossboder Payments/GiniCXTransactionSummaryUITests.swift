@@ -31,7 +31,7 @@ class GiniCXTransactionSummaryUITests: GiniBankSDKExampleUITests {
      Imports a cross-border invoice under the Cross-border product tag and inspects every
      Transfer Summary row.
 
-     Covers Xray PP-2461 (specific crossBorderPayment fields shown in Transaction Summary):
+     Covers the Xray case "specific crossBorderPayment fields shown in Transaction Summary":
      - Settings: Product Tag = Cross-border, File import = PDF & Images.
      - Rows use raw CX extraction names as titles (creditorName, instructedAmount,
        currency, creditorCountry, and creditorIBAN or creditorAccountNumber).
@@ -57,7 +57,7 @@ class GiniCXTransactionSummaryUITests: GiniBankSDKExampleUITests {
      Verifies that the Cross-border product tag routes the document to the CX pipeline and
      that every Transfer Summary row is editable.
 
-     Covers Xray PP-2450 (selecting Cross-border flow routes to CX Payments pipeline):
+     Covers the Xray case "selecting Cross-border flow routes to CX Payments pipeline":
      - Settings: Product Tag = Cross-border.
      - Transfer Summary shows rows titled with raw CX extraction names (creditorName,
        instructedAmount, currency, creditorCountry, creditorIBAN or creditorAccountNumber).
@@ -124,7 +124,7 @@ class GiniCXTransactionSummaryUITests: GiniBankSDKExampleUITests {
      SEPA regression: with Product Tag = SEPA the Transfer Summary keeps the standard SEPA
      rows and behaviour.
 
-     Covers Xray PP-2464 (SEPA flow regression: standard fields and features unchanged):
+     Covers the Xray case "SEPA flow regression: standard fields and features unchanged":
      - Settings: Product Tag = SEPA; a standard SEPA invoice is imported.
      - Rows iban, bic, amountToPay, paymentRecipient, paymentPurpose, paymentReference and
        instantPayment are present and editable.
@@ -170,7 +170,7 @@ class GiniCXTransactionSummaryUITests: GiniBankSDKExampleUITests {
      Default product tag: without touching the Product Tag setting the SDK runs the SEPA
      extraction flow.
 
-     Covers Xray PP-2448 (default productTag behaves as sepaExtractions):
+     Covers the Xray case "default productTag behaves as sepaExtractions":
      - Settings: Product Tag shows SEPA selected by default.
      - A standard SEPA invoice reaches the Transfer Summary.
      - SEPA rows (iban, bic, amountToPay, paymentRecipient, paymentPurpose,

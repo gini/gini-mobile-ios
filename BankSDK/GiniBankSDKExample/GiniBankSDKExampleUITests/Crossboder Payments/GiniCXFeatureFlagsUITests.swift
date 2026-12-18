@@ -77,8 +77,8 @@ class GiniCXFeatureFlagsUITests: GiniBankSDKExampleUITests {
      Imports a multi-line-item invoice that triggers Return Assistant in the SEPA flow and
      verifies Return Assistant is suppressed under the Cross-border product tag.
 
-     Covers Xray PP-2455 (Return Assistant / Digital Invoice is not shown when Product
-     Tag = Cross-border):
+     Covers the Xray case "Return Assistant / Digital Invoice is not shown when Product
+     Tag = Cross-border":
      - Settings: Product Tag = Cross-border; the Return Assistant switch is ON.
      - The Return Assistant fixture (`return_asistant`) is analysed.
      - No Return Assistant / Digital Invoice screen; the Transfer Summary opens with CX fields.

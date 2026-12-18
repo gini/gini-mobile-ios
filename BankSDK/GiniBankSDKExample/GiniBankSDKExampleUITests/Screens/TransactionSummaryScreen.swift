@@ -145,7 +145,8 @@ class TransactionSummaryScreen {
 
     /**
      Cross-border rows that must never appear in the SEPA Transfer Summary: the rows named
-     by PP-2464 plus the creditor name and IBAN, so no leaked CX row goes unnoticed.
+     by the SEPA regression Xray case plus the creditor name and IBAN, so no leaked CX row
+     goes unnoticed.
      */
     static let crossBorderOnlyFieldNames = ["creditorAccountNumber",
                                             "creditorCountry",
