@@ -90,4 +90,43 @@ class TransactionSummaryScreen {
                       "Value text field for extraction '\(name)' not found.")
         return (field.value as? String) ?? ""
     }
+
+    /**
+     Reads the value of an extraction row without failing when the row is missing.
+     Unlike `extractionValue(named:)`, it scrolls the table in both directions,
+     so several rows can be read in any order regardless of the backend's row order.
+     - Parameters:
+       - name: Raw extraction name used as the row title.
+     - Returns: The text field content, or `nil` when no row with that title exists.
+     */
+    func extractionValueIfPresent(named name: String) -> String? {
+        let cell = app.cells.containing(.staticText, identifier: name).firstMatch
+        if !cell.waitForExistence(timeout: Constants.rowLookupTimeout) {
+            var swipes = 0
+            while !cell.exists && swipes < Constants.maxScrollSwipes {
+                app.swipeUp()
+                swipes += 1
+            }
+            /// Not below the visible rows — scroll back up past the starting point.
+            swipes = 0
+            while !cell.exists && swipes < Constants.maxScrollSwipes * 2 {
+                app.swipeDown()
+                swipes += 1
+            }
+        }
+        guard cell.exists else { return nil }
+        let field = cell.textFields.firstMatch
+        guard field.waitForExistence(timeout: Constants.rowLookupTimeout) else { return nil }
+        return (field.value as? String) ?? ""
+    }
+
+    /**
+     Row lookup limits of `extractionValueIfPresent(named:)`.
+     */
+    private enum Constants {
+        /** Wait for a row or its text field before scrolling or giving up. */
+        static let rowLookupTimeout: TimeInterval = 2
+        /** Swipes per direction while searching for an off-screen row. */
+        static let maxScrollSwipes = 5
+    }
 }

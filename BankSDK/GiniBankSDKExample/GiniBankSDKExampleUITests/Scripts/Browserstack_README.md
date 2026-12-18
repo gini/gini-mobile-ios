@@ -23,6 +23,7 @@ The original monolithic script has been split into scenario-focused scripts that
 | `bs_run_smoke_journeys.sh` | curated journey smoke methods: onboarding walk, `GiniSmokeUITests` (SEPA PDF/picture extractions, No-Results), RA full flow + edit name, Skonto flow + toggle | `sepa_invoice.pdf`, `sepa_invoice.png`, `no_results_invoice.pdf`, `return_asistant.pdf`, `skonto_past.pdf` |
 | `bs_run_smoke_screens.sh` | per-screen smoke checks: `GiniMainScreenUITests`, `GiniErrorScreenUITests`, `GiniCaptureScreenUITests`, `GiniCameraAccessScreenUITests`, `GiniReviewScreenUITests` | `test_image.png`, `test_image.pdf` |
 | `bs_run_onboarding.sh` | `GiniOnboardingScreenUITest` — the Xray "Onboarding Screens" folder (PP-3410…PP-3414): page walk, swipe back and forth, Skip on pages 1–3 | — (none) |
+| `bs_run_import_upload.sh` | `GiniImportPhotoFormatsUITests` — gallery photo upload in JPEG, PNG and GIF format | `sepa_invoice.jpeg`, `sepa_invoice.png`, `sepa_invoice.gif` (uploaded in this order — gallery picks by recency) |
 | `bs_run_all.sh` | every scenario above — builds/uploads once, triggers one build per scenario, named `<scenario>_<release>` (e.g. `smoke_journeys_4.5.0`, version taken from `BS_PROJECT`) | all media files |
 | `bs_shared.sh` | — shared library, sourced by all `bs_run_*.sh` scripts | — |
 
@@ -88,6 +89,9 @@ Run from the `Scripts/` directory:
 
 # Fraud prevention warnings — IBAN mismatch, country mismatch, combined; Cancel / Proceed
 ./bs_run_fraud.sh
+
+# Import/Upload — photo upload formats JPEG, PNG, GIF
+./bs_run_import_upload.sh
 ```
 
 > ⚠️ `bs_run_credit_note.sh` needs `credit_note.pdf` and `credit_note.png` in
@@ -150,7 +154,7 @@ Rule of thumb: keep each build under ~30 minutes; with sequential builds the ful
 
 | File type | Destination on device |
 |---|---|
-| `.png` / `.jpg` | Photos library (gallery) |
+| `.png` / `.jpg` / `.jpeg` / `.gif` | Photos library (gallery) |
 | `.pdf` | Files app → BrowserStack Custom_Files folder |
 
 This determines which helper the test uses to access the file:
