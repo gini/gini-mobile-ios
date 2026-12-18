@@ -53,7 +53,7 @@ class GiniSmokeUITests: GiniBankSDKExampleUITests {
      Uploading a valid SEPA invoice PDF ends on the extraction screen with the
      payment fields extracted as printed on the invoice.
 
-     Covers Xray PP-2955 (Photo Payment Scan - Upload - Single page valid invoice):
+     Covers the Xray case "Photo Payment Scan - Upload - Single page valid invoice":
      the real backend analyses the uploaded single-page invoice, the user lands on
      the extraction screen, and IBAN, amount, recipient and payment reference match
      the values printed on `sepa_invoice.pdf`.
@@ -72,21 +72,22 @@ class GiniSmokeUITests: GiniBankSDKExampleUITests {
         }
         /// Assert the extraction screen is displayed
         transactionSummaryScreen.assertExtractionsAreDisplayed()
-        /// Assert the fields are extracted as printed on the invoice
-        XCTAssertEqual(transactionSummaryScreen.extractionValueIfPresent(named: "iban"),
-                       SEPAInvoiceExpectedExtractions.iban,
-                       "IBAN extraction does not match the IBAN printed on the invoice.")
-        XCTAssertEqual(transactionSummaryScreen.extractionValueIfPresent(named: "amountToPay"),
-                       SEPAInvoiceExpectedExtractions.amountToPay,
-                       "Amount extraction does not match the invoice total.")
+        /// Assert the fields are extracted as printed on the invoice. Boolean checks with
+        /// fixed messages keep extracted payment data out of the test logs.
+        let iban = transactionSummaryScreen.extractionValueIfPresent(named: "iban")
+        XCTAssertTrue(iban == SEPAInvoiceExpectedExtractions.iban,
+                      "IBAN extraction does not match the IBAN printed on the invoice.")
+        let amount = transactionSummaryScreen.extractionValueIfPresent(named: "amountToPay")
+        XCTAssertTrue(amount == SEPAInvoiceExpectedExtractions.amountToPay,
+                      "Amount extraction does not match the invoice total.")
         let recipient = transactionSummaryScreen.extractionValueIfPresent(named: "paymentRecipient") ?? ""
         XCTAssertTrue(recipient.lowercased().contains(SEPAInvoiceExpectedExtractions.paymentRecipientFragment),
-                      "Payment recipient '\(recipient)' does not name the invoice issuer.")
+                      "Payment recipient does not name the invoice issuer.")
         let referenceCandidates = ["paymentReference", "paymentPurpose"].compactMap {
             transactionSummaryScreen.extractionValueIfPresent(named: $0)
         }
         XCTAssertTrue(referenceCandidates.contains { $0.contains(SEPAInvoiceExpectedExtractions.paymentReference) },
-                      "Neither paymentReference nor paymentPurpose holds the invoice's payment reference; found \(referenceCandidates).")
+                      "Neither paymentReference nor paymentPurpose holds the invoice's payment reference.")
         /// Close the SDK and assert the host app is back
         transactionSummaryScreen.tapDoneButton()
         XCTAssertTrue(mainScreen.photoPaymentButton.waitForExistence(timeout: 10))
