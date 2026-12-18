@@ -329,5 +329,41 @@ class MainScreen {
         // If the text was not found in any static text element
         XCTFail("The text '\(expectedText)' was not found in any static text element.")
     }
+
+    /**
+     Asserts that the system camera permission dialog is shown, then answers it.
+
+     Unlike `handleCameraPermission(answer:)`, which taps only if the dialog happens to
+     exist, a missing dialog fails the test here. Use it in tests that cover the
+     permission dialog itself.
+
+     The dialog is owned by SpringBoard, so it carries no app accessibility identifiers;
+     its buttons are matched by their system titles. "Don't Allow" uses U+2019 before
+     iOS 26 and U+0027 from iOS 26 on.
+     - Parameters:
+       - allow: `true` grants camera access, `false` denies it.
+     */
+    func answerCameraPermissionDialog(allow: Bool) {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let permissionDialog = springboard.alerts.firstMatch
+        XCTAssertTrue(permissionDialog.waitForExistence(timeout: 10),
+                      "Camera permission dialog did not appear")
+
+        let allowTitles = ["Allow", "OK"]
+        let dontAllowTitles = ["Don’t Allow", "Don't Allow", "Nicht erlauben"]
+        let allowButton = permissionDialog.buttons
+            .matching(NSPredicate(format: "label IN %@", allowTitles)).firstMatch
+        let dontAllowButton = permissionDialog.buttons
+            .matching(NSPredicate(format: "label IN %@", dontAllowTitles)).firstMatch
+        /// Both answers must be offered — this is what makes the alert a permission request.
+        XCTAssertTrue(allowButton.waitForExistence(timeout: 3),
+                      "Camera permission dialog has no allow button")
+        XCTAssertTrue(dontAllowButton.waitForExistence(timeout: 3),
+                      "Camera permission dialog has no \"Don't Allow\" button")
+
+        (allow ? allowButton : dontAllowButton).tap()
+        XCTAssertTrue(permissionDialog.waitForNonExistence(timeout: 5),
+                      "Camera permission dialog did not close after answering it")
+    }
 }
 

@@ -76,22 +76,44 @@ class GiniCaptureScreenUITests: GiniBankSDKExampleUITests {
         //XCTAssertFalse(captureScreen.captureButton.isHittable)
     }
     
+    /**
+     Checks that, with the "Display flash button" setting (`flashToggleEnabled`) turned on,
+     the flash button is visible on the camera screen and toggles between Off and On.
+
+     The setting is turned on explicitly instead of relying on the example app's default.
+     The settings row is only shown on devices that have a flash.
+     */
     func testFlashButton() {
-        
-        //Tap Photopayment button
+
+        /// Turn on the "Display flash button" setting
+        mainScreen.configurationButton.tap()
+        settingScreen.setSwitch(settingScreen.flashToggleSwitch, enabled: true)
+        settingScreen.closeButton.tap()
+        /// Tap Photopayment button
         mainScreen.photoPaymentButton.tap()
-        //Handle Camera access pop up
+        /// Handle Camera access pop up
         mainScreen.handleCameraPermission(answer: true)
-        //Skip onboarding
+        /// Skip onboarding
         onboadingScreen.skipOnboardingScreens()
-        //Tap Flash Off button
+        /// Assert the flash button is visible on the camera screen (default state Off)
+        XCTAssertTrue(captureScreen.flashOFFButton.waitForExistence(timeout: 10),
+                      "Flash button is not displayed on the camera screen")
+        XCTAssertTrue(captureScreen.flashOFFButton.isHittable,
+                      "Flash button is displayed but not hittable")
+        /// Tap Flash Off button
         captureScreen.flashOFFButton.tap()
-        //Assert Flash Off button isn't displayed
-        XCTAssertFalse(captureScreen.flashOFFButton.isHittable)
-        //Tap Flash On button
+        /// Assert the flash switched to On
+        XCTAssertTrue(captureScreen.flashOFFButton.waitForNonExistence(timeout: 5),
+                      "Flash button still shows Off after tapping it")
+        XCTAssertTrue(captureScreen.flashONButton.waitForExistence(timeout: 5),
+                      "Flash button does not show On after tapping it")
+        /// Tap Flash On button
         captureScreen.flashONButton.tap()
-        //Assert Flash On button isn't displayed
-        XCTAssertFalse(captureScreen.flashONButton.isHittable)
+        /// Assert the flash switched back to Off
+        XCTAssertTrue(captureScreen.flashONButton.waitForNonExistence(timeout: 5),
+                      "Flash button still shows On after tapping it")
+        XCTAssertTrue(captureScreen.flashOFFButton.waitForExistence(timeout: 5),
+                      "Flash button does not show Off after tapping it")
     }
     
     func testCancelNavigationButton() {
