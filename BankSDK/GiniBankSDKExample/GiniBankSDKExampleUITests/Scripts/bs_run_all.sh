@@ -321,7 +321,7 @@ trigger_scenario "cx_normal_${RELEASE_VERSION}" '[
   "GiniBankSDKExampleUITests/GiniCXOnboardingUITests",
   "GiniBankSDKExampleUITests/GiniCXCameraUITests",
   "GiniBankSDKExampleUITests/GiniCXTransactionSummaryUITests"
-]' "[\"$CX_GALLERY_URL\", \"$CX_PDF_URL\", \"$SKONTO_PAST_URL\", \"$RA_URL\"]" \
+]' "[\"$CX_GALLERY_URL\", \"$CX_PDF_URL\", \"$SKONTO_PAST_URL\", \"$RA_URL\", \"$SEPA_PDF_URL\"]" \
    "\"enableCameraImageInjection\": \"true\", \"cameraInjectionMedia\": [\"$CX_CAMERA_URL\", \"$PP_CAMERA_URL\"],"
 
 # all_cx_multipage is disabled: GiniCXMultiPageUITests currently contains only
@@ -334,7 +334,7 @@ trigger_scenario "cx_normal_${RELEASE_VERSION}" '[
 
 trigger_scenario "cx_no_results_${RELEASE_VERSION}" '[
   "GiniBankSDKExampleUITests/GiniCXNoResultsUITests"
-]' "[\"$NO_RESULTS_URL\"]"
+]' "[\"$NO_RESULTS_URL\", \"$CX_PDF_URL\"]"
 
 trigger_scenario "ra_${RELEASE_VERSION}" '[
   "GiniBankSDKExampleUITests/GiniReturnAssistantScreenUITests"

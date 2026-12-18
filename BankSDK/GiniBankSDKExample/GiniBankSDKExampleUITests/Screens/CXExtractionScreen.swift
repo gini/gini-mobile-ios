@@ -12,7 +12,8 @@ import XCTest
  document analysis completes.
 
  The screen presents individual extraction fields as labelled text fields whose
- accessibility identifier equals the field name (e.g. `"creditorName"`,
+ accessibility identifier equals the field name, set by the demo app's
+ `ExtractionResultCell` (e.g. `"creditorName"`,
  `"creditorIBAN"`). A navigation-bar "Done" button submits the result and
  returns to the main screen.
  */
@@ -105,15 +106,16 @@ class CXExtractionScreen {
     @discardableResult
     func verifyExtractionFields() -> (found: [String], notFound: [String]) {
         var results: [String: String] = [:]
+        /// The Done button appears before the rows render; wait for the first value field.
+        _ = app.textFields.firstMatch.waitForExistence(timeout: 10)
 
         for field in Self.allFieldIdentifiers {
-            let textField = app.textFields[field]
-            let staticText = app.staticTexts[field]
+            /// Only the value text field carries the identifier; the row's title label shows
+            /// the same text and must never be mistaken for the extracted value.
+            let textField = app.textFields[field].firstMatch
 
             if textField.exists {
                 results[field] = textField.value as? String ?? "present (no value)"
-            } else if staticText.exists {
-                results[field] = staticText.label.isEmpty ? "present (empty)" : staticText.label
             } else {
                 results[field] = "not found"
             }
@@ -133,17 +135,11 @@ class CXExtractionScreen {
     @discardableResult
     func verifyKeyFieldsHaveValues() -> Bool {
         var anyHasValue = false
+        _ = app.textFields.firstMatch.waitForExistence(timeout: 10)
 
         for field in Self.keyFieldIdentifiers {
-            let textField = app.textFields[field]
-            let staticText = app.staticTexts[field]
-            var value: String?
-
-            if textField.exists {
-                value = textField.value as? String
-            } else if staticText.exists {
-                value = staticText.label.isEmpty ? nil : staticText.label
-            }
+            let textField = app.textFields[field].firstMatch
+            let value = textField.exists ? textField.value as? String : nil
 
             let isPopulated = value.map { !$0.isEmpty && $0 != "not found" && $0 != "present (empty)" && $0 != "present (no value)" } ?? false
             if isPopulated {

@@ -8,7 +8,8 @@ set -e
 # BrowserStack. Groups covered:
 #
 #   GiniCXNoResultsUITests              — E1/E2: No-Results screen when CX backend
-#                                         returns no extractions (no_results_invoice.pdf)
+#                                         returns no extractions (no_results_invoice.pdf);
+#                                         E2 retries with a valid CX invoice (cx_invoice.pdf)
 #   GiniReturnAssistantScreenUITests    — testReturnAssistantBS only (return_asistant.pdf)
 #   GiniSkontoScreenUITests             — past Skonto invoice (skonto_past.pdf)
 #
@@ -30,6 +31,7 @@ source "$SCRIPT_DIR/bs_shared.sh"
 NO_RESULTS_FILE="$SAMPLES_DIR/no_results_invoice.pdf"  # → Custom_Files
 SKONTO_PAST_FILE="$SAMPLES_DIR/skonto_past.pdf"              # → Custom_Files
 RA_FILE="$SAMPLES_DIR/return_asistant.pdf"                   # → Custom_Files
+CX_PDF_FILE="$SAMPLES_DIR/cx_invoice.pdf"                    # → Custom_Files (E2 retry with a valid CX invoice)
 
 # ── Test suites ────────────────────────────────────────────────────────────────
 # NOTE: GiniCXNoResultsUITests and GiniSkontoScreenUITests require tapFileWithNameFromBSCustomFiles
@@ -46,6 +48,7 @@ echo "Uploading media files..."
 upload_media NO_RESULTS_URL "$NO_RESULTS_FILE" "NoResultsInvoice"   "no_results_invoice.pdf"
 upload_media SKONTO_PAST_URL   "$SKONTO_PAST_FILE"   "SkontoPastInvoice"    "skonto_past.pdf"
 upload_media RA_URL            "$RA_FILE"            "ReturnAssistantInvoice" "return_asistant.pdf"
+upload_media CX_PDF_URL        "$CX_PDF_FILE"        "CXInvoicePDF"           "cx_invoice.pdf"
 
 # ── Upload app & test suite ────────────────────────────────────────────────────
 echo "Uploading app and test suite..."
@@ -58,6 +61,7 @@ echo "  test_suite_url:           $TEST_URL"
 echo "  CX no-results invoice:    $NO_RESULTS_URL"
 echo "  Skonto past invoice:      $SKONTO_PAST_URL"
 echo "  Return Assistant invoice: $RA_URL"
+echo "  CX invoice PDF:           $CX_PDF_URL"
 
 # ── Trigger test run ───────────────────────────────────────────────────────────
 echo ""
@@ -74,7 +78,7 @@ BUILD_RESPONSE=$(bs_curl -u "$BS_USER:$BS_KEY" \
     \"buildName\": \"bs_run_cx_no_results\",
     \"timeout\": 7200,
     \"singleRunnerInvocation\": \"true\",
-    \"uploadMedia\": [\"$NO_RESULTS_URL\", \"$SKONTO_PAST_URL\", \"$RA_URL\"],
+    \"uploadMedia\": [\"$NO_RESULTS_URL\", \"$SKONTO_PAST_URL\", \"$RA_URL\", \"$CX_PDF_URL\"],
     \"resignApp\": \"true\"
   }")
 echo "Build response: $BUILD_RESPONSE"

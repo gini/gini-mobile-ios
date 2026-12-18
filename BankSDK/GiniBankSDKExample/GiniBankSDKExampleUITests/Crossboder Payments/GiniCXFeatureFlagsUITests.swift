@@ -73,12 +73,24 @@ class GiniCXFeatureFlagsUITests: GiniBankSDKExampleUITests {
 
     // MARK: - C2
 
+    /**
+     Imports a multi-line-item invoice that triggers Return Assistant in the SEPA flow and
+     verifies Return Assistant is suppressed under the Cross-border product tag.
+
+     Covers the Xray case "Return Assistant / Digital Invoice is not shown when Product
+     Tag = Cross-border":
+     - Settings: Product Tag = Cross-border; the Return Assistant switch is ON.
+     - The Return Assistant fixture (`return_asistant`) is analysed.
+     - No Return Assistant / Digital Invoice screen; the Transfer Summary opens with CX fields.
+     */
     func testCXReturnAssistantScreenIsNotShown() {
         //Tap Configuration button
         mainScreen.configurationButton.tap()
         //Scroll to Product Tag segmented control and select Cross-border
         mainScreen.swipeToElement(element: settingScreen.productTagSegmentedControl, direction: "up")
         settingScreen.selectProductTag(index: 1)
+        /// Confirm the Return Assistant switch is ON, so only the product tag can suppress it
+        settingScreen.assertSwitchIsOn(settingScreen.returnAssistantSwitch)
         //Close settings
         settingScreen.closeButton.tap()
         //Tap Photo Payment button
@@ -91,7 +103,7 @@ class GiniCXFeatureFlagsUITests: GiniBankSDKExampleUITests {
         captureScreen.filesButton.tap()
         //Tap Upload files button and pick the Return Assistant invoice PDF
         captureScreen.uploadFilesButton.tap()
-        mainScreen.tapFileFromBestAvailableSource(fileName: TestFixtures.Files.skontoPast)
+        mainScreen.tapFileFromBestAvailableSource(fileName: TestFixtures.Files.returnAssistant)
         //Open button appears on some iOS versions/flows; safe to skip if absent.
         if captureScreen.openGalleryButton.waitForExistence(timeout: 3) {
             captureScreen.openGalleryButton.tap()
@@ -109,8 +121,17 @@ class GiniCXFeatureFlagsUITests: GiniBankSDKExampleUITests {
         if transactionDocsScreen.onlyForThisTransaction.waitForExistence(timeout: 10) {
             transactionDocsScreen.onlyForThisTransaction.tap()
         }
-        //Assert the Transfer Summary screen (Done button) does eventually appear
+        /// Assert the Transfer Summary opens directly with CX fields
         XCTAssertTrue(transactionSummaryScreen.doneButton.waitForExistence(timeout: 30))
+        /// The RA invoice is not a CX invoice, so only "CX rows with values, no SEPA rows" is
+        /// required — not the full CX field set a dedicated CX invoice yields.
+        let fields = transactionSummaryScreen.collectExtractionFields()
+        let filledCrossBorderRows = CXExtractionScreen.allFieldIdentifiers.filter {
+            !(fields[$0]?.value ?? "").isEmpty
+        }
+        XCTAssertFalse(filledCrossBorderRows.isEmpty,
+                       "Transfer Summary should show cross-border rows with values.")
+        transactionSummaryScreen.assertRowsAreAbsent(TransactionSummaryScreen.sepaOnlyFieldNames, in: fields)
         //Tap Done to close
         transactionSummaryScreen.tapDoneButton()
         //Assert Photo Payment button is displayed (SDK closed)

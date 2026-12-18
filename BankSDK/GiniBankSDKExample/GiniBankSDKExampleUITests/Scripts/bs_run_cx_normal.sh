@@ -39,6 +39,7 @@ CX_GALLERY_FILE="$SAMPLES_DIR/cx_invoice.png"          # → Photos library (gal
 CX_PDF_FILE="$SAMPLES_DIR/cx_invoice.pdf"              # → Custom_Files  (Files-picker test)
 SKONTO_PAST_FILE="$SAMPLES_DIR/skonto_past.pdf"        # → Custom_Files  (C1 feature flag test)
 RA_FILE="$SAMPLES_DIR/return_asistant.pdf"             # → Custom_Files  (C2 feature flag test)
+SEPA_PDF_FILE="$SAMPLES_DIR/sepa_invoice.pdf"          # → Custom_Files  (SEPA tests D4/D5, product tag A4)
 
 # ── Test suites ────────────────────────────────────────────────────────────────
 ONLY_TESTING='[
@@ -61,6 +62,7 @@ upload_media CX_GALLERY_URL  "$CX_GALLERY_FILE"     "CXGalleryImage"          "c
 upload_media CX_PDF_URL      "$CX_PDF_FILE"         "CXInvoicePDF"            "cx_invoice.pdf (Files picker)"
 upload_media SKONTO_PAST_URL "$SKONTO_PAST_FILE"    "SkontoPastInvoice"       "skonto_past.pdf (C1 feature flag)"
 upload_media RA_URL          "$RA_FILE"             "ReturnAssistantInvoice"  "return_asistant.pdf (C2 feature flag)"
+upload_media SEPA_PDF_URL    "$SEPA_PDF_FILE"       "SepaInvoicePDF"          "sepa_invoice.pdf (SEPA summary tests)"
 
 # ── Upload app & test suite ────────────────────────────────────────────────────
 echo "Uploading app and test suite..."
@@ -76,6 +78,7 @@ echo "  CX gallery:             $CX_GALLERY_URL"
 echo "  CX PDF:                 $CX_PDF_URL"
 echo "  Skonto past invoice:    $SKONTO_PAST_URL"
 echo "  Return Assistant:       $RA_URL"
+echo "  SEPA invoice PDF:       $SEPA_PDF_URL"
 
 # ── Trigger test run ───────────────────────────────────────────────────────────
 echo ""
@@ -92,7 +95,7 @@ BUILD_RESPONSE=$(bs_curl -u "$BS_USER:$BS_KEY" \
     \"buildName\": \"bs_run_cx_normal\",
     \"timeout\": 7200,
     \"singleRunnerInvocation\": \"true\",
-    \"uploadMedia\": [\"$CX_GALLERY_URL\", \"$CX_PDF_URL\", \"$SKONTO_PAST_URL\", \"$RA_URL\"],
+    \"uploadMedia\": [\"$CX_GALLERY_URL\", \"$CX_PDF_URL\", \"$SKONTO_PAST_URL\", \"$RA_URL\", \"$SEPA_PDF_URL\"],
     \"enableCameraImageInjection\": \"true\",
     \"cameraInjectionMedia\": [\"$CX_CAMERA_URL\", \"$PP_CAMERA_URL\"],
     \"resignApp\": \"true\"

@@ -63,6 +63,9 @@ final class ExtractionResultCell: UITableViewCell, CodeLoadableView {
                    returnKeyType: UIReturnKeyType = .done) {
         titleLabel.text = title
         valueTextField.text = value
+        /// UI tests address each value by its raw extraction name (e.g. `iban`, `creditorName`);
+        /// the title label carries the same text, so the field needs its own identifier.
+        valueTextField.accessibilityIdentifier = title
         valueTextField.isEnabled = isEditable
         valueTextField.alpha = isEditable ? 1.0 : Constants.dimmedAlpha
         valueTextField.returnKeyType = returnKeyType

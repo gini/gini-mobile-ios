@@ -17,4 +17,5 @@ public enum SettingScreenAccessibilityIdentifiers: String {
     case paymentScheduleHintSwitch = "paymentScheduleHintSwitchIdentifier"
     case returnAssistantSwitch = "returnAssistantSwitchIdentifier"
     case skontoSwitch = "skontoSwitchIdentifier"
+    case fileImportSegmentedControl = "fileImportSegmentedControlIdentifier"
 }

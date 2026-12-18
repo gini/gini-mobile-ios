@@ -79,6 +79,16 @@ class GiniProductTagSettingsUITests: GiniBankSDKExampleUITests {
 
     // MARK: - A4
 
+    /**
+     Switches the product tag to Cross-border and back to SEPA, then runs a SEPA document
+     through the flow.
+
+     Covers the Xray case "selecting SEPA segment explicitly restores SEPA flow":
+     - Settings: SEPA is selected after switching back; File import = PDF & Images.
+     - A standard SEPA invoice reaches the Transfer Summary.
+     - SEPA rows (iban, bic, amountToPay, paymentRecipient, paymentPurpose,
+       paymentReference, instantPayment) are shown and editable; no CX rows.
+     */
     func testProductTagSwitchBackToSEPA() {
         //Tap Configuration button
         mainScreen.configurationButton.tap()
@@ -92,6 +102,22 @@ class GiniProductTagSettingsUITests: GiniBankSDKExampleUITests {
         //Assert SEPA is now selected
         XCTAssertTrue(sepaSegment.isSelected,
                       "SEPA segment should be selected after switching back from Cross-border.")
+        /// Confirm File import = PDF & Images
+        settingScreen.assertFileImportEnabled()
         settingScreen.closeButton.tap()
+        /// Run a SEPA invoice through the restored SEPA flow
+        uploadDocumentViaFilesAndAwaitAnalysis(fileName: TestFixtures.Files.sepaInvoice)
+        if returnAssistantScreen.getStartedButton.waitForExistence(timeout: 15) {
+            returnAssistantScreen.getStartedButton.tap()
+            returnAssistantScreen.proceedButton.tap()
+        }
+        if transactionDocsScreen.onlyForThisTransaction.waitForExistence(timeout: 15) {
+            transactionDocsScreen.onlyForThisTransaction.tap()
+        }
+        let fields = transactionSummaryScreen.collectExtractionFields()
+        transactionSummaryScreen.assertSEPAExtractions(in: fields)
+        /// Close SDK
+        transactionSummaryScreen.tapDoneButton()
+        XCTAssertTrue(mainScreen.photoPaymentButton.waitForExistence(timeout: 5))
     }
 }
