@@ -94,10 +94,12 @@ final class TransactionSummaryTableViewController: UITableViewController, CodeLo
 
     private func setupNavigationButtons() {
         navigationItem.setHidesBackButton(true, animated: true)
-        navigationItem.rightBarButtonItem = UIBarButtonItem(title: Strings.doneButtonTitle,
-                                                            style: .plain,
-                                                            target: self,
-                                                            action: #selector(submitTransferAndClose))
+        let doneButton = UIBarButtonItem(title: Strings.doneButtonTitle,
+                                         style: .plain,
+                                         target: self,
+                                         action: #selector(submitTransferAndClose))
+        doneButton.accessibilityIdentifier = TransactionSummaryAccessibilityIdentifiers.doneButton.rawValue
+        navigationItem.rightBarButtonItem = doneButton
     }
 
     // MARK: - Actions

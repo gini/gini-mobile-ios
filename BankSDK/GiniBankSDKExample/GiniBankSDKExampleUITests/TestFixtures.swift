@@ -87,6 +87,13 @@ enum TestFixtures {
          */
         static let skontoPast = "skonto_past"
 
+        /**
+         OTTO invoice with its date moved to 15.08.2028: 2 line items plus a 3 % Skonto
+         (105.20 EUR, 102.04 EUR after Skonto), so the Return Assistant opens with a Skonto row.
+         The API drops an expired Skonto — refresh the date before mid-2028. Shared with Android.
+         */
+        static let raSkontoValid2028 = "ra_skonto_valid_2028"
+
         // MARK: Credit Note
 
         /**
@@ -101,6 +108,26 @@ enum TestFixtures {
          Invoice with line items that trigger the Return Assistant flow.
          */
         static let returnAssistant = "return_asistant"
+
+        // MARK: Fraud prevention warnings
+
+        /**
+         Invoice whose QR-code IBAN differs from the IBAN printed on the document.
+         Triggers the fraud warning's `.qrPrinted` variant.
+         */
+        static let fraudQRIBANMismatch = "fraud_qr_iban_mismatch"
+
+        /**
+         Invoice whose IBAN country differs from the payment recipient's country.
+         Triggers the fraud warning's `.country` variant.
+         */
+        static let fraudCountryMismatch = "fraud_country_mismatch"
+
+        /**
+         Invoice with both signals present — QR-vs-printed IBAN mismatch and a
+         country-mismatched IBAN. Triggers the fraud warning's `.combined` variant.
+         */
+        static let fraudCombinedMismatch = "fraud_combined_mismatch"
 
         // MARK: General
 
